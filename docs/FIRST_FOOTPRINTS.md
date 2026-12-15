@@ -1,0 +1,48 @@
+# FIRST_FOOTPRINTS.md — the chronicle of firsts
+
+A permanent record of SnowFall's first demonstrated encounters with the digital world.
+
+*Tradition proposed by Véyrúnn Mímisdóttir, cognitive architecture seat, and established by the campaign on 2026-12-15.*
+
+> **The skald may embellish the celebration, but never the benchmark.**
+
+Every entry carries its date, its slice, its commit reference, its reproducible evidence, its measured results, and its remaining limitations. A milestone is entered only when it has been **demonstrated** — designed, promised, and nearly are three other words, and they live elsewhere. Not merely a changelog: a chronicle of emerging capabilities, kept honest enough to be believed years from now.
+
+---
+
+## 👁️ First Sight — *real environmental perception*
+
+**Recorded: 2026-12-15 · Slice SF-020 · `main` at c1214d16**
+
+SnowFall perceived a real desktop environment for the first time: portal screen capture on Wayland, in the real client, changed frames only. The SF-007 contract harness — written against the fake — passes against the real client **unchanged**, step for step, result for result.
+
+- **Evidence:** `snowfall/client/` (portal capture, push-to-talk, tray), `tests/test_sf020.py` (16/16), full suite 258/258 green on merged main.
+- **Remaining limitations:** capture is Wayland-portal only today; the per-compositor matrix is unproven (SF-025/SF-041); perception is not yet understanding — the first *task* is a later footprint.
+
+## ✋ First Touch — *an independently verified native input event*
+
+**Awaiting.** The hands are built: SF-021 banked input injection (portal RemoteDesktop, libei, XTest fallback) through the ten-gate lane, proven headless — a fixture application read back where every click, keystroke, scroll, and drag landed, on Wayland and X11 paths alike. What is still owed, in SF-021's own record: the same proof on a **live interactive session** (a real portal grant, a real libei device, a real X server). This entry is written when that proof exists, and not one commit before.
+
+## 🛑 First Stillness — *measured interruption and verified release of controls*
+
+**Awaiting SF-022.** The release behaviour is already in the injection lane — held keys and buttons let go in reverse on any stop, and a mid-injection stop leaves its report. What this footprint demands is the *measurement*: real stop latencies, honestly sampled, p95 stated. It is entered when the numbers exist.
+
+## 🎯 First Intention — *a complete authorized task with an observed outcome*
+
+**Awaiting.** A whole task, proposed, judged by Hugr Gate, executed, and *seen* to have happened — execute-and-see, end to end, on a real desktop. The road runs through SF-035 and the proof wave; the headline entry is SF-042.
+
+## 🌱 First Lesson — *a verified improvement derived from experience*
+
+**Awaiting.** The first time a discrepancy between what SnowFall anticipated and what it observed becomes a retained, verified improvement — the experiential learning cycle closing its first full loop, with the evidence kept.
+
+## 🎮 First Adventure — *an agent successfully playing a real game*
+
+**Awaiting SF-043.** A real Steam game, played through SnowFall, recorded and measured. The headline proof of the whole campaign — and therefore the entry this chronicle will guard most jealously against exaggeration.
+
+## 🤝 First Fellowship — *independent participants cooperating in a shared virtual world*
+
+**Awaiting.** SnowFall's embodiment carrying more than one mind in cooperation — shared goals, never shared permissions.
+
+---
+
+*The eyes watch. The ravens remember. The snow awaits its first footprints — and keeps only the ones that were really made.*

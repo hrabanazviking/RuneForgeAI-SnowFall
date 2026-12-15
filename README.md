@@ -6,13 +6,11 @@
 
 ![SnowFall hero: a hand at a mouse and keyboard before a great timber-framed screen in a snowy mountain valley, its cursor trailing golden sparks, a hearth fire burning beside the desk, two ravens crossing an aurora-lit sky](assets/readme/snowfall-hero-banner.png)
 
-*Illustration — the destination: a hand at the controls, the hall lit, the ravens watching. No picture in this README is a screenshot; the hands that touch a real desktop are still being built (SF-021 onward).*
-
-# SnowFall
+*Illustration — the destination: a hand at the controls, the hall lit, the ravens watching. No picture in this README is a screenshot; the hands landed at SF-021, and the first full task driven end-to-end is still ahead (SF-042).*
 
 **The aim, in one sentence: talk or type — and an AI watches your screen and drives your mouse and keyboard in real time. On Linux. With any model. Judged by a gate that can say no. Stoppable in an instant.**
 
-**What runs today:** the whole decision-and-planning brain — protocol, planner, gate, modes, MCP — built and green against fakes, and the client's core on Wayland: portal screen capture, push-to-talk, tray — with the contract harness passing against the *real* client exactly as it passed against the fake (20 slices, 258 tests; see the honest box below). **What is designed, and building now:** real input injection (SF-021), the client's kill switch (SF-022), the overlay's full life, and the first end-to-end Drive proof (SF-042). This README keeps those apart everywhere — *built*, *built against fakes*, and *designed* are three different words here, and they are never blurred.
+**What runs today:** the whole decision-and-planning brain — protocol, planner, gate, modes, MCP — built and green against fakes; the client's eyes (portal capture on Wayland, SF-020, the contract harness passing against the *real* client exactly as against the fake); and the client's hands (input injection through the portal, libei, and an X11 XTest fallback, SF-021 — proven headless against a fixture application that reads back where every click and keystroke landed, with the live-session proof still owed and named as owed). **What is designed, and building now:** the client's kill switch and *measured* stop figures (SF-022), the overlay's full life, and the first end-to-end Drive proof (SF-042). This README keeps those apart everywhere — *built*, *built against fakes*, and *designed* are three different words here, and they are never blurred.
 
 SnowFall is an open-source, Linux-only, clean-room reimplementation of real-time voice + screen computer-use behaviour — the behaviour the world saw in OpenAI's Skydive (which arrived on macOS) and in the little macOS agent called freefall (which asked, in its own issue tracker, for help bringing it to Windows and Linux). Linux was the empty chair at that table. SnowFall is our answer, built in the open, in a Norse hall, by a fellowship of humans and AIs who argue about safety semantics the way other people argue about football.
 
@@ -27,11 +25,11 @@ SnowFall is an open-source, Linux-only, clean-room reimplementation of real-time
 | | |
 |---|---|
 | **State** | **In active development.** Not a finished product. Not a release. A forge with the fire lit. |
-| **Banked** | **20 of 49** roadmap slices (SF-001 … SF-020), each merged to `main` and verified against the remote |
-| **Waves** | Wave 3 (brain core) **complete** · Wave 4 (the Linux client) **underway** — SF-020 banked, SF-021 next |
-| **Tests** | Full suite **258 / 258 green** at SF-020, run in the slice worktree and again on merged `main` |
-| **Head** | `main` at **c1214d16** (SF-020) when this README was last refreshed |
-| **Not yet true** | No real input injection yet (SF-021) · the client kill switch and *measured* stop figures land at SF-022 · no full task has been driven end-to-end on a live desktop yet (SF-042) · no game has been played through SnowFall yet (SF-043) · one-command install is SF-044. Roadmap destinations, named by slice — not claims. |
+| **Banked** | **21 of 49** roadmap slices (SF-001 … SF-021), each merged to `main` and verified against the remote |
+| **Waves** | Wave 3 (brain core) **complete** · Wave 4 (the Linux client) **underway** — SF-020 + SF-021 banked, SF-022 next |
+| **Tests** | Full suite **275 / 275 green** at SF-021, run in the slice worktree and again on merged `main` |
+| **Head** | `main` at **a40aca54** (SF-021) when this README was last refreshed |
+| **Not yet true** | The client kill switch and *measured* stop figures land at SF-022 · injection is proven headless against a fixture, not yet on a live interactive session (SF-021's own record names this as owed) · no full task has been driven end-to-end on a live desktop yet (SF-042) · no game has been played through SnowFall yet (SF-043) · one-command install is SF-044. Roadmap destinations, named by slice — not claims. |
 
 Most desktop agents wire up a mouse-clicker on day one and treat safety as a later patch. SnowFall is built from the spine outward — protocol, brain, and gate proven first, hands last — which is why this box can afford to be this specific. Every factual claim in this README is registered, with its status and its evidence, in [docs/CLAIMS.md](docs/CLAIMS.md); a claim with no register entry does not ship.
 
@@ -43,7 +41,7 @@ If you came here hoping to download a finished Skydive-for-Linux today: that day
 
 **SnowFall is:**
 
-- A **voice + screen computer-use agent for Linux** (Wayland and X11; targeting GNOME, KDE Plasma, sway, Hyprland): designed to perceive your desktop, reason about what you asked, and act through mouse and keyboard in real time. The brain that proposes and judges those actions is built and tested today, and the client's eyes — portal capture on Wayland — banked at SF-020; the hands (real input injection) are the slices now building.
+- A **voice + screen computer-use agent for Linux** (Wayland today — portal capture banked at SF-020, injection at SF-021 with an X11 XTest fallback; the full X11 support matrix is SF-025; targeting GNOME, KDE Plasma, sway, Hyprland): designed to perceive your desktop, reason about what you asked, and act through mouse and keyboard in real time. The brain that proposes and judges those actions is built and tested today, the client's eyes — portal capture on Wayland — banked at SF-020, and its hands — real input injection, proven headless against a fixture's own read-back — at SF-021. The kill switch and the first full Drive proof are what remain before a whole task can be driven.
 - **Model-agnostic.** Any provider that can see and reason can propose actions — local models first, cloud models when you choose them. The provider layer is one interface with per-role selection.
 - **Safety-gated by architecture, not by vibes.** Every consequential action passes **Hugr Gate**, a separate decision layer that can allow, demand confirmation, deny, or escalate. Providers propose; they never self-approve.
 - **Interruptible by design.** Stop paths that outrank everything else in the building — including the agent's own momentum. The brain-side stop contract is banked today; the client's own kill switch is SF-022, and when it lands, the stop figures published here will be *measured*, not promised.
@@ -95,12 +93,12 @@ What the client does, exactly:
 Configuration is a TOML file (default `~/.config/snowfall/config.toml`, or `$SNOWFALL_CONFIG`), overridden by `SNOWFALL_*` environment variables (`SNOWFALL_HOST`, `SNOWFALL_PORT`, `SNOWFALL_MODE`, `SNOWFALL_LOG_LOCATION`, provider strings). **No network address is hardcoded in code** — addresses live in config, where addresses belong. Start from the shipped example:
 
 ```bash
-cp config.example.toml ~/.config/snowfall/config.toml
+mkdir -p ~/.config/snowfall && cp config.example.toml ~/.config/snowfall/config.toml
 ```
 
 Two safety-relevant settings deserve your attention from day one:
 
-- **`pause_order`** — when several pauses stack up (you grabbed control, a fault fired, the Gate asked a question), which one outranks which. `"takeover_first"` (the default) or `"fault_first"`. One rule holds in **both** orders: a safety pause — an unanswered Hugr Gate judgment — outranks everything. The order is journaled at session start and locks when the session goes live.
+- **`pause_order`** — when several pauses stack up (you grabbed control, a fault fired, the Gate asked a question), which one outranks which. `"takeover_first"` (the default) or `"fault_first"`. One rule holds in **both** orders: a safety pause — an unanswered Hugr Gate judgment — outranks everything. The order is journaled at session start and locks when the session goes live. *Honesty note: this lattice is the ruled behaviour — the state machine's pause table in code is under repair in the current fix wave (claims C-012 and C-077 in the register), so until that fix banks, read this as the specification the code is being brought back to, not a measured fact of today's tree.*
 - **`predicate_requirements`** — the project's ruling that *which semantic predicates must provably hold* before an action class may run is a configuration matter, not a code constant (for example: sending requires the control's identity to be verified; a purchase requires control identity **and** payee identity). A required predicate that fails, is unknown, or is absent refuses the action outright, with the reason journaled; unknown classes or predicate names fail at parse time — fail closed, never silently weaker. The predicate machinery underneath (SF-015/SF-016) is banked; the requirements table is being wired to this ruling in the current fix wave, and this README will name the shipped key the day it banks.
 
 ### Tests
@@ -115,9 +113,9 @@ python3 -m unittest discover -s tests -v
 
 ![Architecture at a glance: inside a carved wooden hall, a raven watches a glowing screen, an elder weighs choices at a long table, a gatekeeper holds balanced scales at a carved gate, and beyond the gate a hand reaches for a mouse — threads of aurora light connecting each stage to the next](assets/readme/snowfall-architecture-at-a-glance.png)
 
-*Illustration — the parts as the hall imagines them; the brain and the client's eyes are built, the hands are Wave 4, building now.*
+*Illustration — the parts as the hall imagines them; the brain, the eyes, and the hands are built, the kill switch is Wave 4, building now.*
 
-Four parts, one rule: **nothing touches your machine without passing the gate.** (The brain and the client's core are banked and tested today; input injection, the overlay's full life, and the kill switch are the Wave 4 slices now building — the spec describes the whole animal, and this README marks which parts are still growing.)
+Four parts, one rule: **the gate is the only path to your machine** — every actuation, the new hands included, travels it or does not travel at all. (The brain, the client's eyes, and its hands are banked and tested today; the kill switch and the overlay's full life are the Wave 4 slices now building — the spec describes the whole animal, and this README marks which parts are still growing.)
 
 1. **The Linux client** — eyes and hands. Captures the screen (changed frames only — your CPU has better things to do), reads the accessibility tree and window state, and injects mouse/keyboard input when — and only when — an action has survived the whole road to actuation. Its companion **overlay** process (spawned and supervised by the client, taking no input focus and excluded from capture) draws the ghost cursor, highlights, and the stop control; the client also owns the push-to-talk ear and the kill switch.
 2. **The brain** — the proposer. Perception packets in, candidate actions out. It runs the planner loop, the fast decider lane for instant commands, and the verification ladder that checks, after every action, whether the world actually did what was intended. The brain *proposes*. It does not decide what is allowed.
@@ -158,7 +156,7 @@ SnowFall's safety is a load-bearing structure, not a disclaimer. The load paths:
 - **Confirmation classes.** Sending, deleting, paying, and entering credentials demand a human confirmation, with evidence attached — who, what, how much, to whom. The audit trail hides secrets (`<secret N chars>`) and shows purchases in full: amount, currency, payee.
 - **Predicates, not vibes.** Semantic predicates — *is this really the control I think it is? is this field really a password field?* — return PASS / FAIL / UNKNOWN / ABSENT, four different answers with four different consequences. UNKNOWN is a legitimate state, not an embarrassment to be rounded up to PASS. Screen text can never weaken the registry: what a web page *says* does not change what an action *requires*.
 - **Freshness is contextual.** Before acting, SnowFall asks four questions of its last perception: *how old is this? is it the same place? does its meaning still hold? may it still be done?* A stale frame is not a small lie; in a fast game it is a guaranteed miss — which is why the freshness window is profile-configured (250 ms on the desktop, 100 ms in the Game profile) and structural invalidation is a separate, stricter thing.
-- **The stop outranks everything.** The kill switch samples last, closest to the metal, and a stop that lands mid-injection leaves a *release report* — held keys and buttons are let go in reverse order, and the journal says so. Pauses compose as a **set** (a later pause never erases an earlier one), and resuming must satisfy *everything* in the set.
+- **The stop outranks everything.** The kill switch samples last, closest to the metal, and a stop that lands mid-injection is designed to leave a *release report* — held keys and buttons let go in reverse order, the journal recording it (the injection path itself is SF-021/SF-022). Pauses compose as a **set** (a later pause never erases an earlier one), and resuming must satisfy *everything* in the set.
 - **Fail closed.** Gate unreachable → confirm-class actions refuse. Audit sink dead before the intent record → no injection. A snapshot with a truncated accessibility tree → the cut elements are UNKNOWN, not gone. Everywhere the system must choose between acting on a guess and stopping honestly, it stops honestly.
 
 ![The kill switch: a hand pressing a great glowing amber button on a frost-covered wooden pedestal, a lever beside it, while behind, a frozen monitor and a halted mechanical hand shatter into snowflakes beneath the spread wings of a guardian raven](assets/readme/snowfall-kill-switch-safety.png)
@@ -223,7 +221,7 @@ The authoritative slice list — all 49, in build order, with acceptance tests �
 | 1 | Research + synthesis — 200 study notes; spec, roadmap, memory map, clean-room charter | ✅ Done |
 | 2 | Scaffold, wire protocol v1, protocol fakes (SF-001…SF-007) | ✅ Banked |
 | 3 | Brain core — journal, Gate binding and rulebook, confirmations, providers, planner, decider lane, verification, targeting, modes, interruption contract, MCP surface (SF-008…SF-019) | ✅ Banked (SF-019) |
-| 4 | The Linux client — capture, accessibility, injection, overlay, kill switch (SF-020…SF-025) | ⬅️ **Underway — SF-020 banked, SF-021 next** |
+| 4 | The Linux client — capture, accessibility, injection, overlay, kill switch (SF-020…SF-025) | ⬅️ **Underway — SF-020 + SF-021 banked, SF-022 next** |
 | 5 | Voice and providers in full (SF-026…SF-031) | Planned |
 | 6 | Companion and modes in depth, Drive + Game profile (SF-032…SF-037) | Planned |
 | 7 | Proof — fixture desktop, end-to-end Drive (SF-042), headline game proof (SF-043) | Planned |
@@ -245,6 +243,7 @@ Every slice banks the same way: green in its own worktree, merged to `main`, pus
 | [docs/veyrunn-handbook/](docs/veyrunn-handbook/) | Véyrúnn's implementation handbook and fellowship doctrine (advisory, labelled untested where it is) |
 | [docs/SESSION_STATE_MACHINE.md](docs/SESSION_STATE_MACHINE.md) | The frozen 13-state session machine and its closed transition table |
 | [docs/CLAIMS.md](docs/CLAIMS.md) | The claims register: every factual claim in the README, its status, and the evidence behind it |
+| [docs/FIRST_FOOTPRINTS.md](docs/FIRST_FOOTPRINTS.md) | The chronicle of firsts: SnowFall's first demonstrated encounters with the digital world, each with its evidence |
 | [config.example.toml](config.example.toml) | Every configuration knob, exemplified |
 
 ---
@@ -254,8 +253,8 @@ Every slice banks the same way: green in its own worktree, merged to `main`, pus
 ```
 build.sh               one-command build (no containers, ever)
 config.example.toml    the configuration surface, exemplified
-snowfall/              the Python package — brain, client, protocol
-tests/                 the suite (258 green at SF-020); the conformance corpus joins as it banks
+snowfall/              the Python package — brain, client, protocol, overlay, MCP surface, config
+tests/                 the suite (275 green at SF-021); the conformance corpus joins as it banks
 docs/                  spec, roadmap, research notes, handbook
 assets/readme/         the art in this README
 CLEANROOM.md           the clean-room charter
@@ -287,10 +286,10 @@ SnowFall is built in the open and the hall door is not locked.
 ## ❓ FAQ
 
 **Is it finished?**
-No. 20 of 49 slices are banked; the Linux client wave is underway; the first end-to-end Drive proof is still ahead. The honest box at the top will be updated as the numbers move.
+No. 21 of 49 slices are banked; the Linux client wave is underway; the first end-to-end Drive proof is still ahead. The honest box at the top will be updated as the numbers move.
 
 **Can I use it today?**
-You can build it (`./build.sh`), run the client (`python3 -m snowfall.client`), rehearse in dry-run mode, read the entire design, and run the 258-test suite. You cannot yet ask it to drive your desktop through a real task and expect the Wave 7 proof — that is literally what the remaining waves are for.
+You can build it (`./build.sh`), run the client (`python3 -m snowfall.client`), rehearse in dry-run mode, read the entire design, and run the 275-test suite. You cannot yet ask it to drive your desktop through a real task and expect the Wave 7 proof — that is literally what the remaining waves are for.
 
 **Which model does it need?**
 None in particular. Providers propose actions through one interface with per-role selection; local models are first-class and cloud models are a config choice. The architecture is built so its accumulated knowledge survives swapping the model underneath it.
@@ -299,7 +298,7 @@ None in particular. Providers propose actions through one interface with per-rol
 Hugr Gate is the family's separate judgment layer: it receives proposed actions and answers allow / confirm / deny / escalate. Because a model that grades its own homework will eventually talk itself into an A. Judgment is a different job from intelligence, so it is a different component — one that fails closed when it cannot be reached, and that no config setting can bypass.
 
 **Why Linux only?**
-Because the macOS chairs were taken, the Linux chair was empty, and focus is a feature. Wayland and X11; GNOME, KDE Plasma (with an optional extra pack), sway, Hyprland.
+Because the macOS chairs were taken, the Linux chair was empty, and focus is a feature. Wayland first — an X11 XTest fallback rides with the injection (SF-021), and the full X11 matrix is SF-025; GNOME, KDE Plasma (with an optional extra pack), sway, Hyprland.
 
 **Why is it called SnowFall?**
 Because it arrives the way snow does in the old country: quietly, everywhere at once, transforming the landscape it settles on — and because around here, we name things like we mean them.
