@@ -11,6 +11,18 @@ planner = ""
 decider = ""
 realtime = ""
 transcriber = ""
+# SF-012 provider layer: per-role endpoints + latency budgets (ms).
+# Endpoints come ONLY from here or SNOWFALL_PROVIDER_<ROLE>_ENDPOINT; a role
+# with a vendor:model string but no endpoint is honestly unavailable at startup.
+planner_endpoint = ""
+decider_endpoint = ""
+realtime_endpoint = ""
+transcriber_endpoint = ""
+budget_planner_ms = 2000
+budget_decider_ms = 750
+budget_realtime_ms = 1000
+budget_transcriber_ms = 2000
+provider_timeout_s = 5.0
 [gate]
 url = ""
 # SF-009: Hugr Gate binding. Address ONLY here or SNOWFALL_HUGR_GATE_URL;
