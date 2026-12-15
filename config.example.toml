@@ -126,3 +126,12 @@ ptt_binding = "Control+Space"
 mic_chunk_ms = 200
 portal_timeout_s = 10.0
 mic_command = ""
+
+[killswitch]
+# SF-022: client kill switch. Fallback chord is remappable here or via
+# SNOWFALL_KILLSWITCH_* env only. Double-Escape window and hold-Escape
+# threshold in seconds; pointer preemption threshold in pixels.
+fallback_chord = "Control+Alt+Escape"
+esc_window_s = 0.4
+esc_hold_s = 0.6
+preempt_threshold_px = 8.0
