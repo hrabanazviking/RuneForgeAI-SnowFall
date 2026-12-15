@@ -25,10 +25,10 @@ SnowFall is an open-source, Linux-only, clean-room reimplementation of real-time
 | | |
 |---|---|
 | **State** | **In active development.** Not a finished product. Not a release. A forge with the fire lit. |
-| **Banked** | **43 of 49** roadmap slices (SF-001 … SF-043), each merged to `main` and verified against the remote |
+| **Banked** | **45 of 49** roadmap slices (SF-001 … SF-045), each merged to `main` and verified against the remote |
 | **Waves** | Wave 6 (companion + modes) **complete** · Wave 7 (proof) **underway** |
-| **Tests** | Full suite **551 / 551 green** at SF-043, run in the slice worktree and again on merged `main` |
-| **Head** | `main` at **7ccfdb5** (SF-043) when this README was last refreshed |
+| **Tests** | Full suite **569 / 569 green** at SF-045, run in the slice worktree and again on merged `main` |
+| **Head** | `main` at **821ab3d** (SF-045) when this README was last refreshed |
 | **Calibration** | The E2E rig's calibration was **run and recorded at SF-042** — four deliberate breakages, all detected, healthy control green (register C-137); a run without a passed calibration record does not count as proof. The fuller nine-defect specification (C-145) and per-score calibration labels (C-144) remain in force |
 | **Not yet true** | Injection and the kill switch are proven headless against fixtures and portal-boundary doubles — the same proofs on a live interactive session are still owed, and are named as owed in SF-021's and SF-022's own records · no full task has been driven end-to-end on a live desktop yet (SF-042) · no game has been played through SnowFall yet (SF-043) · one-command install is SF-044. Roadmap destinations, named by slice — not claims. |
 
@@ -287,7 +287,7 @@ SnowFall is built in the open and the hall door is not locked.
 ## ❓ FAQ
 
 **Is it finished?**
-No. 43 of 49 slices are banked; Wave 7 (proof) is underway; the first end-to-end Drive proof on a live seat is still ahead; the rig calibration ran at SF-042, and the live seat is the encounter still owed. The honest box at the top will be updated as the numbers move.
+No. 45 of 49 slices are banked; Wave 7 (proof) is underway; the first end-to-end Drive proof on a live seat is still ahead; the rig calibration ran at SF-042, and the live seat is the encounter still owed. The honest box at the top will be updated as the numbers move.
 
 **Can I use it today?**
 You can build it (`./build.sh`), run the client (`python3 -m snowfall.client`), rehearse in dry-run mode, read the entire design, and run the 435-test suite. You cannot yet ask it to drive your desktop through a real task and expect the Wave 7 proof — that is literally what the remaining waves are for.
