@@ -1,0 +1,7 @@
+{
+  "id": "v1/commands/003",
+  "from": "LIVE",
+  "type": "live.stop",
+  "expect": "ready_after_live_stop",
+  "lane": "commands"
+}

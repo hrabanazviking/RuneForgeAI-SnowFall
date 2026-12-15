@@ -1,0 +1,7 @@
+{
+  "id": "v1/negotiation/001",
+  "type": "session.create",
+  "version": 1,
+  "expect": "created",
+  "lane": "negotiation"
+}

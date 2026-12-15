@@ -1,0 +1,10 @@
+{
+  "id": "v1/requirements/009",
+  "class": "type",
+  "results": {
+    "field-identity": "FAIL"
+  },
+  "expect": "refused",
+  "offender": "field-identity",
+  "lane": "requirements"
+}

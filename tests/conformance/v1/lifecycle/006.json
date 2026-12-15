@@ -1,0 +1,9 @@
+{
+  "id": "v1/lifecycle/006-T",
+  "op": "transition",
+  "order": "takeover_first",
+  "from": "PAUSED_USER",
+  "to": "PAUSED_TAKEOVER",
+  "expect": true,
+  "lane": "lifecycle"
+}

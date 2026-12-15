@@ -25,7 +25,7 @@ from __future__ import annotations
 import json, os, socket, threading, time, uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from snowfall.protocol.core import Journal, State
+from snowfall.protocol.core import Journal, State, build_transitions
 
 LEVELS = ("pause", "hard_stop")
 SOURCES = ("chord", "pointer", "keyboard", "voice", "interface", "cli")
@@ -192,7 +192,13 @@ class InterruptController:
         self.resume_token = "resume_" + uuid.uuid4().hex[:16]; self.resume_token_valid = True
         self.stopped = False; self.cleanup_runs = 0; self.last_cleanup = None
         self.session_fresh_frame = None; self.capability_spot_check = None
-        if self.machine is not None: self.journal.log("session_start", f"pause_order={self.pause_order}", self.machine.state.value)
+        if self.machine is not None:
+            # SF-049 fix wave: the controller owns the session's governing
+            # order, so the shared machine's table is generated from it -
+            # a machine built with the default order must not silently
+            # refuse a legal escalation under the configured one.
+            self.machine.pause_order = self.pause_order; self.machine.transitions = build_transitions(self.pause_order)
+            self.journal.log("session_start", f"pause_order={self.pause_order}", self.machine.state.value)
     def register_component(self, name, component):
         self.components[str(name)] = component
         self.bus.subscribe(str(name), lambda intr, c=component: c.on_interrupt(intr, {}) if hasattr(c, "on_interrupt") else None)
@@ -318,7 +324,15 @@ class InterruptController:
         self.stop_epoch += 1; self.stopped = False; self.session_fresh_frame = fresh_frame; self.capability_spot_check = check
         self.resume_token = "resume_" + uuid.uuid4().hex[:16]; self.resume_token_valid = True
         self.actuator.start_session_surfaces()
-        if self.machine is not None: self.machine.transition(State.READY, "explicit resume: fresh frame + capability spot-check")
+        if self.machine is not None:
+            if self.machine.state is State.STOPPED:
+                # Canonical table (SF-049 fix wave): STOPPED exits ONLY via
+                # TEARDOWN. A resume after a hard stop therefore closes the
+                # stopped session and walks a fresh negotiation to READY.
+                for nxt in (State.TEARDOWN, State.DISCONNECTED, State.PROBING, State.PERMISSION_CHECK, State.READY):
+                    self.machine.transition(nxt, "explicit resume after hard stop: fresh session")
+            else:
+                self.machine.transition(State.READY, "explicit resume: fresh frame + capability spot-check")
         self._audit("outcome", "", "resumed", stop_epoch=self.stop_epoch)
         self.journal.log("resumed", f"epoch={self.stop_epoch} fresh_frame+spot_check ok", self.state.value)
         return {"resumed": True, "stop_epoch": self.stop_epoch, "resume_token": self.resume_token, "discarded_on_resume": leftover}

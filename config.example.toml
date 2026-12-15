@@ -200,3 +200,14 @@ sustained_actions = 300
 # is prepared for (gnome or kde); the reference install is per-user,
 # needs no root, and creates no service/timer/autostart. Env: SNOWFALL_INSTALL_DESKTOP_ENV
 desktop_env = "gnome"
+
+[predicate_requirements]
+# Ruling 7: required predicates per action class (SF-049 fix wave wiring).
+# Unknown class or predicate names fail at parse. Defaults shown.
+observe = []
+navigate = []
+type = ["field-identity"]
+send = ["control-identity"]
+delete = ["control-identity"]
+purchase = ["control-identity", "payee-identity"]
+credentials = ["field-identity"]

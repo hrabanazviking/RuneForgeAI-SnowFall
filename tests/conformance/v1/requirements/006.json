@@ -1,0 +1,11 @@
+{
+  "id": "v1/requirements/006",
+  "op": "parse",
+  "table": {
+    "send": [
+      "bogus-predicate"
+    ]
+  },
+  "expect": "raises",
+  "lane": "requirements"
+}

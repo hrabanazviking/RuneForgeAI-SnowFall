@@ -17,7 +17,7 @@ T2 Unknown types: Wire fail-closed wins over 'ignore silently'. An unknown
 T3 Session states: the PROJECT_MEMORY_MAP section 4.2 enum is frozen, plus
    STOPPED (Venice audit top finding): DISCONNECTED, PROBING,
    PERMISSION_CHECK, INTRO_DRY_RUN, READY, LIVE, PAUSED_USER,
-   PAUSED_TAKEOVER, PAUSED_SAFETY, PAUSED_FAULT, RECOVERING, FAILED,
+   PAUSED_TAKEOVER, PAUSED_SAFETY, PAUSED_FAULT, FAILED,
    STOPPED, TEARDOWN. SF-002's differing five names are NOT used.
 T5 Errors: protocol errors are {code, message, detail, fatal}; the Wire
    section 5.2 minimal pair (code, message) is always present. Command
@@ -123,30 +123,50 @@ class State(str, Enum):
     READY = "READY"; LIVE = "LIVE"
     PAUSED_USER = "PAUSED_USER"; PAUSED_TAKEOVER = "PAUSED_TAKEOVER"
     PAUSED_SAFETY = "PAUSED_SAFETY"; PAUSED_FAULT = "PAUSED_FAULT"
-    RECOVERING = "RECOVERING"; FAILED = "FAILED"; STOPPED = "STOPPED"
+    FAILED = "FAILED"; STOPPED = "STOPPED"
     TEARDOWN = "TEARDOWN"
 
 PAUSED_STATES = (State.PAUSED_USER, State.PAUSED_TAKEOVER, State.PAUSED_SAFETY, State.PAUSED_FAULT)
 _CONNECTED = (State.PROBING, State.PERMISSION_CHECK, State.INTRO_DRY_RUN, State.READY,
-              State.LIVE) + PAUSED_STATES
-TRANSITIONS = {
-    State.DISCONNECTED: {State.PROBING},
-    State.PROBING: {State.PERMISSION_CHECK, State.TEARDOWN},
-    State.PERMISSION_CHECK: {State.INTRO_DRY_RUN, State.READY, State.TEARDOWN},  # READY: SF-008 repeat unchanged pair may skip intro
-    State.INTRO_DRY_RUN: {State.READY, State.TEARDOWN},
-    State.READY: {State.LIVE, State.TEARDOWN} | set(PAUSED_STATES),
-    State.LIVE: {State.READY, State.TEARDOWN} | set(PAUSED_STATES),
-    State.RECOVERING: {State.PROBING, State.DISCONNECTED, State.TEARDOWN},
-    State.FAILED: {State.DISCONNECTED, State.TEARDOWN},
-    State.STOPPED: {State.TEARDOWN, State.DISCONNECTED, State.READY},  # READY only via SF-018 explicit resume
-    State.TEARDOWN: {State.DISCONNECTED},
+              State.LIVE) + PAUSED_STATES + (State.STOPPED, State.FAILED, State.TEARDOWN)
+
+# Ruling 6 + addendum (safety top in BOTH orders), canonical table per
+# docs/SESSION_STATE_MACHINE.md section 7. SF-049 fix wave, defect 3.
+PAUSE_ORDERS = {
+    "takeover_first": {State.PAUSED_USER: 1, State.PAUSED_FAULT: 2, State.PAUSED_TAKEOVER: 3, State.PAUSED_SAFETY: 4},
+    "fault_first": {State.PAUSED_USER: 1, State.PAUSED_TAKEOVER: 2, State.PAUSED_FAULT: 3, State.PAUSED_SAFETY: 4},
 }
-for _s in PAUSED_STATES:
-    # SF-018/Ruling 6: paused->paused escalation is allowed by the machine;
-    # the setting-driven lattice in brain/interrupt.py decides direction.
-    TRANSITIONS[_s] = {State.READY, State.LIVE, State.TEARDOWN} | set(PAUSED_STATES)
-for _s in _CONNECTED:
-    TRANSITIONS[_s] = TRANSITIONS.get(_s, set()) | {State.RECOVERING, State.FAILED, State.STOPPED}
+DEFAULT_PAUSE_ORDER = "takeover_first"
+
+def build_transitions(pause_order: str = DEFAULT_PAUSE_ORDER) -> dict:
+    """The closed v1 transition graph, generated from the governing
+    pause_order. STOPPED and FAILED exit ONLY via TEARDOWN (defect 2);
+    RECOVERING does not exist (defect 1) - crash linkage rides the READY
+    payload as prev_session_summary. Paused states escalate only to a
+    strictly higher-priority paused state under the governing order."""
+    if pause_order not in PAUSE_ORDERS:
+        raise ValueError(f"unsupported pause_order: {pause_order!r}")
+    prio = PAUSE_ORDERS[pause_order]
+    base = {
+        State.DISCONNECTED: frozenset({State.PROBING}),
+        State.PROBING: frozenset({State.PERMISSION_CHECK, State.FAILED, State.TEARDOWN}),
+        State.PERMISSION_CHECK: frozenset({State.INTRO_DRY_RUN, State.READY, State.FAILED, State.TEARDOWN}),
+        State.INTRO_DRY_RUN: frozenset({State.READY, State.STOPPED, State.FAILED, State.TEARDOWN}),
+        State.READY: frozenset({State.LIVE, State.STOPPED, State.FAILED, State.TEARDOWN} | set(PAUSED_STATES)),
+        State.LIVE: frozenset({State.READY, State.STOPPED, State.FAILED, State.TEARDOWN} | set(PAUSED_STATES)),
+        State.STOPPED: frozenset({State.TEARDOWN}),
+        State.FAILED: frozenset({State.TEARDOWN}),
+        State.TEARDOWN: frozenset({State.DISCONNECTED}),
+    }
+    for s in PAUSED_STATES:
+        higher = {t for t in PAUSED_STATES if prio[t] > prio[s]}
+        base[s] = frozenset({State.READY, State.LIVE, State.STOPPED, State.FAILED, State.TEARDOWN} | higher)
+    return base
+
+TRANSITIONS = build_transitions()
+
+def pause_priority(state, pause_order: str = DEFAULT_PAUSE_ORDER) -> int:
+    return PAUSE_ORDERS[pause_order][state]
 
 # ---- journal ----
 class Journal:
@@ -166,18 +186,32 @@ class Journal:
         return [e["detail"].split("->")[-1] for e in self.entries if e["kind"] == "transition"]
 
 class StateMachine:
-    """The one shared session state machine, used by both brain and client."""
-    def __init__(self, journal: Journal | None = None):
+    """The one shared session state machine, used by both brain and client.
+    The transition table is generated from the governing pause_order at
+    session start and that order is journaled (Ruling 6; defect 3)."""
+    def __init__(self, journal: Journal | None = None, pause_order: str = DEFAULT_PAUSE_ORDER):
+        if pause_order not in PAUSE_ORDERS:
+            raise ValueError(f"unsupported pause_order: {pause_order!r}")
         self.state = State.DISCONNECTED; self.journal = journal or Journal()
+        self.pause_order = pause_order; self.transitions = build_transitions(pause_order)
+        self.stop_metadata = None
+        self.journal.log("session_start", f"pause_order={pause_order}", self.state.value)
         self.journal.log("transition", f"->{self.state.value}", self.state.value)
     def can(self, to: State) -> bool:
-        return to in TRANSITIONS.get(self.state, set())
-    def transition(self, to: State, reason: str = "") -> bool:
+        return to in self.transitions.get(self.state, frozenset())
+    def transition(self, to: State, reason: str = "", stop_source: str = "brain_hard_stop") -> bool:
         if not self.can(to):
             self.journal.log("refused_transition", f"{self.state.value}->{to.value} {reason}", self.state.value)
             return False
         old = self.state; self.state = to
         self.journal.log("transition", f"{old.value}->{to.value}", to.value)
+        if to is State.STOPPED:
+            # STOPPED honesty metadata (SESSION_STATE_MACHINE.md section 2):
+            # residual uncertainty is recorded, never claimed away.
+            self.stop_metadata = {"stop_source": stop_source, "stop_received_ns": time.monotonic_ns(),
+                                  "last_commit_ns": None, "commit_outcome": "no_event_committed",
+                                  "cleanup_status": "neutral_verified"}
+            self.journal.log("stopped", json.dumps(self.stop_metadata, sort_keys=True), to.value)
         return True
     def walk_to_ready(self):
         for nxt in (State.PROBING, State.PERMISSION_CHECK, State.INTRO_DRY_RUN, State.READY):
@@ -220,7 +254,9 @@ class SessionPeer:
     in READY or LIVE; anything earlier is refused and logged, in order."""
     def __init__(self, role: str, config=None, journal: Journal | None = None, session_id: str = ""):
         self.role = role; self.journal = journal or Journal()
-        self.machine = StateMachine(self.journal)
+        self.pause_order = getattr(config, "pause_order", DEFAULT_PAUSE_ORDER) if config else DEFAULT_PAUSE_ORDER
+        self.machine = StateMachine(self.journal, pause_order=self.pause_order)
+        self.prev_session_summary = None
         self.session_id = session_id or ("sess_" + uuid.uuid4().hex[:12])
         self._send_seq = 0; self._tracker = SeqTracker()
         interval = getattr(config, "heartbeat_interval_s", 5.0) if config else 5.0
@@ -267,17 +303,25 @@ class SessionPeer:
                 self.session_id = env.session_id or self.session_id
                 self.machine.walk_to_ready()
                 self.heartbeat.start(time.monotonic())
-            return [self.make("session.created" if env.type == "session.create" else "welcome",
-                              {"session": self.session_id, "version": PROTOCOL_VERSION}, corr=env.corr)]
+            body = {"session": self.session_id, "version": PROTOCOL_VERSION, "pause_order": self.pause_order}
+            if self.prev_session_summary: body["prev_session_summary"] = self.prev_session_summary
+            return [self.make("session.created" if env.type == "session.create" else "welcome", body, corr=env.corr)]
         if env.type in ("ping", "heartbeat"):
             return [self.make("pong", {}, corr=env.corr)]
         if env.type in COMMAND_TYPES:
-            if self.machine.state not in (State.READY, State.LIVE) or self.actuation_halted:
+            if self.machine.state is not State.LIVE or self.actuation_halted:
                 self.journal.log("refused_command", env.type, self.machine.state.value)
                 return [self.error_event(ProtocolError("not_ready", f"command refused in state {self.machine.state.value}"), corr=env.corr)]
             self.received_commands.append(env)
             return [self.make("result", make_result(env.body.get("cmd_id", ""), "ok", at_ms=env.ts_mono_ms), corr=env.corr)]
-        if env.type in ("session.stop", "goodbye", "live.stop"):
+        if env.type == "live.stop":
+            # Defect 5: a clean live exit returns LIVE -> READY; the session survives.
+            if self.machine.state is State.LIVE:
+                self.machine.transition(State.READY, env.type)
+            else:
+                self.journal.log("dropped_event", f"live.stop in {self.machine.state.value}", self.machine.state.value)
+            return []
+        if env.type in ("session.stop", "goodbye"):
             self.machine.transition(State.TEARDOWN, env.type)
             self.machine.transition(State.DISCONNECTED, env.type)
             return []
@@ -286,8 +330,10 @@ class SessionPeer:
     def abrupt_disconnect(self):
         """Held input released, pending actuation dropped, no resume token."""
         self.actuation_halted = True; self.held_input_released = True
-        if self.machine.state in _CONNECTED or self.machine.state in PAUSED_STATES:
-            self.machine.transition(State.RECOVERING, "abrupt disconnect")
+        self.prev_session_summary = {"prev_session_id": self.session_id, "reason": "abrupt_disconnect",
+                                     "last_state": self.machine.state.value}
+        if self.machine.state is not State.DISCONNECTED:
+            self.machine.transition(State.TEARDOWN, "abrupt disconnect")
             self.machine.transition(State.DISCONNECTED, "abrupt disconnect")
         self.journal.log("disconnect", "abrupt; fresh negotiation required", self.machine.state.value)
     def check_heartbeat(self, now: float) -> bool:
@@ -296,5 +342,7 @@ class SessionPeer:
             self.actuation_halted = True; self.held_input_released = True
             if self.machine.state in (State.LIVE, State.READY):
                 self.machine.transition(State.PAUSED_FAULT, "heartbeat lost")
+            elif self.machine.state in PAUSED_STATES and pause_priority(State.PAUSED_FAULT, self.pause_order) > pause_priority(self.machine.state, self.pause_order):
+                self.machine.transition(State.PAUSED_FAULT, "heartbeat lost (pause escalation)")
             self.journal.log("error", "heartbeat_lost: actuation halted", self.machine.state.value)
         return alive

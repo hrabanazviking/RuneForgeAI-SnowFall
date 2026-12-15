@@ -1,0 +1,8 @@
+{
+  "id": "v1/lifecycle/001",
+  "op": "transition",
+  "from": "DISCONNECTED",
+  "to": "PROBING",
+  "expect": true,
+  "lane": "lifecycle"
+}

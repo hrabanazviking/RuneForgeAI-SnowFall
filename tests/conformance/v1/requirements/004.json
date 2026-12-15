@@ -1,0 +1,7 @@
+{
+  "id": "v1/requirements/004",
+  "class": "observe",
+  "results": {},
+  "expect": "gate",
+  "lane": "requirements"
+}

@@ -114,6 +114,7 @@ address is configuration only. The config keys the build accepts:
 - `run_log_location`
 - `mode_plan_ttl_s`
 - `pause_order`
+- `predicate_requirements`
 - `mcp_token`
 - `mcp_host`
 - `mcp_port`
@@ -152,7 +153,7 @@ address is configuration only. The config keys the build accepts:
 - `install_desktop_env`
 <!-- /GENERATED -->
 
-One honesty note on the list above: `pause_order` is a ruled setting whose pause lattice is under repair in the SF-002 fix wave (see CLAIMS C-040 and C-012) — the key is accepted, and the lattice it governs is being rebuilt to the ruled design.
+One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
 
 The environment names the build accepts:
 
@@ -214,6 +215,7 @@ The environment names the build accepts:
 - `SNOWFALL_ONBOARDING_STOP_BUDGET_MS`
 - `SNOWFALL_PAUSE_ORDER`
 - `SNOWFALL_PORT`
+- `SNOWFALL_PREDICATE_REQUIREMENTS`
 - `SNOWFALL_PROBE_BUDGET_S`
 - `SNOWFALL_PROVIDER_BUDGET_DECIDER_MS`
 - `SNOWFALL_PROVIDER_BUDGET_PLANNER_MS`

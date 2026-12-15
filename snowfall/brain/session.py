@@ -4,7 +4,7 @@ state machine (PMM 4.2 + STOPPED), SF-003 negotiation, SF-006 tasks.
 
 Lifecycle: DISCONNECTED -> PROBING -> PERMISSION_CHECK -> INTRO_DRY_RUN
 -> READY <-> LIVE (+ typed pauses) -> TEARDOWN -> DISCONNECTED, with
-RECOVERING/FAILED reachable per SF-002. Intro dry run is mandatory for a
+FAILED reachable per SF-002 as amended by the SF-049 fix wave (no RECOVERING state; crash linkage rides the READY prev_session_summary payload). Intro dry run is mandatory for a
 first client+provider pair; explicit user promotion moves it to READY.
 A repeat session may skip the intro only when capabilities AND provider
 are unchanged and the pair was previously promoted (pair registry).

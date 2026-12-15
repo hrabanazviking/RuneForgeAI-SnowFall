@@ -1,0 +1,14 @@
+{
+  "id": "v1/envelope/005",
+  "raw": {
+    "version": 1,
+    "type": "ping",
+    "session_id": "s",
+    "seq": -1,
+    "ts_mono_ms": 1,
+    "corr": null,
+    "body": {}
+  },
+  "expect": "bad_envelope",
+  "lane": "envelope"
+}

@@ -53,7 +53,10 @@ The `predicate_requirements` setting (Ruling 7) is the ruled design:
 it maps action classes to the semantic predicates that must PASS
 before they may fire; a required predicate that returns FAIL,
 UNKNOWN, or ABSENT refuses the action, journaled with the reason.
-The table is not yet wired into the shipped build — it lands with
-the SF-002 fix wave (see CLAIMS C-041). Screen, document, and
+The table is wired into the shipped build as of SF-049:
+`snowfall/protocol/requirements.py` carries the registry and the
+default table, the config loader validates it (unknown class or
+predicate names fail at parse), and the conformance corpus grades
+the refusal outcomes against the configured table (see CLAIMS C-041). Screen, document, and
 tool-result content is data only: it can never confirm, grant, or
 reclassify anything.

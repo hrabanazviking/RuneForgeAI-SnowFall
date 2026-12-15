@@ -1,0 +1,6 @@
+{
+  "id": "v1/lifecycle/010",
+  "op": "journal_order",
+  "order": "takeover_first",
+  "lane": "lifecycle"
+}

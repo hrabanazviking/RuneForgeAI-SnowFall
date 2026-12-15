@@ -1,0 +1,7 @@
+{
+  "id": "v1/commands/002",
+  "from": "READY",
+  "type": "command",
+  "expect": "not_ready",
+  "lane": "commands"
+}

@@ -53,8 +53,13 @@ class TestCommandGate(unittest.TestCase):
         self.assertEqual(p.received_commands, [])
         self.assertTrue(any(e["kind"] == "refused_command" for e in p.journal.entries))
     def test_command_after_ready_ok(self):
+        # SF-049 fix wave, defect 4: commands are accepted in LIVE only;
+        # READY refuses (SPEC 3.1). The peer walks to LIVE first here.
         p = hello_peer()
         out = p.receive(raw("command", 1, 2000, body={"cmd_id": "c1"}))
+        self.assertEqual(out[0].body["code"], "not_ready"); self.assertEqual(p.received_commands, [])
+        self.assertTrue(p.machine.transition(State.LIVE, "go live"))
+        out = p.receive(raw("command", 2, 3000, body={"cmd_id": "c1"}))
         self.assertEqual(out[0].type, "result"); self.assertTrue(out[0].body["ok"]); self.assertEqual(out[0].body["status"], "ok")
 
 class TestUnknownType(unittest.TestCase):
@@ -74,7 +79,12 @@ class TestStateSequences(unittest.TestCase):
         brain.abrupt_disconnect(); client.abrupt_disconnect()
         self.assertEqual(brain.journal.states(), client.journal.states())
         self.assertEqual(brain.journal.states()[-1], "DISCONNECTED")
-        self.assertIn("RECOVERING", brain.journal.states())
+        # SF-049 fix wave, defect 1: RECOVERING is gone; an abrupt drop
+        # runs input-first cleanup through TEARDOWN -> DISCONNECTED and
+        # the crash linkage rides the next READY payload.
+        self.assertIn("TEARDOWN", brain.journal.states())
+        self.assertNotIn("RECOVERING", brain.journal.states())
+        self.assertEqual(brain.prev_session_summary["prev_session_id"], brain.session_id)
         self.assertTrue(brain.held_input_released)
     def test_stopped_state_exists_and_is_reachable(self):
         p = hello_peer()

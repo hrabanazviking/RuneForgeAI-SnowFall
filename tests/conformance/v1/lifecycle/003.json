@@ -1,0 +1,8 @@
+{
+  "id": "v1/lifecycle/003",
+  "op": "transition",
+  "from": "STOPPED",
+  "to": "READY",
+  "expect": false,
+  "lane": "lifecycle"
+}

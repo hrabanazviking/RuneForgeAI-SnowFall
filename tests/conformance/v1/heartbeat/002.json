@@ -1,0 +1,7 @@
+{
+  "id": "v1/heartbeat/002",
+  "from": "PAUSED_USER",
+  "order": "takeover_first",
+  "expect_state": "PAUSED_FAULT",
+  "lane": "heartbeat"
+}
