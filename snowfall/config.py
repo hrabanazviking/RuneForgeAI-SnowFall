@@ -34,6 +34,8 @@ class Config:
     connect_timeout: float = 3.0
     heartbeat_interval_s: float = 5.0
     heartbeat_missed_limit: int = 3
+    install_token: str = ""
+    probe_budget_s: float = 5.0
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -53,6 +55,8 @@ _ENV_MAP = {
     "SNOWFALL_BRAIN_COMMAND": ("brain_command", str),
     "SNOWFALL_HEARTBEAT_INTERVAL_S": ("heartbeat_interval_s", float),
     "SNOWFALL_HEARTBEAT_MISSED_LIMIT": ("heartbeat_missed_limit", int),
+    "SNOWFALL_INSTALL_TOKEN": ("install_token", str),
+    "SNOWFALL_PROBE_BUDGET_S": ("probe_budget_s", float),
 }
 
 def _from_file(path: Path) -> dict:
@@ -62,11 +66,11 @@ def _from_file(path: Path) -> dict:
         raw = tomllib.load(fh)
     out = {}
     flat = {}
-    for section in ("endpoint", "session", "providers", "gate", "brain"):
+    for section in ("endpoint", "session", "providers", "gate", "brain", "negotiation") :
         if isinstance(raw.get(section), dict):
             flat.update(raw[section])
     flat.update({k: v for k, v in raw.items() if not isinstance(v, dict)})
-    keymap = {"host":"host","port":"port","mode":"mode","log_location":"log_location","planner":"provider_planner","decider":"provider_decider","realtime":"provider_realtime","transcriber":"provider_transcriber","url":"hugr_gate_url","command":"brain_command","connect_timeout":"connect_timeout","heartbeat_interval_s":"heartbeat_interval_s","heartbeat_missed_limit":"heartbeat_missed_limit"}
+    keymap = {"host":"host","port":"port","mode":"mode","log_location":"log_location","planner":"provider_planner","decider":"provider_decider","realtime":"provider_realtime","transcriber":"provider_transcriber","url":"hugr_gate_url","command":"brain_command","connect_timeout":"connect_timeout","heartbeat_interval_s":"heartbeat_interval_s","heartbeat_missed_limit":"heartbeat_missed_limit","install_token":"install_token","probe_budget_s":"probe_budget_s","token":"install_token"}
     for k, v in flat.items():
         if k in keymap:
             out[keymap[k]] = v
