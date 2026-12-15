@@ -76,3 +76,13 @@ freshness_window_ms = 0.0
 # SF-008: local append-only brain journal (transitions/capabilities/modes only;
 # never images, audio, or keys). Empty = XDG state default. Or SNOWFALL_JOURNAL_LOCATION.
 journal_location = ""
+
+[decider]
+# SF-014: decider lane (bounded questions only; verdicts propose into
+# Hugr Gate, never authorise). Outage falls back to the documented
+# deterministic safe-side answers; the planner lane is never blocked.
+decider_enabled = true
+
+[instant]
+# SF-014: instant commands (local matcher, planner bypass, gate intact).
+instant_commands_enabled = true
