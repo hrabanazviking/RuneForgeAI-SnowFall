@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SnowFall
+Comment=Open Linux voice and screen agent
+Exec=snowfall-client
+Icon=ai.runeforge.SnowFall
+Terminal=false
+Categories=Utility;Accessibility;
+X-GNOME-UsesNotifications=true
+# Reverse-DNS id ai.runeforge.SnowFall: required by the GlobalShortcuts portal binding.
