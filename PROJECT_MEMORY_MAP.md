@@ -1,0 +1,319 @@
+# SnowFall — Project Memory Map (Draft)
+
+**Status:** Draft synthesis from the 200 research notes (design atoms D001–D032, freefall study atoms F001–F100, Linux atoms L001–L042, Skydive atoms S001–S026) and Rulings 1–3. Not yet ratified as the living map. Cross-checked 2026-12-15: Ruling 2 and Ruling 3 sections added by the checker (see §5.3–§5.4); they were missing from the original draft.
+**Scope:** Linux only. Clean-room reimplementation, in original wording and code, of the behaviours studied in OpenAI Skydive and the freefall project.
+**Purpose of this document:** A single place to find what SnowFall is, how its parts fit, where each part lives, what has been decided, and what still waits on Volmarr.
+
+---
+
+## 1. What SnowFall Is
+
+SnowFall is a desktop agent for Linux. A person holds a push-to-talk key, speaks or types a task, and the agent begins work while the request is still being spoken. It watches the screen through change-gated frames and accessibility snapshots, plans one small step at a time, and — only after a safety verdict — clicks, types, scrolls, presses keys, or waits. It can explain and point without acting, rehearse a plan without touching input, work inside one chosen application while the person's own pointer stays free, or drive the real pointer and keyboard.
+
+Four promises run through every part of the design:
+
+1. The person can stop it instantly, by several independent means.
+2. No action reaches the machine without passing the decision layer.
+3. Nothing runs as a permanent or boot-enabled service; the program starts on demand and leaves when quit.
+4. Frames, audio, and secrets are handled as private material by default, not as data to keep.
+
+## 2. Architecture Map
+
+SnowFall is three processes, plus a decision layer that stands between planning and execution.
+
+```
+                        ┌─────────────────────────────┐
+   Person ── voice ───► │                             │
+   Person ── text ────► │        snowfall-brain       │
+   MCP caller ────────► │  session state, task list,  │
+                        │  planner, decider,          │
+                        │  provider layer, run logs,  │
+                        │  CLI, MCP surface           │
+                        └──────────────┬──────────────┘
+                                       │ proposes an action record
+                                       ▼
+                        ┌─────────────────────────────┐
+                        │          Hugr Gate          │
+                        │  allow / confirm / deny /   │
+                        │  escalate — fail closed     │
+                        └──────────────┬──────────────┘
+                                       │ verdict bound to that action
+                                       ▼
+   Versioned JSON over WebSocket (loopback, token, config/env address)
+                                       │
+                        ┌──────────────┴──────────────┐
+                        │       snowfall-client       │
+                        │  capture, microphone,       │
+                        │  accessibility, input,      │
+                        │  hotkeys, tray, kill switch │
+                        │  — re-checks verdict + mode │
+                        └──────────────┬──────────────┘
+                                       │ spawns and supervises
+                                       ▼
+                        ┌─────────────────────────────┐
+                        │      snowfall-overlay       │
+                        │  ghost cursor, highlights,  │
+                        │  annotations, mode badge,   │
+                        │  countdown, stop button     │
+                        │  — no input focus, excluded │
+                        │    from capture             │
+                        └─────────────────────────────┘
+```
+
+### 2.1 snowfall-brain
+
+- Language proposed: Python 3.12+ on asyncio. Final language is an open decision (see §7).
+- Owns no display code. It never captures the screen, opens the microphone, or injects input directly.
+- Owns: the session state machine, the task list, the planner, the faster narrow-question decider (a proposer only — it never judges; Hugr Gate judges, §5.1), the provider layer, run logs, the command-line interface (`snowfall serve`, `snowfall run`, `snowfall mcp`), a local WebSocket server, and the same gated surface exposed as an MCP server.
+- Holds provider keys, taken from the operating-system keyring. Keys never cross the WebSocket.
+- Runs as a plain child process. The client starts it on demand if none answers, adopts a brain that is already running, and at teardown stops only a brain it started itself.
+
+### 2.2 snowfall-client
+
+- Native Linux program; language proposed as Rust, with Qt6/C++ as the alternative still open.
+- Owns only what the operating system grants it: screen capture, microphone, input injection, accessibility reading, system tray, global hotkeys, and the kill switch.
+- Executes only actions that carry a gate verdict, and re-checks both the verdict and the current mode itself before acting, so a faulty brain cannot cause input in a non-acting mode.
+- Owns the platform layer internally (see §3).
+
+### 2.3 snowfall-overlay
+
+- A separate process, spawned and supervised by the client.
+- Renders the ghost cursor, element highlights, annotations, the mode badge and session indicator, the confirmation countdown, and the stop button.
+- Takes no input focus and is excluded from capture, so the planner never sees the agent's own markings as screen content.
+
+### 2.4 Hugr Gate — the decision layer
+
+See §5.1 for Ruling 1. In the map, the Gate sits on every path from intent to execution: planner output, instant commands, voice commands, and external MCP calls all propose; the Gate alone decides.
+
+## 3. Platform Layer (inside the client)
+
+Two backends, with Wayland as the primary target:
+
+- **Wayland:** capture through the xdg-desktop-portal ScreenCast path with PipeWire; input through the portal RemoteDesktop path and libei; accessibility through AT-SPI2; overlay through wlr-layer-shell on wlroots compositors (sway, Hyprland), with fallback arrangements on GNOME and KDE. Per-compositor support is not yet verified and needs a test matrix before fallback behaviour is frozen.
+- **X11 (fallback):** capture through XDamage/XShm, input through XTest, overlay as an override-redirect window.
+
+Degradation is explicit, never silent. If Wayland input is unavailable, the session falls back to Guide or Dry-run rather than aborting or pretending. If a target window cannot be captured on its own, no frame is sent and there is no quiet fall-back to a full-desktop capture without the person picking again.
+
+## 4. Where Things Live
+
+| Concern | Home |
+|---|---|
+| Session state, task list, planning, logs | Brain process |
+| Provider calls and provider keys | Brain process; keys in the OS keyring (freedesktop Secret Service), read by the brain only at the moment of use. Environment variables are a secondary, call-time-only source and are never persisted (D015). Keys never cross the WebSocket |
+| Capture, microphone, input, accessibility, hotkeys, tray | Client process |
+| All on-screen marking (ghost cursor, highlights, countdown, stop) | Overlay process |
+| Allow / confirm / deny / escalate verdicts | Hugr Gate |
+| Wire contract between brain and client | One WebSocket, versioned in both the path (`/v1/session`) and every message envelope |
+| Configuration (address, port, modes, per-role models, policy) | Config file and environment variables only — never literals in code |
+| Session journal | Local JSONL file: session id, state transitions, capabilities, mode changes. No images, no audio, no keys |
+| Audit log | Local, append-only: decisions at the send class and above — timestamp, class, secret-free preview, outcome |
+| Interruption signalling inside the client | An in-process bus plus a Unix socket under the runtime directory, so planner, actuator, streamer, audio, and MCP subscribers all hear a stop |
+| Saved frames | Nowhere by default. Frames are change-detected, downscaled, timestamped, and discarded; logs keep action text and timings, not pictures |
+
+### 4.1 The wire protocol in brief
+
+- One WebSocket carries one session. Text frames carry JSON control messages; binary frames carry image payloads, each immediately preceded by its metadata message.
+- Every message shares an envelope: protocol version, type, session id, a monotonic per-sender sequence number, a monotonic timestamp, a correlation id, and a body. Monotonic time is used so staleness can be detected despite clock skew.
+- The client speaks first. No command is valid before the session is ready.
+- Frames are change-gated — sent on material pixel change, with a keyframe at least every two seconds and on resize, focus change, or request. The client keeps only the newest pending frame; dropped frames are visible as skipped ids, and orphaned binary payloads are discarded.
+- Accessibility snapshots give each element a per-snapshot id, role, name, bounds, available actions, and editable and sensitive flags. Password and other sensitive elements never carry values.
+- Commands carry a command id, a task id, the frame and optionally the snapshot they were based on, a risk level, and exactly one verb from a small closed set: move, click, drag, scroll, key, type, activate, wait, annotate, say, done. New capability means a new verb, never a free-form script.
+- Results report ok, failed, stale, rejected, or cancelled. A coordinate-based command based on an older frame than the newest captured frame, or on a window that has since resized or been retargeted, must be reported stale. Duplicate command ids return the cached result rather than executing twice.
+- Cancellation is task-scoped: cancelling a task aborts its queued commands, each answered as cancelled; an in-flight keystroke completes and an in-flight drag is released safely.
+- Liveness is by ping/pong every five seconds. After three missed pongs the client stops executing and the brain marks the session lost.
+- Unknown message types are ignored and logged, never fatal. Errors carry a code, detail, and a fatal flag.
+- Transport is loopback-only by default, guarded by a per-install random token. Non-loopback use requires encrypted transport and is off by default.
+- Reserved but not built in version 1: streamed raw audio chunks (the default is streamed partial transcripts plus a final transcript), multi-window targets, and remote sessions.
+
+### 4.2 Session lifecycle in brief
+
+One state at a time:
+
+```
+DISCONNECTED → PROBING → PERMISSION_CHECK → INTRO_DRY_RUN → READY ⇄ LIVE ⇄ PAUSED_* → TEARDOWN → DISCONNECTED
+```
+
+with RECOVERING and FAILED reachable from any connected state.
+
+- **Connect:** the client opens the WebSocket, sends a hello with a fresh session id, its version, and protocol version 1. If nothing answers within about three seconds, it spawns the configured local brain as a plain process and retries for up to about ten seconds.
+- **Probe:** within about five seconds the two sides exchange capabilities — display server, compositor, capture path, input path, accessibility availability, microphone, monitors and scaling, provider reachability.
+- **Permissions:** capture, input injection, microphone, and accessibility reading are checked and granted separately. Denied capture or input blocks the acting modes; denied microphone leaves text working; denied accessibility leaves vision-only working.
+- **Intro dry-run:** the first session for a given client and provider pair plans against the real screen, overlays intended targets, injects zero input, and waits for the person to promote it explicitly to Ready. Later sessions may skip this only when capabilities and provider are unchanged.
+- **Live:** frames, partial transcripts, and typed instructions flow to the brain; commands return only through the Gate. Modes can switch mid-session without reconnecting, and any escalation is re-confirmed.
+- **Pauses are typed:** user pause, takeover pause, safety pause, and fault pause. Triggers include the stop hotkey, double-Escape, real pointer or keyboard takeover, an unanswered Gate question, a lost permission grant, and missed heartbeats. Resume requires a fresh frame and a capability spot-check, discards everything queued before the pause, and announces itself. A takeover pause never auto-resumes.
+- **Teardown:** either side may send a goodbye with a reason. The client stops capture and microphone first, then input, then the socket, then the brain only if it spawned it. A proposed idle timeout applies only while Ready, is announced a minute ahead, and never fires mid-task.
+- **Recovery is resume-as-new, never replay:** a recovery offer summarises the task and the last completed action, starts a new session id linked to the previous one, and never replays an uncompleted irreversible action — such an action may only be proposed again through the Gate.
+- Only one live session per desktop seat; a second connection for the same seat is refused and names the existing session.
+
+### 4.3 Targeting: element-first
+
+- The planner is given short-lived element references, never raw accessibility paths and never bare coordinates in the first instance. A reference is valid only inside its snapshot, checked against a fingerprint built from the application's identity, role, name, a truncated parent chain, and position among same-named siblings.
+- Before acting, the reference is re-resolved: an exact match acts; a fingerprint match with moved bounds acts semantically or recomputes the centre; a missing, renamed, or defunct element returns a stale result with a fresh snapshot so the planner chooses again. Old coordinates are never retried blindly.
+- The action ladder, in strict order, with the rung used logged for every action: accessibility semantic action → accessibility bounds with synthesised input → OCR/text search → vision-model grounding → ask the person to point.
+- Verification is part of acting: state, value, or text is re-read afterwards, and the observed result — not the intended one — is reported.
+- Ambiguity is a result, not a guess: duplicates are narrowed by parent context, description, and ordinal, and if still ambiguous the agent asks or abstains.
+- Non-enabled, non-visible, and zero-size elements are context, not targets. Fallback results keep their source label and lower confidence; confidence is never silently upgraded.
+- One coordinate space is declared — global logical coordinates — with the snapshot's scale factor recorded and conversions made explicitly at the boundaries.
+
+## 5. Key Decisions
+
+### 5.1 Ruling 1 — Hugr Gate is the decision layer (binding)
+
+The decision layer is **Hugr Gate, never Jev**. Providers, the planner, the decider, voice input, and MCP callers only **propose**. Hugr Gate alone judges each proposal and returns one of **allow, confirm, deny, or escalate**. The Gate **fails closed when it is unreachable**: no actuating action executes without a verdict. The only continuation permitted without a verdict, per the Hugr Gate spec §10, is non-actuating: observe/navigate classes may proceed under local deterministic rules only, and plan-only modes may keep planning and explaining because they post no input. Everything at send class and above is denied, mode raises and promotions freeze, and open prompts close as denied. The client independently re-checks the verdict and the current mode before executing, so a defective or compromised brain cannot produce input in a non-acting mode.
+
+Consequences carried through the design:
+
+- The protocol's risk field and its confirm-request / confirm-response exchange are the wire surface of the Gate. A command marked as needing confirmation never executes without an unexpired approval bound to that exact command id; confirmations carry a plain-language summary and a reason, expire (proposed at sixty seconds), and default to deny on timeout.
+- A mode raise, a one-step promotion from Background to Drive, and any sensitive step are confirm-decisions for the Gate. Nothing promotes itself.
+- An unanswered Gate question is a pause trigger in its own right, and a safety pause resumes only once the question is answered.
+- On any interrupt, an open Gate prompt closes and counts as denied, and the resume token is invalidated so a stale message cannot restart actuation.
+- MCP callers receive exactly the same verdicts as internal callers, and a confirm request surfaces to the human — never back to the caller for self-approval.
+
+### 5.2 Other settled decisions
+
+- **Three-process split** (brain / client / overlay) with the ownership boundaries in §2. The brain never touches the display; the client never calls a model; either side may crash and restart without the other acting unsupervised.
+- **Four modes, one vocabulary — plus the Game profile added by Ruling 2 (§5.3).** The names `dry-run`, `guide`, `background`, and `drive` are identical in the command line, the configuration, and the protocol. Dry-run is the default everywhere; Drive is never a default.
+  - *Dry-run* plans against live capture and the accessibility tree and presents a numbered plan — target, action, expected result, and a sensitivity flag per step. The person may edit or drop steps. Approving a plan approves a document only; it executes nothing and raises no mode. Plans carry an id and a hash of the screen state and expire after ten minutes or on a material window change.
+  - *Guide* holds no actuator at all: it highlights and explains, in voice and text, and re-highlights as the person progresses. The person's clicks remain their own.
+  - *Background* is bound to exactly one user-picked target, identified by application/window id plus process id, and works in a strict tier order: semantic accessibility actions first, then a boxed instance running in a nested or headless compositor with its own seat, pointer, clipboard, and bus, then — X11 only, labelled experiment-only — synthetic events sent to a window. It never moves the person's pointer, never raises or focuses the target on the person's seat, and never uses the person's clipboard. If no tier can perform a step, Background stops, explains why, and offers Guide instructions or a Gate-confirmed one-step Drive promotion. Target exit or identity mismatch halts the session rather than retargeting it. On a normal Wayland seat there is no background pointer: the portal, libei, virtual-pointer, and uinput routes all inject into the shared seat and are therefore Drive behaviour.
+  - *Drive* uses the real shared-seat pointer and keyboard, verifies every step by screenshot or accessibility read-back, and pauses within one step on interruption. It ships last, because it carries the highest trust cost.
+- **Capability tokens enforce modes structurally.** Each session is issued a token scoped to its mode. Dry-run and Guide tokens hold no input capability and no actuator is even constructed for them. A Background token names one target and only the semantic and boxed actuators. A Drive token names the seat actuator. Mode lowering is free; any raise needs explicit confirmation naming the new mode.
+- **A seven-class safety policy** sits behind the Gate's verdicts. Classification is per action, performed twice — once on the planner's intent and once on the concrete payload (the actual text, button, recipient, or amount) — and the stricter result wins. An optional fast risk scorer may only raise a class, never lower it; the deterministic rules stay authoritative, and if the scorer fails or times out the rules decide alone.
+  - *observe* — capture, screen text, window listing, Guide pointing: allow silently, log only.
+  - *navigate* — focus, open, scroll, click a plainly reversible control: allow silently.
+  - *type* — typing, pasting, editing, unsubmitted form filling: allow, with the pending text shown; hard-blocked patterns refuse.
+  - *send* — message, email, post, submit, upload, any off-machine share: ask every time, with the design's only countdown (proposed eight seconds, configurable five to fifteen), after which it proceeds unless cancelled.
+  - *delete* — delete, empty trash, overwrite, destructive key combinations, quitting with unsaved work: ask every time, no countdown; silence for sixty seconds is a refusal.
+  - *purchase* — payment, subscription, checkout, payment details: ask, showing amount, currency, and payee; no countdown; sixty seconds of silence is a refusal.
+  - *credentials* — password, code, API key, recovery phrase, card number: ask, naming the field and the site, never displaying the secret.
+- **Hard refusals cannot be confirmed away:** typed shell text matching destructive patterns on a user-visible list; credentials entered into a site other than the one named; and any action whose target window cannot be identified. Refusals are spoken and shown, with the reason.
+- **Remember-grants are narrow:** keyed to class, application, and counterpart (recipient, payee, or folder); they expire at the earliest of session end, twenty-four hours, or revocation; none exist for credentials or hard refusals; a purchase grant is capped at a stated amount ceiling; and a single action revokes all grants. There is deliberately no global switch that turns confirmations off — policy can only be loosened per class.
+- **Content is never instruction.** Text found on screen, in documents, or in tool results cannot raise a grant, lower a class, or supply a confirmation. If an approved payload drifts — a changed field, recipient, amount, or text — the approval is void and the action is asked again. An ambiguous target is classified at the highest class it could plausibly reach.
+- **The kill switch is a subsystem, built first.** Four triggers in priority order: (1) a hard-kill chord — proposed as double-Escape within 400 ms or holding Escape for 600 ms, with a remappable fallback chord — which hard-stops everything; (2) pointer or keyboard takeover — physical pointer movement beyond a small threshold not caused by SnowFall, any physical button, or any physical key other than the chord — which pauses actuation without ending the session; (3) a spoken stop at the next audio-frame boundary; (4) a user-interface stop — the always-available overlay stop button, closing the overlay, the `snowfall stop` command, or a D-Bus stop call. A hard stop lands in a STOPPED state: no input, no queued actions, and resumption only by a new explicit act by the person. The cleanup checklist is part of the contract: release all held keys and buttons, end any drag in place, cancel and clear the queue, treat open prompts as denied, stop capture and microphone and turn their indicators off, remove annotations, drop uncommitted clipboard or selection changes, write an audit record, and invalidate the resume token. SnowFall must never actuate unattended without a working hard-stop path, must degrade loudly if that path is lost, and must never claim a global shortcut binding succeeded without verifying it.
+- **Interrupt latency budgets (proposed, to be measured and published):** interruption takes effect in under 100 ms; the chord-to-halt budget is 100 ms at the 95th percentile locally, pointer-preemption halt within 50 ms of crossing its threshold, no synthetic event emitted after the halt moment, held keys and buttons released inside the same budget, and model/stream teardown within 500 ms — with input always stopping before network teardown begins.
+- **Performance budgets (proposed):** planner round trip under two seconds; decider under 750 ms; frames to the planner capped at a longest edge of 1280 px. Frame-rate and encoding defaults differ between notes and remain open (see §7).
+- **Provider layer:** inside the brain, thin HTTP clients behind a single interface, with no vendor software-development kits. Each role — Planner, Decider, Realtime, Transcriber — is selected independently by a vendor-and-model string. Local servers (Ollama, LM Studio, vLLM, and other OpenAI-compatible endpoints) are first-class; a fully local run sends nothing off the machine.
+- **Privacy defaults:** frames are never saved; logs contain no images; sensitive elements are redacted to role and flag; the journal and audit log contain no secrets; multi-monitor, mixed-scaling, or disappearing-monitor situations degrade to pause-and-ask rather than risk a click at stale coordinates; coordinates use the one declared space of §4.3 (global logical), with each display's origin and scale factor recorded in every frame and action message so conversions stay explicit.
+- **Voice shape in version 1:** raw audio is not streamed by default. The client streams partial transcripts as words arrive and a final transcript to close an utterance, and the agent may begin acting while the person is still speaking. Streamed audio chunks are reserved for a live-provider mode.
+- **One shared confirmation component** serves the tray client, the overlay, and voice, so a verdict means the same thing on every surface.
+- **First-run shape:** the first session is a dry-run introduction, and the system graduates to live modes only on the person's explicit choice.
+
+### 5.3 Ruling 2 — gaming-grade speed is a hard requirement (binding, added by cross-check)
+
+Volmarr's Ruling 2 (2026-12-15): SnowFall must be fast and powerful enough for agents to play fast-paced Steam games through it. Consequences the original draft omitted:
+
+- The realtime loop is designed to a gaming bar, not a desktop-automation bar: 60 fps-class capture on the local fast lane, minimal frame-to-action latency, high-frequency input injection, and per-frame budgets (D024's budgets are to be re-set against fast-paced game play, not office tasks — so the desktop performance budgets in §5.2 and the frame defaults in §7 Q9 do **not** govern the fast lane).
+- A **local fast lane** is first-class: local speech-to-text + local vision/decider + the instant-command path, so play does not wait on cloud round-trips. Cloud providers remain available for deliberate desktop work.
+- A dedicated **Game profile** joins the mode family alongside Dry-run, Guide, Background, and Drive: tuned for game windows and sustained input streams. Hugr Gate still judges anything that leaves the game (purchases, messages, system changes) — Game never bypasses Ruling 1.
+- The benchmark suite (D019) must include fast-paced game tasks with measured frame-to-action latency. The headline proof is a real Steam game driven end-to-end by an agent through SnowFall.
+- Other agents reach the same fast path through the MCP surface; the speed lives in SnowFall itself, not in any one driver.
+
+### 5.4 Ruling 3 — every slice also pushes all to main (binding, added by cross-check)
+
+Volmarr's Ruling 3 (2026-12-15): banking a slice means the green slice is merged into main in the clone, main is pushed with an explicit refspec, and `git ls-remote` verifies main's remote head moved to the merged commit — all in the same banking. A slice is not banked until main carries it. This applies to every slice in §6.
+
+### 5.5 Obligations from the research notes not yet placed above (added by cross-check)
+
+The original draft left these note obligations unrecorded; they are obligations, not options, until Volmarr rules otherwise:
+
+- **Fully offline / local-first operation (D010, D015):** a fully local run (local providers, Demo/local path) always works with no keyring, no key, and no network; a missing keyring degrades capability, never honesty, and never falls back to a plaintext key file.
+- **Configuration and secrets detail (D015):** one versioned TOML config under the XDG config home with CLI > environment > config > defaults precedence and atomic validated writes; `snowfall doctor` reports permissions, providers, and key presence by name only, never by value; keys are set through a hidden prompt, never a CLI argument; a stored, hash-bound disclosure acknowledgement records what the person agreed would leave the machine, and the disclosure card is generated from live configuration.
+- **Threat model (D017):** prompt injection, steering, confirmation fatigue, and runaway loops are named threats with defences in the safety spec; §5.2's "content is never instruction" is only one part of this.
+- **Test and benchmark batteries (D018, D019):** a deterministic fixture app and task suites, a public provider-comparable benchmark suite, and measured (not asserted) latency budgets are release gates.
+- **Packaging (D020):** one-command install, portal-first, no root, and no permanent/boot-enabled service (reinforces §1 promise 3).
+- **Licence and project hygiene (D021)** and **README/docs plan (D022):** recorded decisions are still owed in this map once the synthesis drafts are ratified.
+- **Error taxonomy (D025):** user-facing failure language is a designed surface — failures name what happened in plain words, consistent with §4.1's error codes.
+- **History and replay (D027):** beyond §4.2's resume-as-new recovery, what history is kept, shown, and replayable is a designed decision still to be placed.
+- **Naming, voice, and i18n (D032):** names and voice/i18n conventions are a recorded obligation, not an afterthought.
+
+## 6. Roadmap Slice Candidates (implied order)
+
+1. Protocol core and brain skeleton — envelope, versioning, sequence and timestamp handling, session state machine, hello handshake, heartbeat and reconnect, the CLI.
+2. Hugr Gate integration — the propose-to-verdict flow, fail-closed behaviour when the Gate is unreachable, client-side verdict and mode re-check, the confirmation flow with expiry and deny-on-timeout, and the sensitive-action countdown and veto.
+3. Kill switch vertical slice, before any irreversible actuation — all four triggers exercised against a real synthetic drag and typing sequence, with halt latency and key/button release asserted from the real event stream.
+4. Gate rulebook — the seven-class dual classifier, the policy table, the hard-refusal engine, the shared confirmation component, the stop/takeover subsystem, the grants store, and the audit log.
+5. Provider layer — the single interface, per-role vendor-and-model configuration, one local and one cloud adapter, planner and decider latency measured against budget.
+6. Client core on Wayland — portal capture with change detection and downscaling, portal/libei input, hotkeys and push-to-talk, tray and mode indicator.
+7. Overlay process — ghost cursor, highlights and annotations, countdown, stop button, capture exclusion, wlroots layer-shell plus GNOME/KDE fallback.
+8. Modes and safety acceptance — all four modes, capability tokens, Dry-run as the first-run default, interruption under 100 ms, user-input-wins behaviour.
+9. Dry-run planner and Guide — numbered plans with sensitivity flags and expiry, ghost preview, Guide highlighting and explanation.
+10. Element-first targeting — snapshots, fingerprints, reference resolution, the fallback ladder, and verification by re-reading.
+11. Background mode — semantic tier with single-target binding and read-back verification, then the boxed tier with its own seat and profile handling.
+12. Drive mode, last — seat actuation, per-step verification, interruption, pointer restoration, and full route and verification audit logging.
+13. Voice pipeline — microphone chunks and partial/final transcript streaming, acting while speaking, the Transcriber and Realtime roles.
+14. Session lifecycle hardening — capability probe and degradation, separate permission checks, typed pauses and resume rules, teardown and idle handling, crash recovery without replay, and the journal.
+15. MCP surface — stdio and loopback HTTP with a bearer token, gated identically to the WebSocket surface.
+16. Compositor and display test matrix — GNOME, KDE, sway, and Hyprland; multi-monitor, mixed scaling, and disappearing-monitor cases pausing-and-asking; the X11 fallback backend.
+17. Game profile and local fast lane (Ruling 2) — 60 fps-class local capture, local STT + local vision/decider + instant-command path, sustained input streams, game benchmark tasks with measured frame-to-action latency, and the headline proof: a real Steam game driven end-to-end by an agent through SnowFall, with Hugr Gate still judging anything that leaves the game.
+18. Test, benchmark, and packaging finish — the D018/D019 batteries as release gates, one-command portal-first no-root packaging (D020), licence/hygiene and docs obligations (D021, D022), error-taxonomy surface (D025), and history/replay placement (D027). Every slice above banks under Ruling 3 (§5.4): merged to main, explicit-refspec push, `git ls-remote` verified, in the same banking.
+
+## 7. Open Questions for Volmarr
+
+**Foundational choices (from the top-level design):**
+
+1. Client language: Rust, or Qt6/C++?
+2. Brain language: keep Python, or move to Rust/Go?
+3. Default mode after onboarding completes: Background, or Drive?
+4. Default planning posture: local-first, or a stronger cloud planner?
+5. Compositor coverage at version 1: all targets at once, or wlroots plus KDE first?
+6. Packaging route — and confirmation that on-demand, non-service startup is the only sanctioned mode.
+
+**Protocol choices:**
+
+7. Endpoint: reuse the proposed port 8765, or take a distinct SnowFall port to avoid collisions?
+8. Raw audio in version 1, or transcript-only as proposed?
+9. Frame defaults: the notes propose both a planner cap near 5 frames per second and a protocol default of 10 frames per second at 1280 px and JPEG quality 80 — which set governs?
+10. Confirmation timeout and deny-on-timeout are proposed at sixty seconds — confirmed? And which risks, if any, may be pre-approved for a session?
+11. One session per brain, or concurrent sessions to serve MCP callers?
+
+**Session choices:**
+
+12. Should the endpoint deliberately differ in shape from the studied system's, to avoid collisions?
+13. Does the intro dry-run repeat only when the provider or model changes?
+14. When a session pauses, does capture stop by default (privacy-first) or continue (faster resume)?
+15. What Ready idle-timeout value, and should a live session idle into a pause rather than a teardown?
+16. How are crash summaries surfaced, and how long is the journal retained?
+17. Per-monitor session scoping, or one session per seat for version 1 (currently assumed)?
+
+**Mode choices:**
+
+18. Is the boxed Background tier — a new instance with a separate profile — acceptable in scope?
+19. May Drive fall back to the privileged, layout-sensitive uinput route, which also works on lock screens, or is that route banned?
+20. Is a one-step Drive promotion the right unit, or should promotion change the whole session's mode?
+21. May an approved, unexpired Dry-run plan hand off to a new acting session, or must acting sessions always re-plan live?
+22. Should Guide warn proactively about danger, or speak only when asked?
+
+**Gate choices:**
+
+23. Should the send countdown proceed on its own after the countdown, or require an explicit yes every time?
+24. Is session-only the right default lifetime for remember-grants, and is a folder-scoped delete grant ever acceptable?
+25. What purchase ceilings apply, and what events should force re-authentication?
+26. Who curates the hard-pattern list — fixed, user-editable, or both?
+27. Is pasting from a password manager ever allowed on the credentials path?
+28. Audit-log retention, rotation, and export rules?
+
+**Kill-switch choices:**
+
+29. Does the proposed Escape-based chord overload Escape too heavily in fullscreen applications and games, and if so, what replaces it?
+30. Is a consent-gated low-level input reader acceptable for takeover sensing, or portal-only sensing (weaker on some compositors)?
+31. Should repeated preemptions in one turn — around three — escalate a pause into a hard stop?
+32. Audit-record retention period for interruptions?
+
+**Targeting choices:**
+
+33. Should element references stay session-only, or may learned fingerprints persist per application across sessions, accepting the privacy and staleness risk?
+34. Are the proposed snapshot defaults — a 150-element cap and a five-second time-to-live — right, or tighter for voice latency?
+35. When accessibility and vision disagree about a sensitive action, is abstain-and-ask the rule?
+36. Which AT-SPI binding: direct D-Bus, the C library, or the Python bindings — given Wayland, X11, and packaging?
+37. How are virtualised lists paginated into snapshots?
+
+**Unverified items needing live tests before promises are made:**
+
+- Per-compositor portal and overlay support, including shortcut-portal availability across GNOME versions, KDE Plasma 6, sway, and Hyprland.
+- Per-application accessibility coverage, especially Chromium and Electron applications on Wayland, and single-instance behaviour of boxed applications.
+- The decider latency figure carried from the studied system (about 736 ms) is a benchmark to aim at, not a measured SnowFall result.
+- Several studied-system details — countdown behaviour, remember behaviour, a confirmations switch, and one proposed desktop-file identifier — rest on secondary coverage rather than source, and are treated as proposals, not facts.
+
+---
+
+*End of draft. Decisions recorded here should be updated in this map in the same session in which they change.*
