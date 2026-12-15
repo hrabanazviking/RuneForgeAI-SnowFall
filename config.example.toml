@@ -39,3 +39,7 @@ element_cap = 150
 # frame seq / geometry / target / snapshot only). Set e.g. 250 for the desktop
 # profile or 100 for the Game profile (Ruling 2 freshness windows).
 freshness_window_ms = 0.0
+
+# SF-007: fakes (fake client / fake brain / fake providers) are test-only.
+# They are never selectable here: a provider value naming a fake is refused
+# by the config loader, and default startup never selects a fake.

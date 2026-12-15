@@ -104,6 +104,13 @@ def load_config(path: Path | None = None) -> Config:
         cfg = replace(cfg, **overrides)
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
+    # SF-007: fakes are test-only and are NEVER reachable from production
+    # configuration. Any provider value naming a fake is refused here, at
+    # load time, so default (or any) startup can never select one.
+    for fname in ("provider_planner", "provider_decider", "provider_realtime", "provider_transcriber"):
+        v = str(getattr(cfg, fname) or "").strip().lower()
+        if v == "fake" or v.startswith(("fake-", "fake_", "fake:", "fake/")):
+            raise ValueError(f"fake provider {getattr(cfg, fname)!r} in {fname} is test-only and refused in production config")
     return cfg
 
 def ensure_first_run_config(path: Path | None = None) -> tuple[Path, bool]:
