@@ -60,6 +60,14 @@ class Config:
     provider_timeout_s: float = 5.0
     instant_commands_enabled: bool = True
     decider_enabled: bool = True
+    verify_settle_timeout_s: float = 2.0
+    verify_quiescence_s: float = 0.05
+    verify_poll_s: float = 0.01
+    budget_max_steps: int = 50
+    budget_max_replans: int = 5
+    budget_max_consecutive_failures: int = 3
+    loop_hash_repeat_limit: int = 3
+    run_log_location: str = ""
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -105,6 +113,14 @@ _ENV_MAP = {
     "SNOWFALL_PROVIDER_TIMEOUT_S": ("provider_timeout_s", float),
     "SNOWFALL_INSTANT_COMMANDS_ENABLED": ("instant_commands_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_DECIDER_ENABLED": ("decider_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_VERIFY_SETTLE_TIMEOUT_S": ("verify_settle_timeout_s", float),
+    "SNOWFALL_VERIFY_QUIESCENCE_S": ("verify_quiescence_s", float),
+    "SNOWFALL_VERIFY_POLL_S": ("verify_poll_s", float),
+    "SNOWFALL_BUDGET_MAX_STEPS": ("budget_max_steps", int),
+    "SNOWFALL_BUDGET_MAX_REPLANS": ("budget_max_replans", int),
+    "SNOWFALL_BUDGET_MAX_CONSECUTIVE_FAILURES": ("budget_max_consecutive_failures", int),
+    "SNOWFALL_LOOP_HASH_REPEAT_LIMIT": ("loop_hash_repeat_limit", int),
+    "SNOWFALL_RUN_LOG_LOCATION": ("run_log_location", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -114,7 +130,7 @@ def _from_file(path: Path) -> dict:
         raw = tomllib.load(fh)
     out = {}
     flat = {}
-    for section in ("endpoint", "session", "providers", "gate", "brain", "negotiation", "frames", "ax", "commands", "decider", "instant") :
+    for section in ("endpoint", "session", "providers", "gate", "brain", "negotiation", "frames", "ax", "commands", "decider", "instant", "verification") :
         if isinstance(raw.get(section), dict):
             flat.update(raw[section])
     flat.update({k: v for k, v in raw.items() if not isinstance(v, dict)})
