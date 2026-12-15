@@ -18,6 +18,10 @@ url = ""
 timeout_s = 5.0
 confirm_expiry_s = 60.0
 # SF-010 rulebook: send-class countdown seconds (configurable 5-15 only).
+send_countdown_s = 8.0
+# SF-011: bounded wait for delete/purchase/credentials prompts; silence = refusal.
+prompt_timeout_s = 60.0
+# SF-011: audit log path is the brain journal/audit location in config; grants live in-session only.
 # Per-class policies and the hard-pattern list live in the rulebook settings
 # surface (snowfall.brain.rulebook.RulebookSettings) - per-class controls only;
 # there is deliberately NO global confirmations-off setting.
