@@ -50,9 +50,9 @@ from __future__ import annotations
 import hashlib, json, time, uuid
 from dataclasses import dataclass, field
 
-MODES = ("dry-run", "guide", "background", "drive")
-MODE_RANK = {"dry-run": 0, "guide": 1, "background": 2, "drive": 3}
-ACTING_MODES = ("background", "drive")
+MODES = ("dry-run", "guide", "background", "drive", "game")
+MODE_RANK = {"dry-run": 0, "guide": 1, "background": 2, "drive": 3, "game": 4}
+ACTING_MODES = ("background", "drive", "game")
 NO_INPUT_MODES = ("dry-run", "guide")
 DEFAULT_PLAN_TTL_S = 600.0
 SEMANTIC_ACTUATOR = "semantic"
@@ -78,6 +78,7 @@ def screen_state_hash(screen_state) -> str:
 class CapabilityToken:
     session_id: str; mode: str; target: str = ""
     actuator_kind: str = ""  # '' = none | semantic | boxed | seat
+    input_profile: str = ""  # '' = none | standard (drive) | game (Ruling 2)
     token_id: str = field(default_factory=lambda: "tok-" + uuid.uuid4().hex[:12])
     revoked: bool = False
     @property
@@ -86,7 +87,7 @@ class CapabilityToken:
         if self.revoked or not kind: return False
         if self.mode in NO_INPUT_MODES: return False
         if self.mode == "background": return kind in BACKGROUND_ACTUATOR_KINDS
-        if self.mode == "drive": return kind == SEAT_ACTUATOR
+        if self.mode in ("drive", "game"): return kind == SEAT_ACTUATOR
         return False
     def check_target(self, target):
         """(ok, reason). Background tokens bind exactly one target."""
@@ -98,7 +99,7 @@ class CapabilityToken:
         return True, ""
     def to_record(self):
         return {"token_id": self.token_id, "session_id": self.session_id, "mode": self.mode,
-                "target": self.target, "actuator_kind": self.actuator_kind, "revoked": self.revoked,
+                "target": self.target, "actuator_kind": self.actuator_kind, "input_profile": self.input_profile, "revoked": self.revoked,
                 "has_input_capability": self.has_input_capability}
 
 def issue_token(session_id, mode, target="") -> CapabilityToken:
@@ -108,14 +109,15 @@ def issue_token(session_id, mode, target="") -> CapabilityToken:
     if m == "background":
         if not str(target or "").strip(): raise ValueError("background mode requires exactly one named target")
         return CapabilityToken(str(session_id), m, str(target), BOXED_ACTUATOR)
-    return CapabilityToken(str(session_id), m, "", SEAT_ACTUATOR)
+    if m == "game": return CapabilityToken(str(session_id), m, "", SEAT_ACTUATOR, "game")
+    return CapabilityToken(str(session_id), m, "", SEAT_ACTUATOR, "standard")
 
 # ---------------------------------------------------------------- client
 class _Actuator:
     """Client actuator handle. Real OS injection is Wave 4 (SF-021);
     this records intended input honestly, like SF-006's recorder."""
-    def __init__(self, kind, target=""):
-        self.kind = kind; self.target = target; self.events = []
+    def __init__(self, kind, target="", input_profile=""):
+        self.kind = kind; self.target = target; self.input_profile = input_profile; self.events = []
     def post(self, verb, target, detail=""):
         ev = {"verb": verb, "target": target, "actuator": self.kind, "detail": detail}
         self.events.append(ev); return ev
@@ -133,7 +135,7 @@ class ClientSession:
         self.actuator = None
         if self.token.revoked or self.token.mode in NO_INPUT_MODES: return
         kind = self.token.actuator_kind
-        act = _Actuator(kind, self.token.target if self.token.mode == "background" else "")
+        act = _Actuator(kind, self.token.target if self.token.mode == "background" else "", getattr(self.token, "input_profile", ""))
         self.instrumentation.append(kind); self.actuator = act
     def set_token(self, token: CapabilityToken):
         self.token = token; self._construct_for_token()

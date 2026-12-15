@@ -50,7 +50,7 @@ class SF017(unittest.TestCase):
     def keeper(self): return Gatekeeper(HugrGateClient(self.url, timeout_s=2.0), journal=self.journal)
     # -- naming identical in CLI/config/protocol --
     def test_mode_names_identical_and_default_dry_run(self):
-        self.assertEqual(MODES, ("dry-run", "guide", "background", "drive"))
+        self.assertEqual(MODES, ("dry-run", "guide", "background", "drive", "game"))  # SF-032: game joins the family (Ruling 2), already in config/session/protocol
         cfg = load_config(); self.assertEqual(cfg.mode, "dry-run")
         for m in MODES: self.assertIn(m, MODE_RANK)
         os.environ["SNOWFALL_MODE"] = "background"

@@ -75,7 +75,8 @@ class OverlayHandle:
 class RealClient:
     """Harness-interface real client (see module docstring)."""
     def __init__(self, config=None, journal=None, mode: str = "drive", seat: str = "seat-0",
-                 portal_transport=None, token=None):
+                 portal_transport=None, token=None, target: str = ""):
+        self.target = target
         self.config = config; self.journal = journal or Journal()
         self.mode = mode; self.seat = seat
         self.recorded = []; self.injected = []; self.held = []; self.in_flight = []
@@ -83,7 +84,7 @@ class RealClient:
         self.pipeline = FramePipeline(config, self.journal)
         self.snapshotter = AxSnapshotter(config, self.journal)
         self.registry = SnapshotRegistry(self.journal)
-        self.token = token or issue_token("pending", mode)
+        self.token = token or issue_token("pending", mode, target)
         self.actuator_constructions = []
         self.token_session = TokenSession(self.token, instrumentation=self.actuator_constructions)
         self.dispatcher = CommandDispatcher(config, self.journal, snapshots=self.registry,
@@ -108,7 +109,7 @@ class RealClient:
                                                   permissions=permissions if permissions is not None else dict(ALL_PERMISSIONS))
         if self.outcome.ok:
             self.session_id = self.outcome.session_id
-            self.token = issue_token(self.session_id, self.outcome.effective_mode or self.mode)
+            self.token = issue_token(self.session_id, self.outcome.effective_mode or self.mode, self.target)
             self.token_session.set_token(self.token)
             self.mode = self.outcome.effective_mode or self.mode
             self.dispatcher.session_mode = self.mode
@@ -190,9 +191,10 @@ class RealClient:
         if refusals:
             results = []
             for c, reason in refusals:
-                self.token_session.dispatch_input(c.verb, "", reason)
-                results.append({"cmd_id": c.cmd_id, "status": "rejected", "error_code": reason, "via": "none"})
-                self.journal.log("token_refusal", f"cmd_id={c.cmd_id} reason={reason}", self.mode)
+                attempted = c.target.get("app", "") if isinstance(c.target, dict) else ""
+                self.token_session.dispatch_input(c.verb, attempted, reason)
+                results.append({"cmd_id": c.cmd_id, "status": "rejected", "error_code": reason, "via": "none", "attempted_target": attempted, "bound_target": self.token.target})
+                self.journal.log("token_refusal", f"cmd_id={c.cmd_id} reason={reason} attempted_target={attempted} bound_target={self.token.target}", self.mode)
             return BatchOutcome(results=results, error=None)
         for c in cmds: self.begin_in_flight(c.cmd_id)
         outcome = self.dispatcher.dispatch_batch(cmds)
