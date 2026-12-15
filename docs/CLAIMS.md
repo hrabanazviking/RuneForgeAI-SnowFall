@@ -19,6 +19,7 @@ The README is a claim surface. This register is its ledger.
 - **derived** — a claim asserted in more than one place is one entry carrying all its markers. Changing it is one edit, or the places drift.
 - **moving** — counts, hashes, and test totals carry an *as of* and are re-verified in the same commit as any README edit. A stale number is a red claim, not a rounding.
 - **negative** — "cannot yet", "unverified", "not built" are claims too. They get IDs like any other, they rot toward understating, and they flip by evidence, never by optimism.
+- **ledger-only** — method and guard rows: entries that govern the register itself and carry no README sentence. Exempt from marker equality and counted separately (added 2026-12-15, at the conformance seat's catch that C-017's original rule broke at 95 entries).
 
 Every factual claim in [README.md](../README.md) carries an entry below. A claim with no register entry does not ship; the register is updated in the same commit as any change to a claim.
 
@@ -36,18 +37,18 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-008 | Interruptible within the stop budget (100 ms class) | built against fakes | SF-022: four triggers → one InterruptController stop; 20 fresh stops on the fixture actuator, **no breach of the 100 ms budget observed** (`tests/test_sf022.py`). With n=20 a breach rate up to 15% cannot be excluded (rule of three); the reported statistics are p50 and max until n ≥ 100 earns the word p95 — method pinned by C-080, fixture qualifier by C-081. Live-session proof still owed, as in C-007 |
 | C-009 | SnowFall plays fast-paced Steam games | designed | unlocks at SF-043 |
 | C-010 | One-command install | designed | unlocks at SF-044. SF-025's user-installable build does **not** flip this — two different claims, kept apart on purpose |
-| C-011 | A conformance corpus enforces protocol v1 | **red** | the corpus exists as a design record in the fellowship's keeping; it is not on `main`, so the README may not link to it or claim it. Unlocks when the corpus banks |
-| C-012 | The session state machine is proven | **red** | `snowfall/protocol/core.py` carries known defects under repair in the SF-002 fix slice. Unlocks when that fix banks |
-| C-013 | 24 of 49 slices banked | built, moving | git log, slice commits SF-001…SF-024; as of the 91609aa refresh |
-| C-014 | 335 / 335 tests green | built, moving | suite run at head; re-verified each banking |
-| C-015 | main at 91609aa | built, moving | remote head; refreshed on every README edit |
+| C-011 | A conformance corpus enforces protocol v1 | **red** | the corpus exists as a design record in the fellowship's keeping; it is not on `main`, so the README may not link to it or claim it. Unlocks when the corpus banks · `falsified_by:` the corpus present on main under `tests/conformance/` — currently absent |
+| C-012 | The session state machine is proven | **red** | `snowfall/protocol/core.py` carries known defects under repair in the SF-002 fix slice. Unlocks when that fix banks · `falsified_by:` the fix slice's battery green, including `build_transitions` under both pause orders — currently unbanked |
+| C-013 | 25 of 49 slices banked | built, moving | git log, slice commits SF-001…SF-025; as of the 8191852 refresh |
+| C-014 | 349 / 349 tests green | built, moving | suite run at head; re-verified each banking |
+| C-015 | main at 8191852 | built, moving | remote head; refreshed on every README edit |
 | C-016 | Wave 3 complete | built | slices SF-008…SF-019 all banked |
-| C-017 | Every factual claim is registered | built, method | marker discipline; a claim without an entry does not ship |
+| C-017 | Every marker has an entry; every entry is marked or ledger-only | designed, method | the governing rule of this register (reworded 2026-12-15 — the original "every claim is registered" broke by construction once guard rows existed). The README carries no markers yet: the marker pass lands with the README refresh; until then the register is kept by the writer's hand at every banking, which is how today's entries were made |
 | C-018 | Skydive arrived on macOS | external | OpenAI's macOS computer-use launch, December 2026 — *needs a dated URL at first citation refresh* |
 | C-019 | freefall's tracker asked for Windows/Linux help | external | github.com/walidboulanouar/freefall, issue #63 — dated 2026-12-15, expires 2027-03-15 |
 | C-020 | Frames are never saved by default | built | `snowfall/protocol/frames.py`, `tests/test_sf004.py` |
 | C-021 | Portal capture on Wayland | built | `snowfall/client/`, `tests/test_sf020.py` |
-| C-022 | X11 backend | built against fakes | the XTest fallback transport banked with SF-021 (headless-proven shapes); the full X11 support matrix is designed, SF-025. **The unlock is narrow:** C-022 flips only when C-084, C-085, C-086 and the X11 kill-switch path are all green — capture alone flipping it is the named error of SF-025 |
+| C-022 | X11 backend | built against fakes | the XTest fallback transport banked with SF-021, and the X11 column fixture-proven at SF-025 (capture/input/overlay/kill-switch acceptance over fixture doubles). **The unlock is narrow:** C-022 flips to built only when C-084, C-085, C-086 and the X11 kill-switch path are green *live* — capture alone flipping it is the named error of SF-025. The live X11 session is still owed |
 | C-023 | Per-compositor behaviour is unverified | built, negative | stays true until the SF-025/SF-041 matrix runs — and it comes out **cell by cell** as the matrix lands, never deleted whole: a compositor without full coverage keeps this row true |
 | C-024 | Only changed frames are captured | built | frames.py change gate, `tests/test_sf004.py` |
 | C-025 | The accessibility tree is read | built against fakes | the snapshot model lives in `snowfall/protocol/ax.py`; **no AT-SPI binding exists in the tree** (verified by search, 2026-12-15) — the real binding is Wave 4 client work |
@@ -102,25 +103,25 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-074 | The fellowship seats and their charges | built | campaign record |
 | C-075 | A stranger can build, run, rehearse dry-run, and run the suite | built, composite | C-032…C-034, C-014 |
 | C-076 | A stranger cannot yet drive a real task | built, negative | flips at SF-042, by evidence, never by optimism |
-| C-077 | The pause lattice is correct in today's tree | **red** | unlocks with C-012 — so the tension has a row, not a memory |
-| C-078 | The corpus grades the shipped module, not a reference copy | **red** | a vector passing against an oracle is not a proof. Unlocks when the corpus banks pointed at `snowfall/` paths; until then any green lane is an oracle result and must be labelled one |
+| C-077 | The pause lattice is correct in today's tree | **red** | unlocks with C-012 — so the tension has a row, not a memory · `falsified_by:` the same fix battery as C-012 |
+| C-078 | The corpus grades the shipped module, not a reference copy | **red** | a vector passing against an oracle is not a proof. Unlocks when the corpus banks pointed at `snowfall/` paths; until then any green lane is an oracle result and must be labelled one · `falsified_by:` the corpus on main importing `snowfall/` modules — currently absent |
 | C-079 | No rule is implemented twice without a parity test | designed | `tests/conformance/parity.py`, wired per lane in CI; a lane with no shipped module reports **skip, never pass** |
-| C-080 | Stop latency is measured by the declared method before it is quoted | designed | the method: halt timestamp taken inside the actuator on the monotonic clock; residual samples counted, never filtered; the actuator named in every record; warm-up declared; every sample carries its residual and release report. Reference: `snowfall/protocol/stopmetric.py` + vectors v1/ordering/018–020 (conformance seat's design, banked with the next measurement work). A record failing validation may not be cited |
-| C-081 | C-008's figure is a fixture-actuator figure | built, negative | stays true until a live-seat record exists; only then does the fixture qualifier come out of C-008 |
+| C-080 | Stop latency is measured by the declared method before it is quoted | designed, ledger-only | the method: halt timestamp taken inside the actuator on the monotonic clock; residual samples counted, never filtered; the actuator named in every record; warm-up declared; every sample carries its residual and release report. Reference: `snowfall/protocol/stopmetric.py` + vectors v1/ordering/018–020 (conformance seat's design, banked with the next measurement work). A record failing validation may not be cited |
+| C-081 | C-008's figure is a fixture-actuator figure | built, negative, ledger-only | stays true until a live-seat record exists; only then does the fixture qualifier come out of C-008 |
 | C-082 | A spoken stop halts input at the next audio-frame boundary | built against fakes | SF-024 banked; live-seat proof owed, same qualifier as C-081 |
-| C-083 | The installed package creates no service, autostart entry, or leftover process | designed | SF-025 install test — on a clean account, not an inspection of build output: "no service unit in the artefact" and "nothing runs after reboot" are different facts, and only the second is the promise. Distinct from C-001, which proves the launcher, not the installed artefact |
-| C-084 | X11 screen capture | designed | SF-025, X11 column, capture row |
-| C-085 | X11 input injection | designed | SF-025, X11 column, input row |
-| C-086 | X11 overlay via override-redirect window | designed | SF-025, X11 column, overlay row |
-| C-087 | The overlay renders on wlroots layer-shell | designed | SF-025, sway and Hyprland cells |
-| C-088 | The overlay is absent from SnowFall's own captured frames | designed | SF-025, the outside-screenshot / inside-absent pair |
-| C-089 | Global shortcuts register through the portal and are verified by listing | designed | SF-025; registration success may not be assumed |
-| C-090 | Losing the shortcut registration raises the degradation banner | designed | SF-025, mid-session portal removal |
-| C-091 | A disappearing monitor pauses and asks | designed | SF-025 topology test |
-| C-092 | Mixed-scaling multi-monitor clicks land within tolerance | designed | SF-025 coordinate grid |
-| C-093 | SnowFall works on all four compositors at every capability | **red** | needs every matrix cell green; a partial matrix must not be summarised upward. A green matrix cell is not a green compositor, and a green compositor is not "Linux support" |
-| C-094 | The per-compositor matrix report ships with the build | designed | SF-025; a matrix nobody can read proves nothing |
-| C-095 | Per-application accessibility coverage is published and matches the session-start report | designed | SF-025, per-app audit |
+| C-083 | The installed package creates no service, autostart entry, or leftover process | built against fakes, ledger-only | SF-025: `audit_clean_install()` over a real directory tree (clean-account fixture root) proves no autostart entry, no service/timer file, no background process registration. The real clean-account install + reboot check is still owed. Distinct from C-001, which proves the launcher, not the installed artefact |
+| C-084 | X11 screen capture | built against fakes, ledger-only | SF-025: X11 acceptance run records the capture pass against the damage/SHM fallback over fixture doubles; live X11 session owed |
+| C-085 | X11 input injection | built against fakes, ledger-only | SF-025: X11 acceptance run records the input pass against XTest over fixture doubles; live X11 session owed |
+| C-086 | X11 overlay via override-redirect window | built against fakes, ledger-only | SF-025: X11 acceptance run records the overlay pass over fixture doubles; live X11 session owed |
+| C-087 | The overlay renders on wlroots layer-shell | built against fakes, ledger-only | SF-025: overlay placement recorded with fixture evidence for the wlroots cells; every live cell stands `not_run_live` — the live sway/Hyprland run is owed |
+| C-088 | The overlay is absent from SnowFall's own captured frames | built against fakes, ledger-only | SF-022 invariants + SF-025 matrix capture-exclusion cells, fixture-proven; the live outside/inside pair is owed |
+| C-089 | Global shortcuts register through the portal and are verified by listing | built against fakes, ledger-only | SF-025: shortcuts + fallback recorded per compositor with fixture evidence; live portal registration owed — success may not be assumed |
+| C-090 | Losing the shortcut registration raises the degradation banner | designed, ledger-only | SF-025, mid-session portal removal |
+| C-091 | A disappearing monitor pauses and asks | built against fakes, ledger-only | SF-025: `MonitorLayout.remove_monitor()` relocates the overlay, flags primary-removed rebind, and reports capture unavailable with no displays — headless-proven; the live topology run is owed |
+| C-092 | Mixed-scaling multi-monitor clicks land within tolerance | designed, ledger-only | SF-025 coordinate grid |
+| C-093 | SnowFall works on all four compositors at every capability | **red**, ledger-only | needs every matrix cell green; a partial matrix must not be summarised upward. A green matrix cell is not a green compositor, and a green compositor is not "Linux support" · `falsified_by:` the SF-025/SF-041 matrix fully green on all four compositors — currently unrun |
+| C-094 | The per-compositor matrix report ships with the build | built against fakes, ledger-only | SF-025: the matrix records are the report, generated from the same records the session-start report publishes; a matrix nobody can read proves nothing — the live run fills its cells |
+| C-095 | Per-application accessibility coverage is published and matches the session-start report | built against fakes, ledger-only | SF-025: `FamilyAudit` per family (GTK, Qt, Chromium, Firefox, Electron) with UNKNOWN counts reported; the Background session-start report is built from the same audit records — battery asserts equality |
 
 **The front door, for readers who want the argument before the machinery** (named here as a design record; these vectors join the tree when the corpus banks): `v1/lifecycle/001-happy-path` — the shape of a session; then `v1/commands/007-game-window-reflex-loop` — the ruling, not the mechanism; then `v1/ordering/001-stop-in-final-gap` — the argument the whole safety model stands on.
 
