@@ -157,3 +157,12 @@ endpointing = "normal"
 snapshot_age_guess_ms = 2000.0
 privileged_input_reader = false
 x11_warning_acknowledged = false
+
+[local_voice]
+# SF-027: turn-based local voice pipeline. wer_threshold is the wave's stated
+# transcript-accuracy threshold: clips scoring above it are listed as failures
+# per clip, never averaged away. spoken_replies_enabled turns on optional
+# local spoken replies (rendered on this machine). All values here or
+# SNOWFALL_LOCAL_VOICE_* env.
+wer_threshold = 0.2
+spoken_replies_enabled = false
