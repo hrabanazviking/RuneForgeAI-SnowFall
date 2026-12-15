@@ -57,6 +57,35 @@ class ProviderDropped(ProviderError):
 class ProviderMalformed(ProviderError):
     code = "provider_malformed"
 
+# --- SF-029: brain-only secret handling ---------------------------------
+# Keys live in the OS keyring (service from config, default "snowfall"),
+# are resolved by the BRAIN at call time, and are never returned, logged,
+# placed in a descriptor/record, or sent anywhere except as the provider
+# Authorization header. Env SNOWFALL_PROVIDER_KEY_<ROLE> remains a
+# fallback for headless machines whose keyring backend is unavailable.
+KEYRING_SERVICE_DEFAULT = "snowfall"
+def provider_keyring_username(vendor, role):
+    return f"provider:{vendor}:{role}"
+class InMemorySecretStore:
+    """Secret store with the keyring interface, for tests/headless use."""
+    def __init__(self, secrets=None): self._secrets=dict(secrets or {})
+    def get(self, vendor, role): return self._secrets.get(provider_keyring_username(vendor, role), "")
+    def set(self, vendor, role, value): self._secrets[provider_keyring_username(vendor, role)]=str(value)
+class KeyringSecretStore:
+    """OS keyring via the keyring library; unavailable backend -> empty."""
+    def __init__(self, service=KEYRING_SERVICE_DEFAULT): self.service=str(service or KEYRING_SERVICE_DEFAULT)
+    def get(self, vendor, role):
+        try:
+            import keyring as _kr
+            return _kr.get_password(self.service, provider_keyring_username(vendor, role)) or ""
+        except Exception:
+            return ""
+    def set(self, vendor, role, value):
+        import keyring as _kr
+        _kr.set_password(self.service, provider_keyring_username(vendor, role), str(value))
+def default_secret_store(config=None):
+    return KeyringSecretStore(getattr(config, "provider_keyring_service", "") or KEYRING_SERVICE_DEFAULT)
+
 def parse_provider_spec(spec):
     """'vendor:model' -> (vendor, model). Empty -> None. Malformed -> ValueError."""
     s = str(spec or "").strip()
@@ -104,19 +133,31 @@ class HttpProvider:
     """The single provider interface: one thin HTTP client for every role
     and every backend family. All provider traffic in SnowFall goes
     through this class."""
-    def __init__(self, role, vendor, model, endpoint, budget_ms, timeout_s=5.0, connection_log=None):
+    def __init__(self, role, vendor, model, endpoint, budget_ms, timeout_s=5.0, connection_log=None, api_key="", secret_store=None):
         if role not in ROLES: raise ValueError(f"unknown provider role {role!r}")
         self.role = role; self.vendor = vendor; self.model = model
         self.endpoint = str(endpoint or "").rstrip("/")
         self.budget_ms = int(budget_ms) if budget_ms else DEFAULT_BUDGETS_MS[role]
         self.timeout_s = float(timeout_s) if timeout_s else 5.0
         self.connection_log = connection_log if connection_log is not None else []
+        self._api_key = str(api_key or "")
+        self._secret_store = secret_store
         parsed = urlparse(self.endpoint) if self.endpoint else None
         self.host = parsed.hostname if parsed else ""
         self.family = "local" if (vendor in LOCAL_VENDORS or is_local_host(self.host)) else vendor
     def _credential(self):
-        # Brain-only, from environment at call time; never logged or returned.
+        # Brain-only: explicit key > OS keyring > env, at call time;
+        # never logged, returned, or placed in any record (SF-029).
+        if self._api_key: return self._api_key
+        if self._secret_store is not None:
+            try:
+                v = self._secret_store.get(self.vendor, self.role)
+            except Exception:
+                v = ""
+            if v: return str(v)
         return os.environ.get(f"SNOWFALL_PROVIDER_KEY_{self.role.upper()}", "")
+    def has_credential(self):
+        return bool(self._credential())
     def _request(self, method, path, payload=None):
         if not self.endpoint:
             raise ProviderUnavailable(f"role {self.role}: no endpoint configured")
@@ -209,7 +250,7 @@ class ProviderOrchestrator:
         self.run_log = []
         for p in self.providers.values(): p.connection_log = self.connection_log
     @classmethod
-    def from_config(cls, config):
+    def from_config(cls, config, secret_store=None):
         providers = {}
         orch = cls(providers)
         for role in ROLES:
@@ -225,7 +266,8 @@ class ProviderOrchestrator:
             except ValueError as exc:
                 orch.descriptors[role] = CapabilityDescriptor(role=role, budget_ms=int(budget), error=f"bad_spec: {exc}")
                 continue
-            providers[role] = HttpProvider(role, vendor, model, endpoint, int(budget), timeout_s=timeout_s, connection_log=orch.connection_log)
+            store = secret_store if secret_store is not None else default_secret_store(config)
+            providers[role] = HttpProvider(role, vendor, model, endpoint, int(budget), timeout_s=timeout_s, connection_log=orch.connection_log, secret_store=store)
         orch.providers = providers
         return orch
     def startup(self):
