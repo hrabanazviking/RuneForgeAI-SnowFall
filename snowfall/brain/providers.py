@@ -183,6 +183,21 @@ class HttpProvider:
         if not isinstance(text, str): raise ProviderMalformed(f"role {self.role}: transcription response has no text")
         return ProviderResponse(self.role, text, self.vendor, self.model, latency_ms, self.budget_ms, latency_ms > self.budget_ms)
 
+    # SF-028 probe/session operations: still the single HTTP interface -
+    # every provider traffic shape stays in this module only.
+    def chat_raw(self, payload):
+        return self._request("POST", "/chat/completions", payload)[0]
+    def transcribe_raw(self, payload):
+        return self._request("POST", "/audio/transcriptions", payload)[0]
+    def speech(self, payload):
+        return self._request("POST", "/audio/speech", payload)[0]
+    def realtime_session(self, payload):
+        return self._request("POST", "/realtime/session", payload)[0]
+    def send_frame_payload(self, payload):
+        return self._request("POST", "/frames", payload)[0]
+    def models_raw(self):
+        return self._request("GET", "/models")[0]
+
 class ProviderOrchestrator:
     """Owns the per-role providers: startup negotiation, the capability
     report, measured latency publication, and role calls. Higher layers
