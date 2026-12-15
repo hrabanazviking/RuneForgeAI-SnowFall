@@ -27,9 +27,11 @@ SnowFall perceived a real desktop environment for the first time: portal screen 
 
 **Recorded: 2026-12-15 · Slice SF-022 · `main` at 0ba5ad3**
 
+> *The capacity to cease an action is as fundamental to agency as the capacity to begin one.* — Véyrúnn Mímisdóttir
+
 The stop was measured. The kill switch stands on four triggers — the double-Escape chord, the overlay's stop button, the voice stop, the command-line stop — and all four call **one** stop: a single interrupt controller, a single cleanup, no second path. A drag-and-type sequence through the real SF-021 injection path was halted mid-stream by each trigger in turn, asserted from the fixture/OS-boundary event stream: no actuation event after the halt, held keys and buttons released, the fixture's text left incomplete.
 
-- **Measured results:** 20 fresh stops; chord→halt **p95 well inside the 100 ms budget** (budgets published in the slice record: chord→halt 100 ms p95 · pointer preemption 50 ms · teardown 500 ms, input halt ordered before stream/network teardown).
+- **Measured results:** 20 fresh stops on the fixture actuator; **no breach of the 100 ms budget observed** — and, by the rule of three, a breach rate up to 15% cannot be excluded at n=20. The statistics reported are p50 and max; the word *p95* is not used until n ≥ 100 earns it (method pinned in the register, C-080). *Correction, entered the same day at the conformance seat's catch: this entry's first wording quoted a "p95" from twenty samples — a maximum wearing a percentile's clothes. The chronicle corrects itself in the open, or it is worth nothing.* Design budgets (targets, not measurements): chord→halt 100 ms · pointer preemption 50 ms · teardown 500 ms, input halt ordered before stream/network teardown.
 - **Evidence:** `snowfall/client/killswitch.py`, `snowfall/overlay/`, `tests/test_sf022.py` (29/29), full suite 304/304 green on merged main.
 - **Remaining limitations:** proven headless, against the fixture and portal-boundary doubles. Still owed: the live layer-shell surface, a real portal GlobalShortcuts binding, live physical-device preemption, and the GNOME/KDE fallback windows — on an interactive session.
 
