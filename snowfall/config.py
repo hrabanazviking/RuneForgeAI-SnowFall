@@ -70,6 +70,12 @@ class Config:
     run_log_location: str = ""
     mode_plan_ttl_s: float = 600.0
     pause_order: str = "takeover_first"
+    mcp_token: str = ""
+    mcp_host: str = "localhost"
+    mcp_port: int = 8770
+    mcp_allow_nonloopback: bool = False
+    mcp_tls_cert: str = ""
+    mcp_tls_key: str = ""
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -125,6 +131,12 @@ _ENV_MAP = {
     "SNOWFALL_RUN_LOG_LOCATION": ("run_log_location", str),
     "SNOWFALL_MODE_PLAN_TTL_S": ("mode_plan_ttl_s", float),
     "SNOWFALL_PAUSE_ORDER": ("pause_order", str),
+    "SNOWFALL_MCP_TOKEN": ("mcp_token", str),
+    "SNOWFALL_MCP_HOST": ("mcp_host", str),
+    "SNOWFALL_MCP_PORT": ("mcp_port", int),
+    "SNOWFALL_MCP_ALLOW_NONLOOPBACK": ("mcp_allow_nonloopback", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_MCP_TLS_CERT": ("mcp_tls_cert", str),
+    "SNOWFALL_MCP_TLS_KEY": ("mcp_tls_key", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -142,6 +154,13 @@ def _from_file(path: Path) -> dict:
     for k, v in flat.items():
         if k in keymap:
             out[keymap[k]] = v
+    # SF-019: [mcp] section has its own key space (its token/host/port are
+    # the MCP surface's, not the endpoint/install ones).
+    if isinstance(raw.get("mcp"), dict):
+        mcpmap = {"token": "mcp_token", "bearer_token": "mcp_token", "host": "mcp_host", "port": "mcp_port", "allow_nonloopback": "mcp_allow_nonloopback", "tls_cert": "mcp_tls_cert", "tls_key": "mcp_tls_key"}
+        for k, v in raw["mcp"].items():
+            if k in mcpmap:
+                out[mcpmap[k]] = v
     return out
 
 def load_config(path: Path | None = None) -> Config:
