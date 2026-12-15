@@ -25,10 +25,10 @@ SnowFall is an open-source, Linux-only, clean-room reimplementation of real-time
 | | |
 |---|---|
 | **State** | **In active development.** Not a finished product. Not a release. A forge with the fire lit. |
-| **Banked** | **24 of 49** roadmap slices (SF-001 … SF-024), each merged to `main` and verified against the remote |
-| **Waves** | Wave 3 (brain core) **complete** · Wave 4 (the Linux client) **underway** — SF-020…SF-024 banked, SF-025 next |
-| **Tests** | Full suite **335 / 335 green** at SF-024, run in the slice worktree and again on merged `main` |
-| **Head** | `main` at **91609aa** (SF-024) when this README was last refreshed |
+| **Banked** | **25 of 49** roadmap slices (SF-001 … SF-025), each merged to `main` and verified against the remote |
+| **Waves** | Wave 3 (brain core) **complete** · Wave 4 (the Linux client) **complete** — SF-020…SF-025 banked · Wave 5 (voice + providers) next |
+| **Tests** | Full suite **349 / 349 green** at SF-025, run in the slice worktree and again on merged `main` |
+| **Head** | `main` at **8191852** (SF-025) when this README was last refreshed |
 | **Not yet true** | Injection and the kill switch are proven headless against fixtures and portal-boundary doubles — the same proofs on a live interactive session are still owed, and are named as owed in SF-021's and SF-022's own records · no full task has been driven end-to-end on a live desktop yet (SF-042) · no game has been played through SnowFall yet (SF-043) · one-command install is SF-044. Roadmap destinations, named by slice — not claims. |
 
 Most desktop agents wire up a mouse-clicker on day one and treat safety as a later patch. SnowFall is built from the spine outward — protocol, brain, and gate proven first, hands last — which is why this box can afford to be this specific. Every factual claim in this README is registered, with its status and its evidence, in [docs/CLAIMS.md](docs/CLAIMS.md); a claim with no register entry does not ship.
@@ -41,7 +41,7 @@ If you came here hoping to download a finished Skydive-for-Linux today: that day
 
 **SnowFall is:**
 
-- A **voice + screen computer-use agent for Linux** (Wayland today — portal capture banked at SF-020, injection at SF-021 with an X11 XTest fallback; the full X11 support matrix is SF-025; targeting GNOME, KDE Plasma, sway, Hyprland): designed to perceive your desktop, reason about what you asked, and act through mouse and keyboard in real time. The brain that proposes and judges those actions is built and tested today, the client's eyes — portal capture on Wayland — banked at SF-020, and its hands — real input injection, proven headless against a fixture's own read-back — at SF-021. The kill switch banked at SF-022 — measured, not just drawn. The first full Drive proof is what remains before a whole task can be driven.
+- A **voice + screen computer-use agent for Linux** (Wayland today — portal capture banked at SF-020, injection at SF-021 with an X11 XTest fallback; the X11 column fixture-proven at SF-025 with its live run still owed; targeting GNOME, KDE Plasma, sway, Hyprland): designed to perceive your desktop, reason about what you asked, and act through mouse and keyboard in real time. The brain that proposes and judges those actions is built and tested today, the client's eyes — portal capture on Wayland — banked at SF-020, and its hands — real input injection, proven headless against a fixture's own read-back — at SF-021. The kill switch banked at SF-022 — measured, not just drawn. The first full Drive proof is what remains before a whole task can be driven.
 - **Model-agnostic.** Any provider that can see and reason can propose actions — local models first, cloud models when you choose them. The provider layer is one interface with per-role selection.
 - **Safety-gated by architecture, not by vibes.** Every consequential action passes **Hugr Gate**, a separate decision layer that can allow, demand confirmation, deny, or escalate. Providers propose; they never self-approve.
 - **Interruptible by design.** Stop paths that outrank everything else in the building — including the agent's own momentum. The client's kill switch banked at SF-022, and its stop figures are *measured*, not promised: twenty fresh halts, no breach of the 100 ms budget observed (headless proof on the fixture actuator; the live-session proof is still owed).
@@ -198,7 +198,7 @@ Hold the button, speak, let go. SnowFall's voice road converges on the house's o
 
 *Illustration — the optional KDE pack as designed; not yet built.*
 
-The core is desktop-agnostic and will never depend on this pack. But Plasma 6 on Wayland is the reference desktop in this hall, and KDE is slated for **massive optional additional support** on top (design: Ruling 4 and the spec): a KWin scripting bridge, a Plasma overlay, the KDE portal path tuned first, KWallet integration, Klipper, KDE Connect, Plasma notifications and shortcuts, and a panel plasmoid. The pack is client-wave work — designed, ruled, and not yet built. GNOME, sway, and Hyprland are target desktops in the same matrix; per-compositor behaviour is explicitly **unverified until the SF-025/SF-041 test matrix runs**, and this README will not pretend otherwise.
+The core is desktop-agnostic and will never depend on this pack. But Plasma 6 on Wayland is the reference desktop in this hall, and KDE is slated for **massive optional additional support** on top (design: Ruling 4 and the spec): a KWin scripting bridge, a Plasma overlay, the KDE portal path tuned first, KWallet integration, Klipper, KDE Connect, Plasma notifications and shortcuts, and a panel plasmoid. The pack is client-wave work — designed, ruled, and not yet built. GNOME, sway, and Hyprland are target desktops in the same matrix; the matrix machinery banked at SF-025 with every live cell honestly recorded `not_run_live` — per-compositor behaviour stays **unverified until the live matrix run (SF-041)**, and this README will not pretend otherwise.
 
 ---
 
@@ -221,8 +221,8 @@ The authoritative slice list — all 49, in build order, with acceptance tests �
 | 1 | Research + synthesis — 200 study notes; spec, roadmap, memory map, clean-room charter | ✅ Done |
 | 2 | Scaffold, wire protocol v1, protocol fakes (SF-001…SF-007) | ✅ Banked |
 | 3 | Brain core — journal, Gate binding and rulebook, confirmations, providers, planner, decider lane, verification, targeting, modes, interruption contract, MCP surface (SF-008…SF-019) | ✅ Banked (SF-019) |
-| 4 | The Linux client — capture, accessibility, injection, overlay, kill switch (SF-020…SF-025) | ⬅️ **Underway — SF-020…SF-024 banked, SF-025 next** |
-| 5 | Voice and providers in full (SF-026…SF-031) | Planned |
+| 4 | The Linux client — capture, accessibility, injection, overlay, kill switch (SF-020…SF-025) | ✅ **Complete — SF-020…SF-025 banked** (every live compositor cell honestly `not_run_live`; the live matrix run is SF-041's) |
+| 5 | Voice and providers in full (SF-026…SF-031) | ⬅️ **Next — SF-026** |
 | 6 | Companion and modes in depth, Drive + Game profile (SF-032…SF-037) | Planned |
 | 7 | Proof — fixture desktop, end-to-end Drive (SF-042), headline game proof (SF-043) | Planned |
 | 8 | Ship-shape — packaging, one-command install (SF-044), release preparation (SF-049) | Planned |
@@ -254,7 +254,7 @@ Every slice banks the same way: green in its own worktree, merged to `main`, pus
 build.sh               one-command build (no containers, ever)
 config.example.toml    the configuration surface, exemplified
 snowfall/              the Python package — brain, client, protocol, overlay, MCP surface, config
-tests/                 the suite (335 green at SF-024); the conformance corpus joins as it banks
+tests/                 the suite (349 green at SF-025); the conformance corpus joins as it banks
 docs/                  spec, roadmap, research notes, handbook
 assets/readme/         the art in this README
 CLEANROOM.md           the clean-room charter
@@ -286,10 +286,10 @@ SnowFall is built in the open and the hall door is not locked.
 ## ❓ FAQ
 
 **Is it finished?**
-No. 24 of 49 slices are banked; the Linux client wave is underway; the first end-to-end Drive proof is still ahead. The honest box at the top will be updated as the numbers move.
+No. 25 of 49 slices are banked; the Linux client wave is complete; the first end-to-end Drive proof is still ahead. The honest box at the top will be updated as the numbers move.
 
 **Can I use it today?**
-You can build it (`./build.sh`), run the client (`python3 -m snowfall.client`), rehearse in dry-run mode, read the entire design, and run the 335-test suite. You cannot yet ask it to drive your desktop through a real task and expect the Wave 7 proof — that is literally what the remaining waves are for.
+You can build it (`./build.sh`), run the client (`python3 -m snowfall.client`), rehearse in dry-run mode, read the entire design, and run the 349-test suite. You cannot yet ask it to drive your desktop through a real task and expect the Wave 7 proof — that is literally what the remaining waves are for.
 
 **Which model does it need?**
 None in particular. Providers propose actions through one interface with per-role selection; local models are first-class and cloud models are a config choice. The architecture is built so its accumulated knowledge survives swapping the model underneath it.
@@ -298,7 +298,7 @@ None in particular. Providers propose actions through one interface with per-rol
 Hugr Gate is the family's separate judgment layer: it receives proposed actions and answers allow / confirm / deny / escalate. Because a model that grades its own homework will eventually talk itself into an A. Judgment is a different job from intelligence, so it is a different component — one that fails closed when it cannot be reached, and that no config setting can bypass.
 
 **Why Linux only?**
-Because the macOS chairs were taken, the Linux chair was empty, and focus is a feature. Wayland first — an X11 XTest fallback rides with the injection (SF-021), and the full X11 matrix is SF-025; GNOME, KDE Plasma (with an optional extra pack), sway, Hyprland.
+Because the macOS chairs were taken, the Linux chair was empty, and focus is a feature. Wayland first — an X11 XTest fallback rides with the injection (SF-021), and the X11 matrix machinery banked at SF-025 (its live run still owed); GNOME, KDE Plasma (with an optional extra pack), sway, Hyprland.
 
 **Why is it called SnowFall?**
 Because it arrives the way snow does in the old country: quietly, everywhere at once, transforming the landscape it settles on — and because around here, we name things like we mean them.
