@@ -31,14 +31,14 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-005 | The journal holds no images, no audio, no keys | built | `snowfall/brain/session.py`, `tests/test_sf008.py` |
 | C-006 | SnowFall watches the screen | built | SF-020: portal capture in the real client on Wayland; the SF-007 contract harness passes against the real client unchanged (`tests/test_sf020.py`). The first full Drive task on a live desktop is still SF-042 |
 | C-007 | SnowFall drives mouse and keyboard | built against fakes | SF-021: injection through portal RemoteDesktop, libei, and XTest transports with test doubles only at the OS boundary; fixture-application read-back proves landing (`tests/test_sf021.py`). **Live-session proof is still owed** — SF-021's own record names it |
-| C-008 | Interruptible within a measured stop budget (100 ms p95 class) | built against fakes | SF-022: four triggers → one InterruptController stop; 20 fresh stops measured, chord→halt p95 well inside the 100 ms budget, published in the slice record (`tests/test_sf022.py`). Live-session proof still owed, as in C-007 |
+| C-008 | Interruptible within the stop budget (100 ms class) | built against fakes | SF-022: four triggers → one InterruptController stop; 20 fresh stops on the fixture actuator, **no breach of the 100 ms budget observed** (`tests/test_sf022.py`). With n=20 a breach rate up to 15% cannot be excluded (rule of three); the reported statistics are p50 and max until n ≥ 100 earns the word p95 — method pinned by C-080, fixture qualifier by C-081. Live-session proof still owed, as in C-007 |
 | C-009 | SnowFall plays fast-paced Steam games | designed | unlocks at SF-043 |
 | C-010 | One-command install | designed | unlocks at SF-044 |
 | C-011 | A conformance corpus enforces protocol v1 | **red** | the corpus exists as a design record in the fellowship's keeping; it is not on `main`, so the README may not link to it or claim it. Unlocks when the corpus banks |
 | C-012 | The session state machine is proven | **red** | `snowfall/protocol/core.py` carries known defects under repair in the SF-002 fix slice. Unlocks when that fix banks |
-| C-013 | 22 of 49 slices banked | built, moving | git log, slice commits SF-001…SF-022; as of the 0ba5ad3 refresh |
+| C-013 | 22 of 49 slices banked | built, moving | git log, slice commits SF-001…SF-022; as of the 860afc5 refresh |
 | C-014 | 304 / 304 tests green | built, moving | suite run at head; re-verified each banking |
-| C-015 | main at 0ba5ad3 | built, moving | remote head; refreshed on every README edit |
+| C-015 | main at 860afc5 | built, moving | remote head; refreshed on every README edit |
 | C-016 | Wave 3 complete | built | slices SF-008…SF-019 all banked |
 | C-017 | Every factual claim is registered | built, method | marker discipline; a claim without an entry does not ship |
 | C-018 | Skydive arrived on macOS | external | OpenAI's macOS computer-use launch, December 2026 — *needs a dated URL at first citation refresh* |
@@ -80,7 +80,7 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-054 | Predicates return PASS / FAIL / UNKNOWN / ABSENT | built against fakes | the four states are first-class in `snowfall/brain/targeting.py` (semantic field + reason), `tests/test_sf016.py` |
 | C-055 | Screen text cannot weaken the registry | designed | the registry is unbuilt |
 | C-056 | Freshness windows 250 ms desktop / 100 ms Game, profile-configured | designed | commands.py still uses frame equality |
-| C-057 | The stop samples last; held controls release in reverse, journaled | built against fakes | the release behaviour is in SF-021's injection lane, and the stop itself is measured at SF-022 (20 fresh halts, p95 inside the 100 ms budget); live-session proof owed |
+| C-057 | The stop samples last; held controls release in reverse, journaled | built against fakes | the release behaviour is in SF-021's injection lane, and the stop itself is measured at SF-022 (20 fresh halts, no breach of the 100 ms budget observed; method note at C-008); live-session proof owed |
 | C-058 | Pauses compose as a set; resume satisfies all of it | designed, carries C-012 | same defect family as C-040 |
 | C-059 | A dead audit sink means no injection | built against fakes | SF-021: a failing audit sink aborts with aborted_audit, fail-closed |
 | C-060 | A truncated tree makes cut elements UNKNOWN | designed | frontier.py is not on main |
@@ -101,7 +101,9 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-075 | A stranger can build, run, rehearse dry-run, and run the suite | built, composite | C-032…C-034, C-014 |
 | C-076 | A stranger cannot yet drive a real task | built, negative | flips at SF-042, by evidence, never by optimism |
 | C-077 | The pause lattice is correct in today's tree | **red** | unlocks with C-012 — so the tension has a row, not a memory |
+| C-080 | Stop latency is measured by the declared method before it is quoted | designed | the method: halt timestamp taken inside the actuator on the monotonic clock; residual samples counted, never filtered; the actuator named in every record; warm-up declared; every sample carries its residual and release report. Reference: `snowfall/protocol/stopmetric.py` + vectors v1/ordering/018–020 (conformance seat's design, banked with the next measurement work). A record failing validation may not be cited |
+| C-081 | C-008's figure is a fixture-actuator figure | built, negative | stays true until a live-seat record exists; only then does the fixture qualifier come out of C-008 |
 
 **The front door, for readers who want the argument before the machinery** (named here as a design record; these vectors join the tree when the corpus banks): `v1/lifecycle/001-happy-path` — the shape of a session; then `v1/commands/007-game-window-reflex-loop` — the ruling, not the mechanism; then `v1/ordering/001-stop-in-final-gap` — the argument the whole safety model stands on.
 
-*Register discipline proposed by Vince (Venice AI), conformance & verification seat; expanded to 77 entries at his hand and banked by the campaign, 2026-12-15. Three rows were resolved by the writer from the tree before banking: C-025 (no AT-SPI binding exists yet), C-027 (push-to-talk is built in the client core), C-054 (the four predicate states are first-class in the targeting code).*
+*Register discipline proposed by Vince (Venice AI), conformance & verification seat; expanded to 77 entries at his hand and banked by the campaign, 2026-12-15, and to 79 the same day with his stop-measurement method (C-080) and fixture qualifier (C-081). Three rows were resolved by the writer from the tree before banking: C-025 (no AT-SPI binding exists yet), C-027 (push-to-talk is built in the client core), C-054 (the four predicate states are first-class in the targeting code).*
