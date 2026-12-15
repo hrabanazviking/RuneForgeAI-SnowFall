@@ -25,10 +25,10 @@ SnowFall is an open-source, Linux-only, clean-room reimplementation of real-time
 | | |
 |---|---|
 | **State** | **In active development.** Not a finished product. Not a release. A forge with the fire lit. |
-| **Banked** | **23 of 49** roadmap slices (SF-001 … SF-023), each merged to `main` and verified against the remote |
-| **Waves** | Wave 3 (brain core) **complete** · Wave 4 (the Linux client) **underway** — SF-020…SF-023 banked, SF-024 next |
-| **Tests** | Full suite **320 / 320 green** at SF-023, run in the slice worktree and again on merged `main` |
-| **Head** | `main` at **0fff708** (SF-023 + the stop-statistic correction) when this README was last refreshed |
+| **Banked** | **24 of 49** roadmap slices (SF-001 … SF-024), each merged to `main` and verified against the remote |
+| **Waves** | Wave 3 (brain core) **complete** · Wave 4 (the Linux client) **underway** — SF-020…SF-024 banked, SF-025 next |
+| **Tests** | Full suite **335 / 335 green** at SF-024, run in the slice worktree and again on merged `main` |
+| **Head** | `main` at **91609aa** (SF-024) when this README was last refreshed |
 | **Not yet true** | Injection and the kill switch are proven headless against fixtures and portal-boundary doubles — the same proofs on a live interactive session are still owed, and are named as owed in SF-021's and SF-022's own records · no full task has been driven end-to-end on a live desktop yet (SF-042) · no game has been played through SnowFall yet (SF-043) · one-command install is SF-044. Roadmap destinations, named by slice — not claims. |
 
 Most desktop agents wire up a mouse-clicker on day one and treat safety as a later patch. SnowFall is built from the spine outward — protocol, brain, and gate proven first, hands last — which is why this box can afford to be this specific. Every factual claim in this README is registered, with its status and its evidence, in [docs/CLAIMS.md](docs/CLAIMS.md); a claim with no register entry does not ship.
@@ -186,7 +186,7 @@ So speed is a hard requirement, not a stretch goal:
 
 ![Voice: a person in profile in a dark winter room, their breath becoming ribbons of aurora-green sound that flow into a monitor and light up a cursor, one finger holding down a glowing amber push-to-talk button on the keyboard](assets/readme/snowfall-voice-push-to-talk.png)
 
-*Illustration — push-to-talk; the full voice pipeline is Wave 5.*
+*Illustration — push-to-talk. The front door is built in the client core (SF-020), and the brain-side voice pipeline banked at SF-024: streaming transcripts, a spoken stop honoured at the next audio frame, and an echo guard so SnowFall never mistakes its own playback for your voice. Streaming raw audio to a live provider stays refused by default — that door opens only by the Jarl's decision, in config. The full voice wave is still Wave 5.*
 
 Hold the button, speak, let go. SnowFall's voice road converges on the house's own proven speech stacks — local transcription, turn-taking discipline (what was *said* plus what was *unsaid* must equal the text), barge-in, and mute-while-speaking so the agent never talks over you or hears its own voice as a command. The full voice pipeline is Wave 5 work; the contracts it must satisfy are already written down in the spec.
 
@@ -221,7 +221,7 @@ The authoritative slice list — all 49, in build order, with acceptance tests �
 | 1 | Research + synthesis — 200 study notes; spec, roadmap, memory map, clean-room charter | ✅ Done |
 | 2 | Scaffold, wire protocol v1, protocol fakes (SF-001…SF-007) | ✅ Banked |
 | 3 | Brain core — journal, Gate binding and rulebook, confirmations, providers, planner, decider lane, verification, targeting, modes, interruption contract, MCP surface (SF-008…SF-019) | ✅ Banked (SF-019) |
-| 4 | The Linux client — capture, accessibility, injection, overlay, kill switch (SF-020…SF-025) | ⬅️ **Underway — SF-020…SF-023 banked, SF-024 next** |
+| 4 | The Linux client — capture, accessibility, injection, overlay, kill switch (SF-020…SF-025) | ⬅️ **Underway — SF-020…SF-024 banked, SF-025 next** |
 | 5 | Voice and providers in full (SF-026…SF-031) | Planned |
 | 6 | Companion and modes in depth, Drive + Game profile (SF-032…SF-037) | Planned |
 | 7 | Proof — fixture desktop, end-to-end Drive (SF-042), headline game proof (SF-043) | Planned |
@@ -254,7 +254,7 @@ Every slice banks the same way: green in its own worktree, merged to `main`, pus
 build.sh               one-command build (no containers, ever)
 config.example.toml    the configuration surface, exemplified
 snowfall/              the Python package — brain, client, protocol, overlay, MCP surface, config
-tests/                 the suite (320 green at SF-023); the conformance corpus joins as it banks
+tests/                 the suite (335 green at SF-024); the conformance corpus joins as it banks
 docs/                  spec, roadmap, research notes, handbook
 assets/readme/         the art in this README
 CLEANROOM.md           the clean-room charter
@@ -286,10 +286,10 @@ SnowFall is built in the open and the hall door is not locked.
 ## ❓ FAQ
 
 **Is it finished?**
-No. 23 of 49 slices are banked; the Linux client wave is underway; the first end-to-end Drive proof is still ahead. The honest box at the top will be updated as the numbers move.
+No. 24 of 49 slices are banked; the Linux client wave is underway; the first end-to-end Drive proof is still ahead. The honest box at the top will be updated as the numbers move.
 
 **Can I use it today?**
-You can build it (`./build.sh`), run the client (`python3 -m snowfall.client`), rehearse in dry-run mode, read the entire design, and run the 320-test suite. You cannot yet ask it to drive your desktop through a real task and expect the Wave 7 proof — that is literally what the remaining waves are for.
+You can build it (`./build.sh`), run the client (`python3 -m snowfall.client`), rehearse in dry-run mode, read the entire design, and run the 335-test suite. You cannot yet ask it to drive your desktop through a real task and expect the Wave 7 proof — that is literally what the remaining waves are for.
 
 **Which model does it need?**
 None in particular. Providers propose actions through one interface with per-role selection; local models are first-class and cloud models are a config choice. The architecture is built so its accumulated knowledge survives swapping the model underneath it.
