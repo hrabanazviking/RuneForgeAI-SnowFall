@@ -245,10 +245,18 @@ class ClientCore:
         self.ptt = None
         if mic_source is not None:
             chunk_ms = int(getattr(config, "client_mic_chunk_ms", 200) or 200) if config else 200
-            self.ptt = PushToTalk(mic_source, transcriber=transcriber, chunk_ms=chunk_ms,
-                                  on_partial=lambda p: self.indicator.set_mic(True),
-                                  on_final=lambda f: self.indicator.set_mic(False), journal=self.journal)
-            self.hotkeys.on_ptt_press = self.ptt.press; self.hotkeys.on_ptt_release = self.ptt.release
+            self.ptt = PushToTalk(mic_source, transcriber=transcriber, chunk_ms=chunk_ms, journal=self.journal)
+            # SF-026: the mic indicator is lit exactly while the mic is
+            # live - on at press, off at release - not from the first
+            # partial callback (the SF-020 wiring lit it late).
+            def _ptt_press(_ptt=self.ptt, _ind=self.indicator):
+                ok = _ptt.press()
+                if ok: _ind.set_mic(True)
+                return ok
+            def _ptt_release(_ptt=self.ptt, _ind=self.indicator):
+                out = _ptt.release(); _ind.set_mic(False); return out
+            self._ptt_press = _ptt_press; self._ptt_release = _ptt_release
+            self.hotkeys.on_ptt_press = _ptt_press; self.hotkeys.on_ptt_release = _ptt_release
         self.hotkeys.on_double_escape = lambda: self.client.double_escape()
         self.portal_transport = portal_transport
         self.hotkey_registration = {}
