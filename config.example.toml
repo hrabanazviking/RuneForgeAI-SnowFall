@@ -135,3 +135,15 @@ fallback_chord = "Control+Alt+Escape"
 esc_window_s = 0.4
 esc_hold_s = 0.6
 preempt_threshold_px = 8.0
+
+[voice]
+# SF-024: voice pipeline. v1 = transcript partials + final only; raw audio-chunk
+# streaming to a live provider is RESERVED and stays disabled unless Volmarr's
+# open decision enables it (live_audio_streaming_enabled). Transcriber stack
+# converges on in-house families only (whisper / whisper.cpp / faster-whisper /
+# sherpa / sherpa-onnx) - no fourth stack. All values here or SNOWFALL_VOICE_* env.
+frame_ms = 20
+interruption_budget_ms = 250.0
+live_audio_streaming_enabled = false
+transcriber_stack = ""
+endpointing = "normal"
