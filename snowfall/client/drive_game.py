@@ -26,7 +26,12 @@ round-trip. Anything classed above navigate, and anything flagged
 leaves_game (purchases, messages, system changes), leaves the fast
 lane and is judged per-action through Hugr Gate before any dispatch;
 a confirm verdict does not execute until approved, and with no
-gatekeeper the action fails closed. With the gate unreachable the
+gatekeeper the action fails closed. SF-037: when a shared SF-011
+ConfirmationManager is supplied (the MCP surface supplies its own),
+a confirm verdict is resolved with the HUMAN through that shared
+component - never with the caller - exactly as the internal
+planner/MCP drive path resolves it; with no confirmation manager
+a confirm verdict does not execute. With the gate unreachable the
 ceiling is exactly the SF-009 local ceiling classes
 (observe/navigate) under the local rulebook - the fast lane never
 widens authority. Entering Game is the SF-032/SF-017 gate-judged
@@ -176,7 +181,7 @@ class FixtureGameWindow:
 class GameSession:
     """Game profile on the SF-032 enforced seat path. See module doc."""
     def __init__(self, enforced_session, game_window, gatekeeper=None, config=None,
-                 session_id="", rulebook=None, controller=None):
+                 session_id="", rulebook=None, controller=None, confirmation_manager=None):
         if enforced_session is None or getattr(enforced_session, "mode", "") != "game":
             raise ValueError("Game profile requires an enforced game session (gate-judged raise, SF-032)")
         tok = getattr(enforced_session, "token", None)
@@ -186,7 +191,7 @@ class GameSession:
         self.gatekeeper = gatekeeper; self.config = config
         self.session_id = str(session_id or ("game35-" + uuid.uuid4().hex[:12]))
         self.target = str(getattr(game_window, "window_id", "") or "game-window")
-        self.controller = controller
+        self.controller = controller; self.confirmation_manager = confirmation_manager
         from snowfall.client.mode_enforcement import game_input_profile
         self.profile = game_input_profile(config)
         self.log = SessionLog("game", self.target)
@@ -229,14 +234,48 @@ class GameSession:
         prop = Proposal(command_id=f"{self.session_id}-{name}", verb=verb, session_id=self.session_id,
                         source="game", target=self.target, payload=payload, class_hint=cls)
         dec = self.gatekeeper.propose(prop)
+        if dec.outcome == "confirm_pending":
+            return self._resolve_confirm(name, verb, payload, cls, prop)
         if not dec.executed_allowed:
             self.log.add(name, ROUTE_GATE, {"kind": "gate", "verified": False, "class": cls, "gate_outcome": dec.outcome})
             return {"ok": False, "executed": False, "route": ROUTE_GATE, "step": name, "class": cls,
                     "gate_outcome": dec.outcome, "reason": "gate_did_not_allow_on_fast_lane_exit"}
-        res = self.enforced.dispatch_input(verb if verb in ("click", "type", "key", "move", "scroll", "drag", "activate") else "activate", target=self.target, detail=name)
-        executed = bool(res.get("executed"))
+        executed = self._dispatch_gated(verb, name)
+        if executed: self.window.apply(verb, name)
         self.log.add(name, ROUTE_GATE, {"kind": "gate", "verified": executed, "class": cls, "gate_outcome": dec.outcome})
         return {"ok": executed, "executed": executed, "route": ROUTE_GATE, "step": name, "class": cls, "gate_outcome": dec.outcome}
+    def _dispatch_gated(self, verb, name):
+        res = self.enforced.dispatch_input(verb if verb in ("click", "type", "key", "move", "scroll", "drag", "activate") else "activate", target=self.target, detail=name)
+        return bool(res.get("executed"))
+    def _resolve_confirm(self, name, verb, payload, cls, prop):
+        """SF-037: a Game gate-route confirm is decided by the HUMAN via
+        the shared SF-011 ConfirmationManager (supplied by whichever
+        surface drives this session - internal or MCP, identically).
+        The caller never sees a confirm prompt and cannot approve its
+        own request; no manager means the action does not execute."""
+        cid = prop.command_id
+        if self.confirmation_manager is None:
+            self.log.add(name, ROUTE_GATE, {"kind": "gate", "verified": False, "class": cls, "gate_outcome": "confirm_pending", "reason": "confirmation_surface_unavailable"})
+            return {"ok": False, "executed": False, "route": ROUTE_GATE, "step": name, "class": cls, "gate_outcome": "confirm_pending", "reason": "confirmation_surface_unavailable"}
+        pend = self.gatekeeper.confirmations.get(cid)
+        final_class = pend.final_class if pend is not None else cls
+        from snowfall.brain.confirmations import request_for
+        req = request_for(cid, verb, dict(payload or {}), application="game", final_class=final_class)
+        result = self.confirmation_manager.confirm(req)
+        if not result.approved:
+            self.log.add(name, ROUTE_GATE, {"kind": "gate", "verified": False, "class": cls, "gate_outcome": "confirm_pending", "reason": f"human_confirmation_{result.outcome}"})
+            return {"ok": False, "executed": False, "route": ROUTE_GATE, "step": name, "class": cls, "gate_outcome": "confirm_pending", "reason": f"human_confirmation_{result.outcome}"}
+        if not self.gatekeeper.approve(cid, prop):
+            self.log.add(name, ROUTE_GATE, {"kind": "gate", "verified": False, "class": cls, "gate_outcome": "confirm_pending", "reason": "approval_failed"})
+            return {"ok": False, "executed": False, "route": ROUTE_GATE, "step": name, "class": cls, "gate_outcome": "confirm_pending", "reason": "approval_failed"}
+        def run(pr):
+            ok = self._dispatch_gated(verb, name)
+            if ok: self.window.apply(verb, name)
+            return {"recorded": pr.command_id, "executed": ok}
+        res2 = self.gatekeeper.confirm_and_execute(prop, run, mode="game")
+        executed = bool(isinstance(res2, dict) and res2.get("executed"))
+        self.log.add(name, ROUTE_GATE, {"kind": "gate", "verified": executed, "class": cls, "gate_outcome": "allowed" if executed else "confirm_pending"})
+        return {"ok": executed, "executed": executed, "route": ROUTE_GATE, "step": name, "class": cls, "gate_outcome": "allowed" if executed else "confirm_pending", "reason": "" if executed else str((res2 or {}).get("reason", "confirm_not_executed"))}
     def run_sustained(self, actions, pace_s=0.0):
         results = []
         for a in actions:

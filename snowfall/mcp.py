@@ -1,4 +1,4 @@
-"""MCP surface with identical gating (SF-019; extends the SF-008 stub).
+"""MCP surface with identical gating (SF-019; SF-037 full product).
 Clean-room, original code. Admission disciplines shaped on the house
 survey patterns (Tviheimr / Samverk / Heimdall): a caller is admitted
 only with a credential, admission never implies approval, and the
@@ -37,6 +37,7 @@ from __future__ import annotations
 import hmac, ipaddress, json, os, sys, threading
 
 TOOLS = [{"name": "snowfall_status", "description": "Report brain/session status (no actuation)."}, {"name": "snowfall_propose", "description": "Propose an action; execution requires a Hugr Gate verdict (SF-009)."}]
+GAME_TOOL = {"name": "snowfall_game_dispatch", "description": "Dispatch one Game-profile action through SnowFall's own SF-035 fast lane / gate route with identical gating (SF-037)."}
 LOOPBACK_NAMES = frozenset(("localhost",))
 SELF_APPROVAL_KEYS = frozenset(("approve", "approved", "approval", "confirm", "confirmed", "human_approved", "self_approve", "grant", "remember"))
 
@@ -96,13 +97,24 @@ def _final_from_gate_result(res, command_id):
     return {"command_id": command_id, "verdict": verdict, "executed": bool(res.get("executed")), "status": res.get("status", verdict), "reason": str(res.get("reason", "") or "")}
 
 class McpServer:
-    def __init__(self, gatekeeper=None, executor=None, confirmation_manager=None, config=None, token=None, interrupt_controller=None):
+    def __init__(self, gatekeeper=None, executor=None, confirmation_manager=None, config=None, token=None, interrupt_controller=None, game_session=None, secret_store=None):
         self.gatekeeper = gatekeeper; self.executor = executor
         self.confirmation_manager = confirmation_manager; self.config = config
         if token is None: token = getattr(config, "mcp_token", "") if config is not None else ""
         if not token: token = os.environ.get("SNOWFALL_MCP_TOKEN", "")
+        if not token:
+            # SF-037: keyring is the third and last token source (SF-029
+            # store interface); the value is compared, never logged.
+            try:
+                store = secret_store
+                if store is None:
+                    from snowfall.brain.providers import default_secret_store
+                    store = default_secret_store(config)
+                token = store.get("mcp", "bearer_token") or ""
+            except Exception:
+                token = ""
         self._token = str(token or "")
-        self.surface = McpSurface(); self.controller = interrupt_controller
+        self.surface = McpSurface(); self.controller = interrupt_controller; self.game_session = game_session
         if interrupt_controller is not None:
             interrupt_controller.register_component("mcp", self.surface)
     # -- admission --
@@ -121,7 +133,7 @@ class McpServer:
     def _dispatch(self, msg):
         m = msg.get("method", "")
         if m == "initialize": return {"jsonrpc": "2.0", "id": msg.get("id"), "result": {"serverInfo": {"name": "snowfall", "version": "0.1.0"}, "capabilities": {"tools": {}}}}
-        if m == "tools/list": return {"jsonrpc": "2.0", "id": msg.get("id"), "result": {"tools": TOOLS}}
+        if m == "tools/list": return {"jsonrpc": "2.0", "id": msg.get("id"), "result": {"tools": self._tools()}}
         if m == "tools/call":
             name = (msg.get("params") or {}).get("name", "")
             if name == "snowfall_status": return {"jsonrpc": "2.0", "id": msg.get("id"), "result": {"content": [{"type": "text", "text": self._status_text()}]}}
@@ -130,13 +142,50 @@ class McpServer:
                     return {"jsonrpc": "2.0", "id": msg.get("id"), "error": {"code": -32001, "message": "actuation requires a Hugr Gate verdict; not executed"}}
                 final = self.propose((msg.get("params") or {}).get("arguments") or {})
                 return {"jsonrpc": "2.0", "id": msg.get("id"), "result": {"content": [{"type": "text", "text": json.dumps(final, sort_keys=True)}], "structuredContent": final}}
+            if name == "snowfall_game_dispatch":
+                if self.game_session is None:
+                    return {"jsonrpc": "2.0", "id": msg.get("id"), "error": {"code": -32001, "message": "game profile unavailable: no live Game session in this server (fail closed)"}}
+                final = self.game_dispatch((msg.get("params") or {}).get("arguments") or {})
+                return {"jsonrpc": "2.0", "id": msg.get("id"), "result": {"content": [{"type": "text", "text": json.dumps(final, sort_keys=True)}], "structuredContent": final}}
             return {"jsonrpc": "2.0", "id": msg.get("id"), "error": {"code": -32601, "message": f"unknown tool {name!r}; MCP callers cannot approve their own requests - confirmations are decided by the human only"}}
         return {"jsonrpc": "2.0", "id": msg.get("id"), "error": {"code": -32601, "message": f"unknown method {m!r}"}}
+    def _tools(self):
+        tools = list(TOOLS)
+        if self.game_session is not None: tools.append(GAME_TOOL)
+        return tools
+    # -- SF-037: Game profile through the same gating --
+    def game_dispatch(self, args):
+        args = dict(args or {})
+        for k in [k for k in list(args) if str(k).lower() in SELF_APPROVAL_KEYS]: args.pop(k, None)
+        payload = dict(args.get("payload") or {})
+        for k in [k for k in list(payload) if str(k).lower() in SELF_APPROVAL_KEYS]: payload.pop(k, None)
+        name = str(args.get("name") or args.get("command_id") or "game-action")
+        action = {"name": name, "verb": str(args.get("verb", "move")), "payload": payload,
+                  "leaves_game": bool(args.get("leaves_game")), "detail": str(args.get("detail") or "")}
+        gs = self.game_session
+        # The GameSession is SnowFall's own SF-035 surface: fast lane for
+        # observe/navigate, gate route (with the shared human confirm
+        # resolution SF-037 added there) for everything above navigate.
+        if getattr(gs, "confirmation_manager", None) is None and self.confirmation_manager is not None:
+            gs.confirmation_manager = self.confirmation_manager
+        if getattr(gs, "gatekeeper", None) is None and self.gatekeeper is not None:
+            gs.gatekeeper = self.gatekeeper
+        res = gs.dispatch(action)
+        cid = f"{getattr(gs, 'session_id', 'game')}-{name}"
+        executed = bool(res.get("executed") or res.get("ok"))
+        if executed: verdict = "allow"
+        elif res.get("gate_outcome") == "escalated": verdict = "escalate"
+        else: verdict = "deny"
+        return {"command_id": cid, "verdict": verdict, "executed": executed,
+                "status": "ok" if executed else str(res.get("reason") or res.get("gate_outcome") or "denied"),
+                "reason": str(res.get("reason") or ""), "route": str(res.get("route") or ""),
+                "class": str(res.get("class") or ""), "gate_outcome": str(res.get("gate_outcome") or ""),
+                "latency_ms": res.get("latency_ms")}
     def _status_text(self):
         if self.gatekeeper is None: return "snowfall mcp: no live session in this entry process"
         try: st = self.gatekeeper.gate_status()
         except Exception: st = {}
-        return f"snowfall mcp: gate reachable={st.get('reachable')} acting_paused={st.get('acting_paused')}"
+        return f"snowfall mcp: gate reachable={st.get('reachable')} acting_paused={st.get('acting_paused')} game={self.game_session is not None}"
     # -- the gated propose path --
     def propose(self, args):
         args = dict(args or {})
@@ -185,10 +234,10 @@ class McpServer:
             return {"command_id": cid, "verdict": "deny", "executed": False, "status": "cancelled", "reason": "interrupted"}
         return _final_from_gate_result(res2, cid)
 
-def handle(msg: dict, gatekeeper=None, executor=None, confirmation_manager=None, config=None, interrupt_controller=None) -> dict:
+def handle(msg: dict, gatekeeper=None, executor=None, confirmation_manager=None, config=None, interrupt_controller=None, game_session=None) -> dict:
     """SF-008-compatible entry: bare handle() with no gatekeeper keeps the
     original stub behaviour (tools/list + status, actuation refused)."""
-    srv = McpServer(gatekeeper=gatekeeper, executor=executor, confirmation_manager=confirmation_manager, config=config, interrupt_controller=interrupt_controller)
+    srv = McpServer(gatekeeper=gatekeeper, executor=executor, confirmation_manager=confirmation_manager, config=config, interrupt_controller=interrupt_controller, game_session=game_session)
     return srv.handle_message(msg)
 
 def make_http_server(server: McpServer, host=None, port=None, config=None):
