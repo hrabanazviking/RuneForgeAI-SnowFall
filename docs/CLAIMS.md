@@ -31,14 +31,14 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-005 | The journal holds no images, no audio, no keys | built | `snowfall/brain/session.py`, `tests/test_sf008.py` |
 | C-006 | SnowFall watches the screen | built | SF-020: portal capture in the real client on Wayland; the SF-007 contract harness passes against the real client unchanged (`tests/test_sf020.py`). The first full Drive task on a live desktop is still SF-042 |
 | C-007 | SnowFall drives mouse and keyboard | built against fakes | SF-021: injection through portal RemoteDesktop, libei, and XTest transports with test doubles only at the OS boundary; fixture-application read-back proves landing (`tests/test_sf021.py`). **Live-session proof is still owed** — SF-021's own record names it |
-| C-008 | Interruptible within a measured stop budget (100 ms p95 class) | designed | unlocks at SF-022, **measured** — the brain-side contract exists; the client kill switch does not, so nothing yet halts a real injection |
+| C-008 | Interruptible within a measured stop budget (100 ms p95 class) | built against fakes | SF-022: four triggers → one InterruptController stop; 20 fresh stops measured, chord→halt p95 well inside the 100 ms budget, published in the slice record (`tests/test_sf022.py`). Live-session proof still owed, as in C-007 |
 | C-009 | SnowFall plays fast-paced Steam games | designed | unlocks at SF-043 |
 | C-010 | One-command install | designed | unlocks at SF-044 |
 | C-011 | A conformance corpus enforces protocol v1 | **red** | the corpus exists as a design record in the fellowship's keeping; it is not on `main`, so the README may not link to it or claim it. Unlocks when the corpus banks |
 | C-012 | The session state machine is proven | **red** | `snowfall/protocol/core.py` carries known defects under repair in the SF-002 fix slice. Unlocks when that fix banks |
-| C-013 | 21 of 49 slices banked | built, moving | git log, slice commits SF-001…SF-021; as of the a40aca54 refresh |
-| C-014 | 275 / 275 tests green | built, moving | suite run at head; re-verified each banking |
-| C-015 | main at a40aca54 | built, moving | remote head; refreshed on every README edit |
+| C-013 | 22 of 49 slices banked | built, moving | git log, slice commits SF-001…SF-022; as of the 0ba5ad3 refresh |
+| C-014 | 304 / 304 tests green | built, moving | suite run at head; re-verified each banking |
+| C-015 | main at 0ba5ad3 | built, moving | remote head; refreshed on every README edit |
 | C-016 | Wave 3 complete | built | slices SF-008…SF-019 all banked |
 | C-017 | Every factual claim is registered | built, method | marker discipline; a claim without an entry does not ship |
 | C-018 | Skydive arrived on macOS | external | OpenAI's macOS computer-use launch, December 2026 — *needs a dated URL at first citation refresh* |
@@ -49,7 +49,7 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-023 | Per-compositor behaviour is unverified | built, negative | stays true until the SF-025/SF-041 matrix runs |
 | C-024 | Only changed frames are captured | built | frames.py change gate, `tests/test_sf004.py` |
 | C-025 | The accessibility tree is read | built against fakes | the snapshot model lives in `snowfall/protocol/ax.py`; **no AT-SPI binding exists in the tree** (verified by search, 2026-12-15) — the real binding is Wave 4 client work |
-| C-026 | The overlay is spawned, supervised, focus-free, capture-excluded | designed | `snowfall/overlay/` is a stub; SF-022 generation |
+| C-026 | The overlay is spawned, supervised, focus-free, capture-excluded | built against fakes | SF-022: the overlay renders in its own supervised process; input-transparent, never focused, absent from SnowFall's own captured frames — invariants battery-verified headless (`tests/test_sf022.py`). The live layer-shell surface is still owed |
 | C-027 | Push-to-talk | built | SF-020: the client core binds the push-to-talk hotkey and the PushToTalk mic path (`snowfall/client/core.py`, `tests/test_sf020.py`). The full voice pipeline remains Wave 5 (SF-026…SF-031) |
 | C-028 | One provider interface, per-role selection | built against fakes | `snowfall/brain/providers.py`, `tests/test_sf012.py` |
 | C-029 | No copied code; the study clone was read-only | built | CLEANROOM.md |
@@ -80,7 +80,7 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-054 | Predicates return PASS / FAIL / UNKNOWN / ABSENT | built against fakes | the four states are first-class in `snowfall/brain/targeting.py` (semantic field + reason), `tests/test_sf016.py` |
 | C-055 | Screen text cannot weaken the registry | designed | the registry is unbuilt |
 | C-056 | Freshness windows 250 ms desktop / 100 ms Game, profile-configured | designed | commands.py still uses frame equality |
-| C-057 | The stop samples last; held controls release in reverse, journaled | built against fakes | the release behaviour is in SF-021's injection lane; the *measured* stop budget remains SF-022 (see C-008) |
+| C-057 | The stop samples last; held controls release in reverse, journaled | built against fakes | the release behaviour is in SF-021's injection lane, and the stop itself is measured at SF-022 (20 fresh halts, p95 inside the 100 ms budget); live-session proof owed |
 | C-058 | Pauses compose as a set; resume satisfies all of it | designed, carries C-012 | same defect family as C-040 |
 | C-059 | A dead audit sink means no injection | built against fakes | SF-021: a failing audit sink aborts with aborted_audit, fail-closed |
 | C-060 | A truncated tree makes cut elements UNKNOWN | designed | frontier.py is not on main |
