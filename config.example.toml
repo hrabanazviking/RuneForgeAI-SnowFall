@@ -39,7 +39,6 @@ prompt_timeout_s = 60.0
 # Per-class policies and the hard-pattern list live in the rulebook settings
 # surface (snowfall.brain.rulebook.RulebookSettings) - per-class controls only;
 # there is deliberately NO global confirmations-off setting.
-send_countdown_s = 8.0
 [negotiation]
 # Per-install random token (SF-003, Tension 6: pending schema decision).
 # Generate one at install time; or set SNOWFALL_INSTALL_TOKEN. Never commit a real token.
