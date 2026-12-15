@@ -13,6 +13,10 @@ realtime = ""
 transcriber = ""
 [gate]
 url = ""
+# SF-009: Hugr Gate binding. Address ONLY here or SNOWFALL_HUGR_GATE_URL;
+# empty = unconfigured gate = fail closed for acting proposals.
+timeout_s = 5.0
+confirm_expiry_s = 60.0
 [negotiation]
 # Per-install random token (SF-003, Tension 6: pending schema decision).
 # Generate one at install time; or set SNOWFALL_INSTALL_TOKEN. Never commit a real token.

@@ -113,6 +113,7 @@ class BrainSessionManager:
         self.intro_required = False; self.dry_run_completed = False; self.promoted = False
         self.tasks = {}; self.teardown_steps = []; self.end_reason = ""; self.ended_by = ""
         self._snapshot_path = self.state_dir / "brain-session.json"
+        self.gate = None
     @property
     def state(self): return self.machine.state
     def _pair_key(self): return f"{self.client_id}::{self.provider}"
@@ -211,3 +212,17 @@ class BrainSessionManager:
             out.append({"cmd_id": c["cmd_id"], "verb": c.get("verb", ""), "status": "reproposed_pending_gate", "requires_gate": True, "replayed": False})
             self.journal.log("reproposed", f"cmd={c['cmd_id']} via gate only; not replayed", self.machine.state.value)
         return out
+    # -- SF-009 Hugr Gate binding --
+    def attach_gate(self, gatekeeper):
+        self.gate = gatekeeper; return gatekeeper
+    def gate_status(self):
+        if self.gate is None: return {"reachable": False, "acting_paused": True, "indicator": "Decision layer unreachable - acting is paused"}
+        return self.gate.gate_status()
+    def raise_mode_via_gate(self, requested_mode):
+        """Mode raise is a /decide matter; unreachable gate = no raise."""
+        if self.gate is None:
+            self.journal.log("mode_raise_refused", f"{self.mode}->{requested_mode} no gate bound; fail closed", self.machine.state.value); return False
+        ok, verdict = self.gate.decide_mode_raise(session_id=self.session_id, current_mode=self.mode, requested_mode=requested_mode)
+        if not ok:
+            self.journal.log("mode_raise_refused", f"{self.mode}->{requested_mode} gate verdict not allow", self.machine.state.value); return False
+        return self.set_mode(requested_mode)
