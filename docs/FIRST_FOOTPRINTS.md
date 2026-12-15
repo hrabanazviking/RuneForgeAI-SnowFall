@@ -25,7 +25,13 @@ SnowFall perceived a real desktop environment for the first time: portal screen 
 
 ## 🛑 First Stillness — *measured interruption and verified release of controls*
 
-**Awaiting SF-022.** The release behaviour is already in the injection lane — held keys and buttons let go in reverse on any stop, and a mid-injection stop leaves its report. What this footprint demands is the *measurement*: real stop latencies, honestly sampled, p95 stated. It is entered when the numbers exist.
+**Recorded: 2026-12-15 · Slice SF-022 · `main` at 0ba5ad3**
+
+The stop was measured. The kill switch stands on four triggers — the double-Escape chord, the overlay's stop button, the voice stop, the command-line stop — and all four call **one** stop: a single interrupt controller, a single cleanup, no second path. A drag-and-type sequence through the real SF-021 injection path was halted mid-stream by each trigger in turn, asserted from the fixture/OS-boundary event stream: no actuation event after the halt, held keys and buttons released, the fixture's text left incomplete.
+
+- **Measured results:** 20 fresh stops; chord→halt **p95 well inside the 100 ms budget** (budgets published in the slice record: chord→halt 100 ms p95 · pointer preemption 50 ms · teardown 500 ms, input halt ordered before stream/network teardown).
+- **Evidence:** `snowfall/client/killswitch.py`, `snowfall/overlay/`, `tests/test_sf022.py` (29/29), full suite 304/304 green on merged main.
+- **Remaining limitations:** proven headless, against the fixture and portal-boundary doubles. Still owed: the live layer-shell surface, a real portal GlobalShortcuts binding, live physical-device preemption, and the GNOME/KDE fallback windows — on an interactive session.
 
 ## 🎯 First Intention — *a complete authorized task with an observed outcome*
 
