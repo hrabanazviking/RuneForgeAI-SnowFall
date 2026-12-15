@@ -50,10 +50,11 @@ verdict (or a documented local-ceiling allowance) for that command_id.
 from __future__ import annotations
 import hashlib, json, time, urllib.error, urllib.request
 from dataclasses import dataclass, field
+from snowfall.brain.rulebook import CLASS_RANK as _RB_RANK, Rulebook, RulebookSettings, classify_action as _rb_classify
 
 VERDICTS = ("allow", "confirm", "deny", "escalate")
 CLASSES = ("observe", "navigate", "type", "send", "delete", "purchase", "credentials")
-_CLASS_RANK = {"observe": 0, "navigate": 1, "type": 2, "send": 3, "delete": 3, "purchase": 3, "credentials": 3}
+_CLASS_RANK = dict(_RB_RANK)  # SF-010: strict order observe<navigate<type<send<delete<purchase<credentials
 CEILING_CLASSES = ("observe", "navigate")
 SOURCES = ("planner", "instant", "voice", "typed", "speculative", "mcp")
 INPUT_VERBS = frozenset(("move", "click", "drag", "scroll", "key", "type", "activate"))
@@ -84,17 +85,7 @@ def payload_preview(payload) -> dict:
     return out
 
 def classify_payload(verb, payload) -> str:
-    p = payload or {}
-    if p.get("field") or p.get("site"): return "credentials"
-    if p.get("amount") is not None or p.get("payee"): return "purchase"
-    if p.get("delete") or p.get("destructive"): return "delete"
-    if p.get("recipient"): return "send"
-    v = str(verb or "").strip().lower()
-    if v in ("wait", "annotate", "say", "done"): return "observe"
-    if v in ("move", "scroll"): return "navigate"
-    if v in ("click", "activate", "drag"): return "navigate"
-    if v in ("type", "key"): return "type"
-    return "type"
+    return _rb_classify(verb, payload)  # SF-010 rulebook classifier (single source)
 
 def final_class_for(verb, payload, class_hint="") -> str:
     by_payload = classify_payload(verb, payload)
@@ -109,6 +100,7 @@ class Proposal:
     source: str = "planner"; target: object = None; payload: dict = field(default_factory=dict)
     class_hint: str = ""; frame_seq: object = None; geometry_version: object = None
     speculative: bool = False
+    intent_verb: str = ""; intent_payload: dict = field(default_factory=dict); target_window_identified: bool = True
     @property
     def final_class(self): return final_class_for(self.verb, self.payload, self.class_hint)
     @property
@@ -187,7 +179,7 @@ class HugrGateClient:
 
 class Gatekeeper:
     """The single choke point. Every execution flows through here."""
-    def __init__(self, client=None, config=None, journal=None, health_ok=None, confirm_expiry_s=None):
+    def __init__(self, client=None, config=None, journal=None, health_ok=None, confirm_expiry_s=None, rulebook=None):
         self.client = client if client is not None else HugrGateClient.from_config(config)
         self.config = config
         self.journal = journal
@@ -200,6 +192,8 @@ class Gatekeeper:
         self.confirmations = {}
         self.pending_reproposals = []
         self.pending_decisions = {}
+        self.rulebook = rulebook if rulebook is not None else Rulebook(settings=RulebookSettings(send_countdown_s=float(getattr(config, "rulebook_send_countdown_s", 8.0) or 8.0)), journal=journal)
+        self.announcements = []
         self.paused = False
         self.unreachable = False
     # -- logging / ledger --
@@ -240,6 +234,15 @@ class Gatekeeper:
         return GateDecision("denied", proposal, None, "gate_unreachable_fail_closed", proposal.final_class)
     # -- judging --
     def propose(self, proposal) -> GateDecision:
+        rb_dec = self.rulebook.evaluate(proposal.verb, proposal.payload, intent_verb=(proposal.intent_verb or None), intent_payload=(proposal.intent_payload or None), class_hint=proposal.class_hint, target_window_identified=getattr(proposal, "target_window_identified", True))
+        if rb_dec.hard_refusal:
+            shown = rb_dec.announcements[0][0] if rb_dec.announcements else rb_dec.reason
+            self.announcements.append({"command_id": proposal.command_id, "displayed": shown, "spoken": shown, "reason": rb_dec.reason})
+            self._log("gate_hard_refusal", f"cmd_id={proposal.command_id} reason={rb_dec.reason} displayed+announced; cannot be confirmed away")
+            dec = GateDecision("denied", proposal, None, rb_dec.reason, rb_dec.final_class)
+            self._ledger({"command_id": proposal.command_id, "verdict": "deny", "reason": rb_dec.reason, "final_class": rb_dec.final_class, "outcome": "denied", "source": proposal.source})
+            self.verdict_cache[proposal.command_id] = dec
+            return dec
         if self.paused:
             self._log("gate_dropped_paused", f"cmd_id={proposal.command_id} dropped while paused; never queued")
             self._ledger({"command_id": proposal.command_id, "verdict": "deny", "reason": "session_paused_dropped", "final_class": proposal.final_class, "outcome": "dropped_paused", "source": proposal.source})
