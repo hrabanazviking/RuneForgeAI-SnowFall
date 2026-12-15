@@ -69,6 +69,7 @@ class Config:
     loop_hash_repeat_limit: int = 3
     run_log_location: str = ""
     mode_plan_ttl_s: float = 600.0
+    pause_order: str = "takeover_first"
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -123,6 +124,7 @@ _ENV_MAP = {
     "SNOWFALL_LOOP_HASH_REPEAT_LIMIT": ("loop_hash_repeat_limit", int),
     "SNOWFALL_RUN_LOG_LOCATION": ("run_log_location", str),
     "SNOWFALL_MODE_PLAN_TTL_S": ("mode_plan_ttl_s", float),
+    "SNOWFALL_PAUSE_ORDER": ("pause_order", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -136,7 +138,7 @@ def _from_file(path: Path) -> dict:
         if isinstance(raw.get(section), dict):
             flat.update(raw[section])
     flat.update({k: v for k, v in raw.items() if not isinstance(v, dict)})
-    keymap = {"host":"host","port":"port","mode":"mode","log_location":"log_location","planner":"provider_planner","decider":"provider_decider","realtime":"provider_realtime","transcriber":"provider_transcriber","url":"hugr_gate_url","command":"brain_command","connect_timeout":"connect_timeout","heartbeat_interval_s":"heartbeat_interval_s","heartbeat_missed_limit":"heartbeat_missed_limit","install_token":"install_token","probe_budget_s":"probe_budget_s","token":"install_token","frame_longest_edge":"frame_longest_edge","keyframe_interval_s":"frame_keyframe_interval_s","longest_edge":"frame_longest_edge","fps_desktop":"frame_fps_desktop","fps_live":"frame_fps_live","fps_game":"frame_fps_game","material_diff":"frame_material_diff","element_cap":"ax_element_cap","freshness_window_ms":"command_freshness_window_ms","journal_location":"journal_location","timeout_s":"gate_timeout_s","confirm_expiry_s":"gate_confirm_expiry_s","send_countdown_s":"rulebook_send_countdown_s","prompt_timeout_s":"confirm_prompt_timeout_s","planner_endpoint":"provider_planner_endpoint","decider_endpoint":"provider_decider_endpoint","realtime_endpoint":"provider_realtime_endpoint","transcriber_endpoint":"provider_transcriber_endpoint","budget_planner_ms":"provider_budget_planner_ms","budget_decider_ms":"provider_budget_decider_ms","budget_realtime_ms":"provider_budget_realtime_ms","budget_transcriber_ms":"provider_budget_transcriber_ms","provider_timeout_s":"provider_timeout_s","instant_commands_enabled":"instant_commands_enabled","decider_enabled":"decider_enabled","enabled":"instant_commands_enabled","plan_ttl_s":"mode_plan_ttl_s"}
+    keymap = {"host":"host","port":"port","mode":"mode","log_location":"log_location","planner":"provider_planner","decider":"provider_decider","realtime":"provider_realtime","transcriber":"provider_transcriber","url":"hugr_gate_url","command":"brain_command","connect_timeout":"connect_timeout","heartbeat_interval_s":"heartbeat_interval_s","heartbeat_missed_limit":"heartbeat_missed_limit","install_token":"install_token","probe_budget_s":"probe_budget_s","token":"install_token","frame_longest_edge":"frame_longest_edge","keyframe_interval_s":"frame_keyframe_interval_s","longest_edge":"frame_longest_edge","fps_desktop":"frame_fps_desktop","fps_live":"frame_fps_live","fps_game":"frame_fps_game","material_diff":"frame_material_diff","element_cap":"ax_element_cap","freshness_window_ms":"command_freshness_window_ms","journal_location":"journal_location","timeout_s":"gate_timeout_s","confirm_expiry_s":"gate_confirm_expiry_s","send_countdown_s":"rulebook_send_countdown_s","prompt_timeout_s":"confirm_prompt_timeout_s","planner_endpoint":"provider_planner_endpoint","decider_endpoint":"provider_decider_endpoint","realtime_endpoint":"provider_realtime_endpoint","transcriber_endpoint":"provider_transcriber_endpoint","budget_planner_ms":"provider_budget_planner_ms","budget_decider_ms":"provider_budget_decider_ms","budget_realtime_ms":"provider_budget_realtime_ms","budget_transcriber_ms":"provider_budget_transcriber_ms","provider_timeout_s":"provider_timeout_s","instant_commands_enabled":"instant_commands_enabled","decider_enabled":"decider_enabled","enabled":"instant_commands_enabled","plan_ttl_s":"mode_plan_ttl_s","pause_order":"pause_order"}
     for k, v in flat.items():
         if k in keymap:
             out[keymap[k]] = v
@@ -152,6 +154,8 @@ def load_config(path: Path | None = None) -> Config:
             overrides[field_name] = conv(os.environ[env_name])
     if overrides:
         cfg = replace(cfg, **overrides)
+    if cfg.pause_order not in ("takeover_first", "fault_first"):
+        raise ValueError(f"unknown SnowFall pause_order: {cfg.pause_order!r}")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production

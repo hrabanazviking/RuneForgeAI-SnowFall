@@ -138,11 +138,13 @@ TRANSITIONS = {
     State.LIVE: {State.READY, State.TEARDOWN} | set(PAUSED_STATES),
     State.RECOVERING: {State.PROBING, State.DISCONNECTED, State.TEARDOWN},
     State.FAILED: {State.DISCONNECTED, State.TEARDOWN},
-    State.STOPPED: {State.TEARDOWN, State.DISCONNECTED},
+    State.STOPPED: {State.TEARDOWN, State.DISCONNECTED, State.READY},  # READY only via SF-018 explicit resume
     State.TEARDOWN: {State.DISCONNECTED},
 }
 for _s in PAUSED_STATES:
-    TRANSITIONS[_s] = {State.READY, State.LIVE, State.TEARDOWN}
+    # SF-018/Ruling 6: paused->paused escalation is allowed by the machine;
+    # the setting-driven lattice in brain/interrupt.py decides direction.
+    TRANSITIONS[_s] = {State.READY, State.LIVE, State.TEARDOWN} | set(PAUSED_STATES)
 for _s in _CONNECTED:
     TRANSITIONS[_s] = TRANSITIONS.get(_s, set()) | {State.RECOVERING, State.FAILED, State.STOPPED}
 

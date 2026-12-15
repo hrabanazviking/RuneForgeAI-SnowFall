@@ -5,6 +5,8 @@ host = "localhost"
 port = 8765
 [session]
 mode = "dry-run"
+# SF-018/Ruling 6: pause-escalation order - takeover_first (default) or fault_first. Env: SNOWFALL_PAUSE_ORDER
+pause_order = "takeover_first"
 log_location = ""
 [providers]
 planner = ""
