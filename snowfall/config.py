@@ -105,6 +105,7 @@ class Config:
     e2e_fixture_port: int = 0
     e2e_fixture_root: str = ""
     e2e_compositor: str = ""
+    drive_task_run_log: str = ""
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -173,6 +174,7 @@ _ENV_MAP = {
     "SNOWFALL_E2E_FIXTURE_PORT": ("e2e_fixture_port", int),
     "SNOWFALL_E2E_FIXTURE_ROOT": ("e2e_fixture_root", str),
     "SNOWFALL_E2E_COMPOSITOR": ("e2e_compositor", str),
+    "SNOWFALL_DRIVE_TASK_RUN_LOG": ("drive_task_run_log", str),
     "SNOWFALL_CLIENT_PTT_BINDING": ("client_ptt_binding", str),
     "SNOWFALL_CLIENT_MIC_CHUNK_MS": ("client_mic_chunk_ms", int),
     "SNOWFALL_CLIENT_PORTAL_TIMEOUT_S": ("client_portal_timeout_s", float),

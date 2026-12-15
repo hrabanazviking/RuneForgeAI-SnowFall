@@ -182,3 +182,9 @@ fixture_host = "localhost"
 fixture_port = 0
 fixture_root = ""
 compositor = ""
+
+[drive_task]
+# SF-042: first Drive task. The six-clock run log location ONLY here
+# or SNOWFALL_DRIVE_TASK_RUN_LOG env - never in code. Empty = the
+# SF-015 RunLog default (in-memory / caller's path).
+run_log = ""
