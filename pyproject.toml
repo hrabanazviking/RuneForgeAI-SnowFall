@@ -11,5 +11,7 @@ dependencies = []
 snowfall-brain = "snowfall.brain.__main__:main"
 snowfall-client = "snowfall.client.__main__:main"
 snowfall-overlay = "snowfall.overlay.__main__:main"
+snowfall = "snowfall.cli:main"
+snowfall-mcp = "snowfall.mcp:main"
 [tool.setuptools.packages.find]
 include = ["snowfall*"]

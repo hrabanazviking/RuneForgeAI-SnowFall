@@ -44,6 +44,7 @@ class Config:
     frame_material_diff: int = 1
     ax_element_cap: int = 150
     command_freshness_window_ms: float = 0.0
+    journal_location: str = ""
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -73,6 +74,7 @@ _ENV_MAP = {
     "SNOWFALL_FRAME_MATERIAL_DIFF": ("frame_material_diff", int),
     "SNOWFALL_AX_ELEMENT_CAP": ("ax_element_cap", int),
     "SNOWFALL_COMMAND_FRESHNESS_WINDOW_MS": ("command_freshness_window_ms", float),
+    "SNOWFALL_JOURNAL_LOCATION": ("journal_location", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -86,7 +88,7 @@ def _from_file(path: Path) -> dict:
         if isinstance(raw.get(section), dict):
             flat.update(raw[section])
     flat.update({k: v for k, v in raw.items() if not isinstance(v, dict)})
-    keymap = {"host":"host","port":"port","mode":"mode","log_location":"log_location","planner":"provider_planner","decider":"provider_decider","realtime":"provider_realtime","transcriber":"provider_transcriber","url":"hugr_gate_url","command":"brain_command","connect_timeout":"connect_timeout","heartbeat_interval_s":"heartbeat_interval_s","heartbeat_missed_limit":"heartbeat_missed_limit","install_token":"install_token","probe_budget_s":"probe_budget_s","token":"install_token","frame_longest_edge":"frame_longest_edge","keyframe_interval_s":"frame_keyframe_interval_s","longest_edge":"frame_longest_edge","fps_desktop":"frame_fps_desktop","fps_live":"frame_fps_live","fps_game":"frame_fps_game","material_diff":"frame_material_diff","element_cap":"ax_element_cap","freshness_window_ms":"command_freshness_window_ms"}
+    keymap = {"host":"host","port":"port","mode":"mode","log_location":"log_location","planner":"provider_planner","decider":"provider_decider","realtime":"provider_realtime","transcriber":"provider_transcriber","url":"hugr_gate_url","command":"brain_command","connect_timeout":"connect_timeout","heartbeat_interval_s":"heartbeat_interval_s","heartbeat_missed_limit":"heartbeat_missed_limit","install_token":"install_token","probe_budget_s":"probe_budget_s","token":"install_token","frame_longest_edge":"frame_longest_edge","keyframe_interval_s":"frame_keyframe_interval_s","longest_edge":"frame_longest_edge","fps_desktop":"frame_fps_desktop","fps_live":"frame_fps_live","fps_game":"frame_fps_game","material_diff":"frame_material_diff","element_cap":"ax_element_cap","freshness_window_ms":"command_freshness_window_ms","journal_location":"journal_location"}
     for k, v in flat.items():
         if k in keymap:
             out[keymap[k]] = v

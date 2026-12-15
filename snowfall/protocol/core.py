@@ -132,7 +132,7 @@ _CONNECTED = (State.PROBING, State.PERMISSION_CHECK, State.INTRO_DRY_RUN, State.
 TRANSITIONS = {
     State.DISCONNECTED: {State.PROBING},
     State.PROBING: {State.PERMISSION_CHECK, State.TEARDOWN},
-    State.PERMISSION_CHECK: {State.INTRO_DRY_RUN, State.TEARDOWN},
+    State.PERMISSION_CHECK: {State.INTRO_DRY_RUN, State.READY, State.TEARDOWN},  # READY: SF-008 repeat unchanged pair may skip intro
     State.INTRO_DRY_RUN: {State.READY, State.TEARDOWN},
     State.READY: {State.LIVE, State.TEARDOWN} | set(PAUSED_STATES),
     State.LIVE: {State.READY, State.TEARDOWN} | set(PAUSED_STATES),

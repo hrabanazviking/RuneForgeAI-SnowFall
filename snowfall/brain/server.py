@@ -11,6 +11,12 @@ class BrainServer:
         self._sock = None
         self._thread = None
         self._stopping = threading.Event()
+        self.on_stop = None
+        try:
+            from snowfall.brain.session import BrainSessionManager
+            self.brain = BrainSessionManager(config)
+        except Exception:
+            self.brain = None
     def start(self):
         s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -35,8 +41,17 @@ class BrainServer:
             with conn:
                 try:
                     data = conn.recv(1024)
-                    if data.strip().lower().startswith(b"ping"):
+                    low = data.strip().lower()
+                    if low.startswith(b"ping"):
                         conn.sendall(b"snowfall-brain/1 ok\n")
+                    elif low.startswith(b"status"):
+                        import json as _j
+                        st = self.brain.machine.state.value if self.brain else "unknown"
+                        conn.sendall((_j.dumps({"brain": "snowfall-brain/1", "state": st}) + "\n").encode())
+                    elif low.startswith(b"stop"):
+                        conn.sendall(b"snowfall-brain/1 stopping\n")
+                        if self.on_stop: self.on_stop()
+                        threading.Thread(target=self.stop, daemon=True).start()
                     else:
                         conn.sendall(b"snowfall-brain/1 unknown\n")
                 except OSError:
