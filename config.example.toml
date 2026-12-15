@@ -98,3 +98,8 @@ max_replans = 5
 max_consecutive_failures = 3
 loop_hash_repeat_limit = 3
 run_log_location = ""
+
+[modes]
+# SF-017: dry-run plan documents expire after this many seconds (default 600 = ten minutes),
+# or immediately on material window change. Env: SNOWFALL_MODE_PLAN_TTL_S
+plan_ttl_s = 600.0
