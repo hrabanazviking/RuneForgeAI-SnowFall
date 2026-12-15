@@ -1,0 +1,16 @@
+[
+  {
+    "id": "privileged_input_reader",
+    "title": "Privileged input-device reader (preemption sensor fallback)",
+    "default": false,
+    "silent": false,
+    "explanation": "Reading raw input devices can see every keystroke. It is OFF unless you explicitly enable it at install time; the choice is recorded in config."
+  },
+  {
+    "id": "x11_fallback",
+    "title": "X11 fallback session support",
+    "default": false,
+    "silent": false,
+    "explanation": "X11 permissions are all-or-nothing; the warning is shown before the first acting X11 session, never silently accepted."
+  }
+]

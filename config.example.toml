@@ -147,3 +147,13 @@ interruption_budget_ms = 250.0
 live_audio_streaming_enabled = false
 transcriber_stack = ""
 endpointing = "normal"
+
+[matrix]
+# SF-025: compositor matrix + packaging. The snapshot-age bound is a GUESS
+# until live-measured (SF-025 reports headless measured figures honestly).
+# privileged_input_reader is an install-time CONSENT decision: default off,
+# never silently enabled. x11_warning_acknowledged is set only after the
+# all-or-nothing X11 warning has actually been shown to the user.
+snapshot_age_guess_ms = 2000.0
+privileged_input_reader = false
+x11_warning_acknowledged = false
