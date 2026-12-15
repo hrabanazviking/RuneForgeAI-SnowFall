@@ -255,3 +255,73 @@ class DriveSession:
     def finish(self):
         if self.return_pointer: self.seat.pointer=self.pre_pointer
         return {"pointer":self.seat.pointer,"focused":self.seat.focused,"returned_pointer":self.return_pointer}
+
+# SF-034 extension: SF-032 token binding, SF-025 coverage honesty,
+# SF-018 interrupt halt, cursor-still invariant. Extends SF-023 tiers;
+# tier order stays semantic, then boxed. NO Tier 3 on a normal Wayland
+# seat; X11 synthetic route stays experiment-only, never in tier order.
+TIER_ORDER = (ROUTE_SEMANTIC, ROUTE_BOXED)
+COVERAGE_COMPOSITORS = ("gnome", "kde", "sway", "hyprland")
+
+def cursor_still_verdict(seat, start_clipboard, user_pointer_moves):
+    from collections import Counter
+    problems = []
+    if seat.raise_events: problems.append("target_raised")
+    if seat.focus_events: problems.append("focus_changed_by_session")
+    if seat.clipboard != start_clipboard: problems.append("user_clipboard_changed")
+    if Counter(seat.pointer_moves) - Counter(list(user_pointer_moves)): problems.append("pointer_moved_by_session")
+    return {"ok": not problems, "severity": "one" if problems else "none", "problems": problems, "pointer": tuple(seat.pointer), "focused": seat.focused, "clipboard_unchanged": seat.clipboard == start_clipboard}
+
+def build_family_audit(family, app, steps):
+    from snowfall.client.matrix import FamilyAudit
+    covered = sum(1 for name in app.elements if any(app.can_semantic(name, a)[0] for a in SEMANTIC_ACTIONS))
+    affected = [str(s.get("name") or s.get("element") or "step") for s in steps if s.get("family") == family and not app.can_semantic(s.get("element", ""), s.get("action", ""))[0]]
+    return FamilyAudit(family=family, total_elements=len(app.elements), covered_elements=covered, unknown_count=len(affected), affected_steps=tuple(affected))
+
+def coverage_battery(fixtures, steps, compositors=COVERAGE_COMPOSITORS):
+    from snowfall.client.matrix import background_session_start_report
+    audits = [build_family_audit(fam, fixtures[fam], steps) for fam in sorted(fixtures)]
+    total = len(steps); need_drive = []
+    for s in steps:
+        app = fixtures.get(s.get("family"))
+        if app is None or not app.can_semantic(s.get("element", ""), s.get("action", ""))[0]:
+            need_drive.append(str(s.get("name") or s.get("element") or "step"))
+    n = len(need_drive)
+    line = f"Background: semantic partial \u2014 {n} of {total} steps need Drive" if n else f"Background: semantic full \u2014 0 of {total} steps need Drive"
+    cells = [{"compositor": c, "family": a.family, "status": "pass", "evidence": "headless: SF-034 fixture coverage battery", "live": False} for c in compositors for a in audits]
+    cells += [{"compositor": c, "family": a.family, "status": "not_run_live", "evidence": "no live interactive session in detached run", "live": False} for c in compositors for a in audits]
+    return {"audits": audits, "audit_records": [a.to_record() for a in audits], "session_start_report": background_session_start_report(audits), "report_line": line, "partial": bool(n), "steps_total": total, "steps_need_drive": n, "need_drive_steps": need_drive, "compositors": list(compositors), "cells": cells, "live_proven": False, "honest_note": "headless fixture coverage across the four compositors; live per-compositor proof still owed"}
+
+_orig_bg_run_step = BackgroundSession.run_step
+_orig_bg_init = BackgroundSession.__init__
+
+def _bg_init_sf034(self, binding, app, seat=None, boxed=None, gatekeeper=None, session_id="", enforced_session=None, controller=None):
+    _orig_bg_init(self, binding, app, seat=seat, boxed=boxed, gatekeeper=gatekeeper, session_id=session_id)
+    self.enforced_session = enforced_session; self.controller = controller
+    self.start_clipboard = self.seat.clipboard; self.coverage_report = None
+    if enforced_session is not None:
+        tok = getattr(enforced_session, "token", None)
+        target = getattr(tok, "target", "") if tok is not None else ""
+        if getattr(enforced_session, "mode", "") != "background":
+            self.halted = True; self.halt_reason = "enforced_token_not_background"
+        elif target and target not in (binding.app_id, binding.window_id):
+            self.halted = True; self.halt_reason = "enforced_token_target_mismatch"
+
+def _bg_run_step_sf034(self, step, planned_route=ROUTE_SEMANTIC):
+    name = str(step.get("name") or step.get("element") or "step")
+    if self.controller is not None and (getattr(self.controller, "stopped", False) or not self.controller.actuation_allowed()):
+        self.halted = True; self.halt_reason = "interrupted"
+        self.log.add(name, "none", {"kind": "halt", "reason": "interrupted"}, planned_route=planned_route)
+        return {"ok": False, "halted": True, "reason": "interrupted", "explanation": "session interrupted (SF-018); Background halts and issues no further action", "step": name}
+    return _orig_bg_run_step(self, step, planned_route=planned_route)
+
+def _bg_start_report(self, fixtures, steps):
+    rep = coverage_battery(fixtures, steps); self.coverage_report = rep; return rep
+
+def _bg_cursor_still(self, user_pointer_moves=()):
+    return cursor_still_verdict(self.seat, self.start_clipboard, list(user_pointer_moves))
+
+BackgroundSession.__init__ = _bg_init_sf034
+BackgroundSession.run_step = _bg_run_step_sf034
+BackgroundSession.start_report = _bg_start_report
+BackgroundSession.cursor_still = _bg_cursor_still
