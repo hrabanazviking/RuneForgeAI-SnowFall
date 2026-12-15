@@ -174,3 +174,11 @@ spoken_replies_enabled = false
 session_limit_s = 0.0
 expiry_margin_s = 30.0
 hybrid_enabled = true
+
+[e2e]
+# SF-038: fixture E2E rig. Host/port/root ONLY here or SNOWFALL_E2E_* env -
+# never in code. Port 0 = ephemeral local port. No containers anywhere.
+fixture_host = "localhost"
+fixture_port = 0
+fixture_root = ""
+compositor = ""

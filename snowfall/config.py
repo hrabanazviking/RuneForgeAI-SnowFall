@@ -101,6 +101,10 @@ class Config:
     local_voice_wer_threshold: float = 0.2
     local_voice_spoken_replies_enabled: bool = False
     onboarding_stop_budget_ms: float = 500.0
+    e2e_fixture_host: str = "localhost"
+    e2e_fixture_port: int = 0
+    e2e_fixture_root: str = ""
+    e2e_compositor: str = ""
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -165,6 +169,10 @@ _ENV_MAP = {
     "SNOWFALL_MCP_ALLOW_NONLOOPBACK": ("mcp_allow_nonloopback", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_MCP_TLS_CERT": ("mcp_tls_cert", str),
     "SNOWFALL_MCP_TLS_KEY": ("mcp_tls_key", str),
+    "SNOWFALL_E2E_FIXTURE_HOST": ("e2e_fixture_host", str),
+    "SNOWFALL_E2E_FIXTURE_PORT": ("e2e_fixture_port", int),
+    "SNOWFALL_E2E_FIXTURE_ROOT": ("e2e_fixture_root", str),
+    "SNOWFALL_E2E_COMPOSITOR": ("e2e_compositor", str),
     "SNOWFALL_CLIENT_PTT_BINDING": ("client_ptt_binding", str),
     "SNOWFALL_CLIENT_MIC_CHUNK_MS": ("client_mic_chunk_ms", int),
     "SNOWFALL_CLIENT_PORTAL_TIMEOUT_S": ("client_portal_timeout_s", float),
