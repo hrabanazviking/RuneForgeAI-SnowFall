@@ -18,3 +18,13 @@ url = ""
 # Generate one at install time; or set SNOWFALL_INSTALL_TOKEN. Never commit a real token.
 install_token = ""
 probe_budget_s = 5.0
+
+[frames]
+# Frame caps are config-driven (SF-004, Ruling 2): desktop defaults per SPEC 8.2;
+# the Game profile uses fps_game on the local fast lane - caps are not a silent ceiling.
+longest_edge = 1280
+keyframe_interval_s = 2.0
+fps_desktop = 5.0
+fps_live = 10.0
+fps_game = 60.0
+material_diff = 1
