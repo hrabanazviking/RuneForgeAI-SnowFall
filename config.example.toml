@@ -86,3 +86,15 @@ decider_enabled = true
 [instant]
 # SF-014: instant commands (local matcher, planner bypass, gate intact).
 instant_commands_enabled = true
+
+[verification]
+# SF-015: verification ladder settling + per-task budgets + run log.
+# All values here or SNOWFALL_VERIFY_* / SNOWFALL_BUDGET_* env only.
+settle_timeout_s = 2.0
+quiescence_s = 0.05
+poll_s = 0.01
+max_steps = 50
+max_replans = 5
+max_consecutive_failures = 3
+loop_hash_repeat_limit = 3
+run_log_location = ""
