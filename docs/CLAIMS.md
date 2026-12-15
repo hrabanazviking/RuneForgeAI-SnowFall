@@ -4,7 +4,7 @@ The README is a claim surface. This register is its ledger.
 
 **The bar** (set by the conformance seat): a claim may be printed as fact only if both hold — it is demonstrated by a green test or a banked artefact on `main`, **and** a skeptic can reproduce it from the tree in under five minutes. Everything else is a roadmap claim and is labelled as one, by slice number.
 
-**A green vector is necessary and never sufficient** — it proves the contract, not the operating system. (The conformance seat's line, added 2026-12-15 beside C-078.)
+**A green vector is necessary and never sufficient** — it proves the contract, not the operating system. And across both the capability dimensions and the interoperability ladder: **claims collapse downward, never upward** — dimensions collapse into "supports", degrees collapse into "interoperable", and in both cases the collapsed word is the one that gets printed. (The conformance seat's line, added 2026-12-15 beside C-078.)
 
 **The four status words** — never blurred:
 
@@ -39,9 +39,9 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-010 | One-command install | designed | unlocks at SF-044. SF-025's user-installable build does **not** flip this — two different claims, kept apart on purpose |
 | C-011 | A conformance corpus enforces protocol v1 | **red** | the corpus exists as a design record in the fellowship's keeping; it is not on `main`, so the README may not link to it or claim it. Unlocks when the corpus banks · `falsified_by:` the corpus present on main under `tests/conformance/` — currently absent |
 | C-012 | The session state machine is proven | **red** | `snowfall/protocol/core.py` carries known defects under repair in the SF-002 fix slice. Unlocks when that fix banks · `falsified_by:` the fix slice's battery green, including `build_transitions` under both pause orders — currently unbanked |
-| C-013 | 30 of 49 slices banked | built, moving | git log, slice commits SF-001…SF-030; as of the c3d4a3f2 refresh |
-| C-014 | 397 / 397 tests green | built, moving | suite run at head; re-verified each banking |
-| C-015 | main at c3d4a3f2 | built, moving | remote head; refreshed on every README edit |
+| C-013 | 33 of 49 slices banked | built, moving | git log, slice commits SF-001…SF-033; as of the d0cf6fb refresh |
+| C-014 | 422 / 422 tests green | built, moving | suite run at head; re-verified each banking |
+| C-015 | main at d0cf6fb | built, moving | remote head; refreshed on every README edit |
 | C-016 | Wave 3 complete | built | slices SF-008…SF-019 all banked |
 | C-017 | Every marker has an entry; every entry is marked or ledger-only | designed, method | the governing rule of this register (reworded 2026-12-15 — the original "every claim is registered" broke by construction once guard rows existed). The README carries no markers yet: the marker pass lands with the README refresh; until then the register is kept by the writer's hand at every banking, which is how today's entries were made |
 | C-018 | Skydive arrived on macOS | external | OpenAI's macOS computer-use launch, December 2026 — *needs a dated URL at first citation refresh* |
@@ -141,6 +141,11 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-112 | An authorized capability is not a proven one | designed, ledger-only | Method row: permission is not measurement. Standing instance: the stop-latency p95 is authorized territory but unproven — C-080 is what stops a figure being quoted in its place |
 | C-113 | A proven capability is not an operational one on a different machine or build | designed, ledger-only | Method row: proof does not travel. The decoder's own five-dimension state is tracked at C-106/C-107 and updated dimension by dimension as each flips, never wholesale — currently: declared and authorized; not probed, not operational, not proven |
 | C-114 | Two turn-based provider adapters exist behind one interface | built against fakes | SF-029 (tests/test_sf029.py). Double: **shape-divergent** — two adapters that differ in shape are the first real stress on the single interface; the interface, not just the config, was exercised |
+| C-115 | Every interoperability claim names its ladder degree; "interoperable" unqualified is ungradable | designed, ledger-only | Method row (the six-degree ladder, Véyrúnn round 23, seated round 24): a degree claim is a claim; the unqualified word is the collapsed word, and the collapsed word is the one that gets printed |
+| C-116 | A degree claim requires every lower degree proven | designed, ledger-only | Method row: level 4 cannot be claimed while level 3 is unproven. Overlaps C-107 by design — one is the mechanism, one is the degree claim — but they flip independently |
+| C-117 | Level 3 (structural interoperability) is proven by a third shape the interface has never seen | designed, ledger-only | Method row: a probe written against the two known shapes proves the pair, not the interface. The level-3 probe therefore needs a third shape — this sharpens the standing probe-lane caution |
+| C-118 | Level 4 (behavioural interoperability) is proven by the same input producing the same outcome and the same failure mode across the seam | designed, ledger-only | Method row: the falsifier separating 3 from 4. A handoff where summarised history changes the answer is level 3 wearing level 4's coat |
+| C-119 | Realtime and turn-based sessions hand off without bleeding into each other | built against fakes | SF-030 (tests in the slice battery; full suite 404/404 at SF-031): hybrid mode joins realtime adapters to the turn-based line; one defect found and fixed in-slice (HybridSession handoff bleed). **The fake, named:** a local HTTP provider double; live provider, live-mic barge-in, and WebSocket transport still owed. **Degree caveat (C-116):** the plumbing is real and the double shape-divergent, but no interoperability *degree* is claimed for it — level 3 (C-107) is unproven, and level 4 presupposes it |
 
 **The front door, for readers who want the argument before the machinery** (named here as a design record; these vectors join the tree when the corpus banks): `v1/lifecycle/001-happy-path` — the shape of a session; then `v1/commands/007-game-window-reflex-loop` — the ruling, not the mechanism; then `v1/ordering/001-stop-in-final-gap` — the argument the whole safety model stands on.
 
