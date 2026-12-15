@@ -99,6 +99,7 @@ class PairRegistry:
 
 class BrainSessionManager:
     def __init__(self, config=None, state_dir=None, journal_path=None):
+        self.config = config  # retained so surfaces (SF-045 posture) read the live config
         if state_dir is None:
             loc = getattr(config, "journal_location", "") if config else ""
             state_dir = Path(loc).parent if loc else Path.home() / ".local" / "state" / "snowfall"
