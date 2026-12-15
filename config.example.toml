@@ -188,3 +188,9 @@ compositor = ""
 # or SNOWFALL_DRIVE_TASK_RUN_LOG env - never in code. Empty = the
 # SF-015 RunLog default (in-memory / caller's path).
 run_log = ""
+
+[game_proof]
+# SF-043: headline game proof. Stop budget + sustained action count
+# ONLY here or SNOWFALL_GAME_PROOF_* env - never in code.
+stop_budget_ms = 50.0
+sustained_actions = 300
