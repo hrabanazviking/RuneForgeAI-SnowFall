@@ -152,6 +152,8 @@ address is configuration only. The config keys the build accepts:
 - `install_desktop_env`
 <!-- /GENERATED -->
 
+One honesty note on the list above: `pause_order` is a ruled setting whose pause lattice is under repair in the SF-002 fix wave (see CLAIMS C-040 and C-012) — the key is accepted, and the lattice it governs is being rebuilt to the ruled design.
+
 The environment names the build accepts:
 
 <!-- GENERATED:env-names -->
