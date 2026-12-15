@@ -36,9 +36,9 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-010 | One-command install | designed | unlocks at SF-044 |
 | C-011 | A conformance corpus enforces protocol v1 | **red** | the corpus exists as a design record in the fellowship's keeping; it is not on `main`, so the README may not link to it or claim it. Unlocks when the corpus banks |
 | C-012 | The session state machine is proven | **red** | `snowfall/protocol/core.py` carries known defects under repair in the SF-002 fix slice. Unlocks when that fix banks |
-| C-013 | 22 of 49 slices banked | built, moving | git log, slice commits SF-001…SF-022; as of the 860afc5 refresh |
-| C-014 | 304 / 304 tests green | built, moving | suite run at head; re-verified each banking |
-| C-015 | main at 860afc5 | built, moving | remote head; refreshed on every README edit |
+| C-013 | 23 of 49 slices banked | built, moving | git log, slice commits SF-001…SF-023; as of the 0fff708 refresh |
+| C-014 | 320 / 320 tests green | built, moving | suite run at head; re-verified each banking |
+| C-015 | main at 0fff708 | built, moving | remote head; refreshed on every README edit |
 | C-016 | Wave 3 complete | built | slices SF-008…SF-019 all banked |
 | C-017 | Every factual claim is registered | built, method | marker discipline; a claim without an entry does not ship |
 | C-018 | Skydive arrived on macOS | external | OpenAI's macOS computer-use launch, December 2026 — *needs a dated URL at first citation refresh* |
@@ -72,7 +72,7 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-046 | MCP exposes the same gated actions | built against fakes | `snowfall/mcp.py`, `tests/test_sf019.py` |
 | C-047 | Dry-run holds no actuation token | built against fakes | `snowfall/brain/modes.py`, `tests/test_sf017.py` |
 | C-048 | Dry-run is the first-run default | built | config.py, `tests/test_sf001.py` |
-| C-049 | Background never seizes the foreground | designed | SF-023, SF-034 |
+| C-049 | Background never seizes the foreground | built against fakes | SF-023: the three tiers (semantic → boxed → Drive-last); the battery proves the user's pointer in another app remains usable and unmoved during a semantic task — any Background cursor movement is severity-one |
 | C-050 | Guide highlights; the user's hands stay on the controls | designed | SF-033 |
 | C-051 | The Game profile rides a pre-authorized fast lane | designed | SF-032, SF-035 |
 | C-052 | Send/delete/purchase/credentials demand confirmation | built against fakes | `snowfall/brain/confirmations.py`, `tests/test_sf011.py` |
