@@ -28,3 +28,8 @@ fps_desktop = 5.0
 fps_live = 10.0
 fps_game = 60.0
 material_diff = 1
+
+[ax]
+# Accessibility snapshot cap (SF-005, Wire 10.2): hard 150 entries per table;
+# a larger tree is truncated and flagged, never sent over the cap.
+element_cap = 150
