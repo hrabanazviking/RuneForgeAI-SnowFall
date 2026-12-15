@@ -234,6 +234,13 @@ class HttpProvider:
         return self._request("POST", "/audio/speech", payload)[0]
     def realtime_session(self, payload):
         return self._request("POST", "/realtime/session", payload)[0]
+    # SF-030: realtime session events - still this module only. A realtime
+    # session is stateful on the provider side; events are full-duplex in
+    # effect (user audio/text in, speech/tool events out) over this shape.
+    def realtime_event(self, payload):
+        return self._request("POST", "/realtime/event", payload)[0]
+    def realtime_close(self, payload):
+        return self._request("POST", "/realtime/close", payload)[0]
     def send_frame_payload(self, payload):
         return self._request("POST", "/frames", payload)[0]
     def models_raw(self):

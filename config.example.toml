@@ -166,3 +166,11 @@ x11_warning_acknowledged = false
 # SNOWFALL_LOCAL_VOICE_* env.
 wer_threshold = 0.2
 spoken_replies_enabled = false
+
+# SF-030: realtime sessions + hybrid mode. Limits/margins ONLY here or
+# SNOWFALL_REALTIME_* env - never in code. session_limit_s 0 = use the
+# provider-stated limit; expiry fires at (limit - expiry_margin_s).
+[realtime]
+session_limit_s = 0.0
+expiry_margin_s = 30.0
+hybrid_enabled = true
