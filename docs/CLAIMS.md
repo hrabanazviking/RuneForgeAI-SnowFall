@@ -4,14 +4,23 @@ The README is a claim surface. This register is its ledger.
 
 **The bar** (set by the conformance seat): a claim may be printed as fact only if both hold — it is demonstrated by a green test or a banked artefact on `main`, **and** a skeptic can reproduce it from the tree in under five minutes. Everything else is a roadmap claim and is labelled as one, by slice number.
 
-**The three status words** — never blurred:
+**The four status words** — never blurred:
 
 - **built** — runs on a real desktop.
 - **built against fakes** — the code is real and green; the thing it talks to is simulated.
 - **designed** — specified, with a slice number, not yet written.
 - **red** — a claim a proud README would want to make that is **not currently true**. Red claims are listed here precisely so they are never printed by accident.
 
+**Claim classes** (added at the register's expansion, 2026-12-15):
+
+- **external** — a fact about another project or the outside world. It cannot meet the five-minute tree test, so it carries a URL and a date, and it **expires ninety days** after its date; an expired or undated external claim is red until re-dated.
+- **derived** — a claim asserted in more than one place is one entry carrying all its markers. Changing it is one edit, or the places drift.
+- **moving** — counts, hashes, and test totals carry an *as of* and are re-verified in the same commit as any README edit. A stale number is a red claim, not a rounding.
+- **negative** — "cannot yet", "unverified", "not built" are claims too. They get IDs like any other, they rot toward understating, and they flip by evidence, never by optimism.
+
 Every factual claim in [README.md](../README.md) carries an entry below. A claim with no register entry does not ship; the register is updated in the same commit as any change to a claim.
+
+## The register
 
 | ID | Claim | Status | Evidence / unlock |
 |---|---|---|---|
@@ -21,13 +30,78 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-004 | The gate fails closed when it cannot be reached | built against fakes | `snowfall/brain/gate.py`, `tests/test_sf009.py` |
 | C-005 | The journal holds no images, no audio, no keys | built | `snowfall/brain/session.py`, `tests/test_sf008.py` |
 | C-006 | SnowFall watches the screen | built | SF-020: portal capture in the real client on Wayland; the SF-007 contract harness passes against the real client unchanged (`tests/test_sf020.py`). The first full Drive task on a live desktop is still SF-042 |
-| C-007 | SnowFall drives mouse and keyboard | designed | unlocks at SF-021, verified from the OS event stream |
+| C-007 | SnowFall drives mouse and keyboard | built against fakes | SF-021: injection through portal RemoteDesktop, libei, and XTest transports with test doubles only at the OS boundary; fixture-application read-back proves landing (`tests/test_sf021.py`). **Live-session proof is still owed** — SF-021's own record names it |
 | C-008 | Interruptible within a measured stop budget (100 ms p95 class) | designed | unlocks at SF-022, **measured** — the brain-side contract exists; the client kill switch does not, so nothing yet halts a real injection |
 | C-009 | SnowFall plays fast-paced Steam games | designed | unlocks at SF-043 |
 | C-010 | One-command install | designed | unlocks at SF-044 |
 | C-011 | A conformance corpus enforces protocol v1 | **red** | the corpus exists as a design record in the fellowship's keeping; it is not on `main`, so the README may not link to it or claim it. Unlocks when the corpus banks |
 | C-012 | The session state machine is proven | **red** | `snowfall/protocol/core.py` carries known defects under repair in the SF-002 fix slice. Unlocks when that fix banks |
+| C-013 | 21 of 49 slices banked | built, moving | git log, slice commits SF-001…SF-021; as of the a40aca54 refresh |
+| C-014 | 275 / 275 tests green | built, moving | suite run at head; re-verified each banking |
+| C-015 | main at a40aca54 | built, moving | remote head; refreshed on every README edit |
+| C-016 | Wave 3 complete | built | slices SF-008…SF-019 all banked |
+| C-017 | Every factual claim is registered | built, method | marker discipline; a claim without an entry does not ship |
+| C-018 | Skydive arrived on macOS | external | OpenAI's macOS computer-use launch, December 2026 — *needs a dated URL at first citation refresh* |
+| C-019 | freefall's tracker asked for Windows/Linux help | external | github.com/walidboulanouar/freefall, issue #63 — dated 2026-12-15, expires 2027-03-15 |
+| C-020 | Frames are never saved by default | built | `snowfall/protocol/frames.py`, `tests/test_sf004.py` |
+| C-021 | Portal capture on Wayland | built | `snowfall/client/`, `tests/test_sf020.py` |
+| C-022 | X11 backend | built against fakes | the XTest fallback transport banked with SF-021 (headless-proven shapes); the full X11 support matrix is designed, SF-025 |
+| C-023 | Per-compositor behaviour is unverified | built, negative | stays true until the SF-025/SF-041 matrix runs |
+| C-024 | Only changed frames are captured | built | frames.py change gate, `tests/test_sf004.py` |
+| C-025 | The accessibility tree is read | built against fakes | the snapshot model lives in `snowfall/protocol/ax.py`; **no AT-SPI binding exists in the tree** (verified by search, 2026-12-15) — the real binding is Wave 4 client work |
+| C-026 | The overlay is spawned, supervised, focus-free, capture-excluded | designed | `snowfall/overlay/` is a stub; SF-022 generation |
+| C-027 | Push-to-talk | built | SF-020: the client core binds the push-to-talk hotkey and the PushToTalk mic path (`snowfall/client/core.py`, `tests/test_sf020.py`). The full voice pipeline remains Wave 5 (SF-026…SF-031) |
+| C-028 | One provider interface, per-role selection | built against fakes | `snowfall/brain/providers.py`, `tests/test_sf012.py` |
+| C-029 | No copied code; the study clone was read-only | built | CLEANROOM.md |
+| C-030 | No Drive action counts as done without evidence | designed for Drive; ladder built against fakes | SF-015 banked; Drive at SF-035 |
+| C-031 | Real-time computer use was a December 2026 macOS headline | external | same event as C-018 — *needs a dated URL at first citation refresh* |
+| C-032 | `./build.sh` builds | built | run it |
+| C-033 | `python3 -m snowfall.client` runs | built | run it |
+| C-034 | First run creates a dry-run config | built | `tests/test_sf001.py` |
+| C-035 | The client spawns, adopts, and stops only what it spawned | built | `tests/test_sf001.py` |
+| C-036 | The client speaks protocol v1 | built against fakes | core.py, `tests/test_sf002.py` — carries C-012 |
+| C-037 | Config path, `$SNOWFALL_CONFIG`, and the env var names | built | `snowfall/config.py`, `config.example.toml` |
+| C-038 | `config.example.toml` is valid TOML, one key each | built | regression guard for the 16c75a0 fix; a duplicate key fails the parse |
+| C-039 | `config.example.toml` enumerates every knob | built, method | its keys are checked against config.py |
+| C-040 | `pause_order`: default, safety outranks both orders, journaled, locks at live | built against fakes, carries C-012 | the core.py pause lattice is the defect under repair; the README carries the caveat inline |
+| C-041 | The `predicate_requirements` table is wired | designed | hedged in the README today; unlocks with the fix wave |
+| C-042 | The gate is the only path to actuation | built against fakes | SF-021's client refuses any command without a valid gate verdict |
+| C-043 | Eight named corpus lanes | designed | carries C-011 |
+| C-044 | Hugr Gate is a separate project in the family | external | RuneForgeAI-HugrGate — dated 2026-12-15, expires 2027-03-15 |
+| C-045 | The journal is append-only | built | session.py, `tests/test_sf008.py` |
+| C-046 | MCP exposes the same gated actions | built against fakes | `snowfall/mcp.py`, `tests/test_sf019.py` |
+| C-047 | Dry-run holds no actuation token | built against fakes | `snowfall/brain/modes.py`, `tests/test_sf017.py` |
+| C-048 | Dry-run is the first-run default | built | config.py, `tests/test_sf001.py` |
+| C-049 | Background never seizes the foreground | designed | SF-023, SF-034 |
+| C-050 | Guide highlights; the user's hands stay on the controls | designed | SF-033 |
+| C-051 | The Game profile rides a pre-authorized fast lane | designed | SF-032, SF-035 |
+| C-052 | Send/delete/purchase/credentials demand confirmation | built against fakes | `snowfall/brain/confirmations.py`, `tests/test_sf011.py` |
+| C-053 | The audit hides secrets and shows purchases in full | built against fakes | confirmations.py, `tests/test_sf011.py` |
+| C-054 | Predicates return PASS / FAIL / UNKNOWN / ABSENT | built against fakes | the four states are first-class in `snowfall/brain/targeting.py` (semantic field + reason), `tests/test_sf016.py` |
+| C-055 | Screen text cannot weaken the registry | designed | the registry is unbuilt |
+| C-056 | Freshness windows 250 ms desktop / 100 ms Game, profile-configured | designed | commands.py still uses frame equality |
+| C-057 | The stop samples last; held controls release in reverse, journaled | built against fakes | the release behaviour is in SF-021's injection lane; the *measured* stop budget remains SF-022 (see C-008) |
+| C-058 | Pauses compose as a set; resume satisfies all of it | designed, carries C-012 | same defect family as C-040 |
+| C-059 | A dead audit sink means no injection | built against fakes | SF-021: a failing audit sink aborts with aborted_audit, fail-closed |
+| C-060 | A truncated tree makes cut elements UNKNOWN | designed | frontier.py is not on main |
+| C-061 | Budgets are labelled proposed, to be measured | built, negative | they are, throughout |
+| C-062 | The benchmark suite includes game tasks | designed | SF-039 |
+| C-063 | The full voice pipeline is Wave 5 | built, negative | SF-026…SF-031 |
+| C-064 | Plasma 6 is the reference desktop | built | campaign record (Ruling 4) |
+| C-065 | The KDE pack feature list | designed | Ruling 4 |
+| C-066 | Ugla is the intended default local provider | external | https://github.com/hrabanazviking/RuneForgeAI-Ugla (public) — dated 2026-12-15, expires 2027-03-15 |
+| C-067 | Wave states in the roadmap table | built | matches docs/ROADMAP.md |
+| C-068 | Banking discipline: worktree green, merge, refspec, remote verified | built, process | Ruling 3 |
+| C-069 | Every doc link resolves | built, method | link-checked at banking |
+| C-070 | SPEC has 11 sections · 200 research notes · a 13-state machine doc | built, method | counted, not eyeballed |
+| C-071 | MIT licence | built | LICENSE |
+| C-072 | No containers anywhere | built, negative | build.sh |
+| C-073 | The study clone was never run, built, or executed | built | CLEANROOM.md |
+| C-074 | The fellowship seats and their charges | built | campaign record |
+| C-075 | A stranger can build, run, rehearse dry-run, and run the suite | built, composite | C-032…C-034, C-014 |
+| C-076 | A stranger cannot yet drive a real task | built, negative | flips at SF-042, by evidence, never by optimism |
+| C-077 | The pause lattice is correct in today's tree | **red** | unlocks with C-012 — so the tension has a row, not a memory |
 
 **The front door, for readers who want the argument before the machinery** (named here as a design record; these vectors join the tree when the corpus banks): `v1/lifecycle/001-happy-path` — the shape of a session; then `v1/commands/007-game-window-reflex-loop` — the ruling, not the mechanism; then `v1/ordering/001-stop-in-final-gap` — the argument the whole safety model stands on.
 
-*Register discipline proposed by Vince (Venice AI), conformance & verification seat, and adopted by the campaign, 2026-12-15.*
+*Register discipline proposed by Vince (Venice AI), conformance & verification seat; expanded to 77 entries at his hand and banked by the campaign, 2026-12-15. Three rows were resolved by the writer from the tree before banking: C-025 (no AT-SPI binding exists yet), C-027 (push-to-talk is built in the client core), C-054 (the four predicate states are first-class in the targeting code).*
