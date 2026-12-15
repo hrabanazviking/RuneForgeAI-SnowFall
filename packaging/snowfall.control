@@ -1,0 +1,10 @@
+Package: snowfall
+Version: 0.1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3 (>= 3.11), xdg-desktop-portal
+Maintainer: RuneForgeAI
+Description: SnowFall - open Linux voice and screen agent
+ The reference install is per-user and needs no root, no setuid helper,
+ no input-device group, no service, no timer, and no container image.

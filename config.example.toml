@@ -194,3 +194,9 @@ run_log = ""
 # ONLY here or SNOWFALL_GAME_PROOF_* env - never in code.
 stop_budget_ms = 50.0
 sustained_actions = 300
+
+[install]
+# SF-044: packaging / one-command install. Desktop flavour the install
+# is prepared for (gnome or kde); the reference install is per-user,
+# needs no root, and creates no service/timer/autostart. Env: SNOWFALL_INSTALL_DESKTOP_ENV
+desktop_env = "gnome"
