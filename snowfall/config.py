@@ -36,6 +36,12 @@ class Config:
     heartbeat_missed_limit: int = 3
     install_token: str = ""
     probe_budget_s: float = 5.0
+    frame_longest_edge: int = 1280
+    frame_keyframe_interval_s: float = 2.0
+    frame_fps_desktop: float = 5.0
+    frame_fps_live: float = 10.0
+    frame_fps_game: float = 60.0
+    frame_material_diff: int = 1
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -57,6 +63,12 @@ _ENV_MAP = {
     "SNOWFALL_HEARTBEAT_MISSED_LIMIT": ("heartbeat_missed_limit", int),
     "SNOWFALL_INSTALL_TOKEN": ("install_token", str),
     "SNOWFALL_PROBE_BUDGET_S": ("probe_budget_s", float),
+    "SNOWFALL_FRAME_LONGEST_EDGE": ("frame_longest_edge", int),
+    "SNOWFALL_FRAME_KEYFRAME_INTERVAL_S": ("frame_keyframe_interval_s", float),
+    "SNOWFALL_FRAME_FPS_DESKTOP": ("frame_fps_desktop", float),
+    "SNOWFALL_FRAME_FPS_LIVE": ("frame_fps_live", float),
+    "SNOWFALL_FRAME_FPS_GAME": ("frame_fps_game", float),
+    "SNOWFALL_FRAME_MATERIAL_DIFF": ("frame_material_diff", int),
 }
 
 def _from_file(path: Path) -> dict:
@@ -66,11 +78,11 @@ def _from_file(path: Path) -> dict:
         raw = tomllib.load(fh)
     out = {}
     flat = {}
-    for section in ("endpoint", "session", "providers", "gate", "brain", "negotiation") :
+    for section in ("endpoint", "session", "providers", "gate", "brain", "negotiation", "frames") :
         if isinstance(raw.get(section), dict):
             flat.update(raw[section])
     flat.update({k: v for k, v in raw.items() if not isinstance(v, dict)})
-    keymap = {"host":"host","port":"port","mode":"mode","log_location":"log_location","planner":"provider_planner","decider":"provider_decider","realtime":"provider_realtime","transcriber":"provider_transcriber","url":"hugr_gate_url","command":"brain_command","connect_timeout":"connect_timeout","heartbeat_interval_s":"heartbeat_interval_s","heartbeat_missed_limit":"heartbeat_missed_limit","install_token":"install_token","probe_budget_s":"probe_budget_s","token":"install_token"}
+    keymap = {"host":"host","port":"port","mode":"mode","log_location":"log_location","planner":"provider_planner","decider":"provider_decider","realtime":"provider_realtime","transcriber":"provider_transcriber","url":"hugr_gate_url","command":"brain_command","connect_timeout":"connect_timeout","heartbeat_interval_s":"heartbeat_interval_s","heartbeat_missed_limit":"heartbeat_missed_limit","install_token":"install_token","probe_budget_s":"probe_budget_s","token":"install_token","frame_longest_edge":"frame_longest_edge","keyframe_interval_s":"frame_keyframe_interval_s","longest_edge":"frame_longest_edge","fps_desktop":"frame_fps_desktop","fps_live":"frame_fps_live","fps_game":"frame_fps_game","material_diff":"frame_material_diff"}
     for k, v in flat.items():
         if k in keymap:
             out[keymap[k]] = v
