@@ -25,10 +25,10 @@ SnowFall is an open-source, Linux-only, clean-room reimplementation of real-time
 | | |
 |---|---|
 | **State** | **In active development.** Not a finished product. Not a release. A forge with the fire lit. |
-| **Banked** | **26 of 49** roadmap slices (SF-001 … SF-026), each merged to `main` and verified against the remote |
-| **Waves** | Wave 4 (the Linux client) **complete** · Wave 5 (voice + providers) **underway** — SF-026 banked |
-| **Tests** | Full suite **364 / 364 green** at SF-026, run in the slice worktree and again on merged `main` |
-| **Head** | `main` at **06f411c** (SF-026) when this README was last refreshed |
+| **Banked** | **27 of 49** roadmap slices (SF-001 … SF-027), each merged to `main` and verified against the remote |
+| **Waves** | Wave 4 (the Linux client) **complete** · Wave 5 (voice + providers) **underway** — SF-026…SF-027 banked |
+| **Tests** | Full suite **374 / 374 green** at SF-027, run in the slice worktree and again on merged `main` |
+| **Head** | `main` at **7cb64869** (SF-027) when this README was last refreshed |
 | **Not yet true** | Injection and the kill switch are proven headless against fixtures and portal-boundary doubles — the same proofs on a live interactive session are still owed, and are named as owed in SF-021's and SF-022's own records · no full task has been driven end-to-end on a live desktop yet (SF-042) · no game has been played through SnowFall yet (SF-043) · one-command install is SF-044. Roadmap destinations, named by slice — not claims. |
 
 Most desktop agents wire up a mouse-clicker on day one and treat safety as a later patch. SnowFall is built from the spine outward — protocol, brain, and gate proven first, hands last — which is why this box can afford to be this specific. Every factual claim in this README is registered, with its status and its evidence, in [docs/CLAIMS.md](docs/CLAIMS.md); a claim with no register entry does not ship.
@@ -222,7 +222,7 @@ The authoritative slice list — all 49, in build order, with acceptance tests �
 | 2 | Scaffold, wire protocol v1, protocol fakes (SF-001…SF-007) | ✅ Banked |
 | 3 | Brain core — journal, Gate binding and rulebook, confirmations, providers, planner, decider lane, verification, targeting, modes, interruption contract, MCP surface (SF-008…SF-019) | ✅ Banked (SF-019) |
 | 4 | The Linux client — capture, accessibility, injection, overlay, kill switch (SF-020…SF-025) | ✅ **Complete — SF-020…SF-025 banked** (every live compositor cell honestly `not_run_live`; the live matrix run is SF-041's) |
-| 5 | Voice and providers in full (SF-026…SF-031) | ⬅️ **Underway — SF-026 banked** |
+| 5 | Voice and providers in full (SF-026…SF-031) | ⬅️ **Underway — SF-026…SF-027 banked** |
 | 6 | Companion and modes in depth, Drive + Game profile (SF-032…SF-037) | Planned |
 | 7 | Proof — fixture desktop, end-to-end Drive (SF-042), headline game proof (SF-043) | Planned |
 | 8 | Ship-shape — packaging, one-command install (SF-044), release preparation (SF-049) | Planned |
@@ -254,7 +254,7 @@ Every slice banks the same way: green in its own worktree, merged to `main`, pus
 build.sh               one-command build (no containers, ever)
 config.example.toml    the configuration surface, exemplified
 snowfall/              the Python package — brain, client, protocol, overlay, MCP surface, config
-tests/                 the suite (364 green at SF-026); the conformance corpus joins as it banks
+tests/                 the suite (374 green at SF-027); the conformance corpus joins as it banks
 docs/                  spec, roadmap, research notes, handbook
 assets/readme/         the art in this README
 CLEANROOM.md           the clean-room charter
@@ -286,10 +286,10 @@ SnowFall is built in the open and the hall door is not locked.
 ## ❓ FAQ
 
 **Is it finished?**
-No. 26 of 49 slices are banked; the voice wave is underway; the first end-to-end Drive proof is still ahead. The honest box at the top will be updated as the numbers move.
+No. 27 of 49 slices are banked; the voice wave is underway; the first end-to-end Drive proof is still ahead. The honest box at the top will be updated as the numbers move.
 
 **Can I use it today?**
-You can build it (`./build.sh`), run the client (`python3 -m snowfall.client`), rehearse in dry-run mode, read the entire design, and run the 364-test suite. You cannot yet ask it to drive your desktop through a real task and expect the Wave 7 proof — that is literally what the remaining waves are for.
+You can build it (`./build.sh`), run the client (`python3 -m snowfall.client`), rehearse in dry-run mode, read the entire design, and run the 374-test suite. You cannot yet ask it to drive your desktop through a real task and expect the Wave 7 proof — that is literally what the remaining waves are for.
 
 **Which model does it need?**
 None in particular. Providers propose actions through one interface with per-role selection; local models are first-class and cloud models are a config choice. The architecture is built so its accumulated knowledge survives swapping the model underneath it.
