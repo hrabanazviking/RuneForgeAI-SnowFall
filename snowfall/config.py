@@ -84,6 +84,11 @@ class Config:
     killswitch_esc_window_s: float = 0.4
     killswitch_esc_hold_s: float = 0.6
     killswitch_preempt_threshold_px: float = 8.0
+    voice_frame_ms: int = 20
+    voice_interruption_budget_ms: float = 250.0
+    voice_live_audio_streaming_enabled: bool = False
+    voice_transcriber_stack: str = ""
+    voice_endpointing: str = "normal"
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -153,6 +158,11 @@ _ENV_MAP = {
     "SNOWFALL_KILLSWITCH_ESC_WINDOW_S": ("killswitch_esc_window_s", float),
     "SNOWFALL_KILLSWITCH_ESC_HOLD_S": ("killswitch_esc_hold_s", float),
     "SNOWFALL_KILLSWITCH_PREEMPT_THRESHOLD_PX": ("killswitch_preempt_threshold_px", float),
+    "SNOWFALL_VOICE_FRAME_MS": ("voice_frame_ms", int),
+    "SNOWFALL_VOICE_INTERRUPTION_BUDGET_MS": ("voice_interruption_budget_ms", float),
+    "SNOWFALL_VOICE_LIVE_AUDIO_STREAMING_ENABLED": ("voice_live_audio_streaming_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_VOICE_TRANSCRIBER_STACK": ("voice_transcriber_stack", str),
+    "SNOWFALL_VOICE_ENDPOINTING": ("voice_endpointing", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -162,11 +172,11 @@ def _from_file(path: Path) -> dict:
         raw = tomllib.load(fh)
     out = {}
     flat = {}
-    for section in ("endpoint", "session", "providers", "gate", "brain", "negotiation", "frames", "ax", "commands", "decider", "instant", "verification", "modes", "client", "killswitch") :
+    for section in ("endpoint", "session", "providers", "gate", "brain", "negotiation", "frames", "ax", "commands", "decider", "instant", "verification", "modes", "client", "killswitch", "voice") :
         if isinstance(raw.get(section), dict):
             flat.update(raw[section])
     flat.update({k: v for k, v in raw.items() if not isinstance(v, dict)})
-    keymap = {"host":"host","port":"port","mode":"mode","log_location":"log_location","planner":"provider_planner","decider":"provider_decider","realtime":"provider_realtime","transcriber":"provider_transcriber","url":"hugr_gate_url","command":"brain_command","connect_timeout":"connect_timeout","heartbeat_interval_s":"heartbeat_interval_s","heartbeat_missed_limit":"heartbeat_missed_limit","install_token":"install_token","probe_budget_s":"probe_budget_s","token":"install_token","frame_longest_edge":"frame_longest_edge","keyframe_interval_s":"frame_keyframe_interval_s","longest_edge":"frame_longest_edge","fps_desktop":"frame_fps_desktop","fps_live":"frame_fps_live","fps_game":"frame_fps_game","material_diff":"frame_material_diff","element_cap":"ax_element_cap","freshness_window_ms":"command_freshness_window_ms","journal_location":"journal_location","timeout_s":"gate_timeout_s","confirm_expiry_s":"gate_confirm_expiry_s","send_countdown_s":"rulebook_send_countdown_s","prompt_timeout_s":"confirm_prompt_timeout_s","planner_endpoint":"provider_planner_endpoint","decider_endpoint":"provider_decider_endpoint","realtime_endpoint":"provider_realtime_endpoint","transcriber_endpoint":"provider_transcriber_endpoint","budget_planner_ms":"provider_budget_planner_ms","budget_decider_ms":"provider_budget_decider_ms","budget_realtime_ms":"provider_budget_realtime_ms","budget_transcriber_ms":"provider_budget_transcriber_ms","provider_timeout_s":"provider_timeout_s","instant_commands_enabled":"instant_commands_enabled","decider_enabled":"decider_enabled","enabled":"instant_commands_enabled","plan_ttl_s":"mode_plan_ttl_s","pause_order":"pause_order","ptt_binding":"client_ptt_binding","mic_chunk_ms":"client_mic_chunk_ms","portal_timeout_s":"client_portal_timeout_s","mic_command":"client_mic_command","fallback_chord":"killswitch_fallback_chord","esc_window_s":"killswitch_esc_window_s","esc_hold_s":"killswitch_esc_hold_s","preempt_threshold_px":"killswitch_preempt_threshold_px"}
+    keymap = {"host":"host","port":"port","mode":"mode","log_location":"log_location","planner":"provider_planner","decider":"provider_decider","realtime":"provider_realtime","transcriber":"provider_transcriber","url":"hugr_gate_url","command":"brain_command","connect_timeout":"connect_timeout","heartbeat_interval_s":"heartbeat_interval_s","heartbeat_missed_limit":"heartbeat_missed_limit","install_token":"install_token","probe_budget_s":"probe_budget_s","token":"install_token","frame_longest_edge":"frame_longest_edge","keyframe_interval_s":"frame_keyframe_interval_s","longest_edge":"frame_longest_edge","fps_desktop":"frame_fps_desktop","fps_live":"frame_fps_live","fps_game":"frame_fps_game","material_diff":"frame_material_diff","element_cap":"ax_element_cap","freshness_window_ms":"command_freshness_window_ms","journal_location":"journal_location","timeout_s":"gate_timeout_s","confirm_expiry_s":"gate_confirm_expiry_s","send_countdown_s":"rulebook_send_countdown_s","prompt_timeout_s":"confirm_prompt_timeout_s","planner_endpoint":"provider_planner_endpoint","decider_endpoint":"provider_decider_endpoint","realtime_endpoint":"provider_realtime_endpoint","transcriber_endpoint":"provider_transcriber_endpoint","budget_planner_ms":"provider_budget_planner_ms","budget_decider_ms":"provider_budget_decider_ms","budget_realtime_ms":"provider_budget_realtime_ms","budget_transcriber_ms":"provider_budget_transcriber_ms","provider_timeout_s":"provider_timeout_s","instant_commands_enabled":"instant_commands_enabled","decider_enabled":"decider_enabled","enabled":"instant_commands_enabled","plan_ttl_s":"mode_plan_ttl_s","pause_order":"pause_order","ptt_binding":"client_ptt_binding","mic_chunk_ms":"client_mic_chunk_ms","portal_timeout_s":"client_portal_timeout_s","mic_command":"client_mic_command","fallback_chord":"killswitch_fallback_chord","esc_window_s":"killswitch_esc_window_s","esc_hold_s":"killswitch_esc_hold_s","preempt_threshold_px":"killswitch_preempt_threshold_px","frame_ms":"voice_frame_ms","interruption_budget_ms":"voice_interruption_budget_ms","live_audio_streaming_enabled":"voice_live_audio_streaming_enabled","transcriber_stack":"voice_transcriber_stack","endpointing":"voice_endpointing"}
     for k, v in flat.items():
         if k in keymap:
             out[keymap[k]] = v
@@ -193,6 +203,11 @@ def load_config(path: Path | None = None) -> Config:
         raise ValueError(f"unknown SnowFall pause_order: {cfg.pause_order!r}")
     if not (0.05 <= float(cfg.killswitch_esc_window_s) <= 2.0): raise ValueError("killswitch_esc_window_s out of bounds")
     if not (0.1 <= float(cfg.killswitch_esc_hold_s) <= 5.0): raise ValueError("killswitch_esc_hold_s out of bounds")
+    if not (5 <= int(cfg.voice_frame_ms) <= 100): raise ValueError("voice_frame_ms out of bounds")
+    if not (10.0 <= float(cfg.voice_interruption_budget_ms) <= 2000.0): raise ValueError("voice_interruption_budget_ms out of bounds")
+    if cfg.voice_endpointing not in ("fast", "normal", "slow"): raise ValueError(f"unknown voice_endpointing: {cfg.voice_endpointing!r}")
+    _stack=str(cfg.voice_transcriber_stack or "").strip().lower()
+    if _stack and _stack not in ("whisper", "whisper.cpp", "faster-whisper", "sherpa", "sherpa-onnx"): raise ValueError(f"voice_transcriber_stack {_stack!r} is not an in-house stack: no fourth stack (SF-024)")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production
