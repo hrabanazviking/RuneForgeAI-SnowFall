@@ -32,6 +32,8 @@ def _step_class(step):
     if step.verb == "type": payload = {"text": step.args}
     low = step.args.lower()
     if "recipient=" in low or step.verb in ("send",): payload["recipient"] = "x"
+    if "delete=" in low: payload["delete"] = True  # SF-031: delete-class marker token, as recipient= marks send
+    if "amount=" in low: payload["amount"] = "x"  # SF-031: purchase-class marker token
     if step.verb in ("send", "submit", "post"): payload["send"] = True
     return classify_action(step.verb, payload)
 

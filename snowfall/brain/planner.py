@@ -263,6 +263,7 @@ class PlannerLoop:
         for _tok in step.args.split():
             if _tok.startswith("recipient="): payload["recipient"] = _tok.split("=", 1)[1]
             if _tok.startswith("amount="): payload["amount"] = _tok.split("=", 1)[1]
+            if _tok.startswith("delete="): payload["delete"] = True  # SF-031: delete-class marker token (speculative.py convention)
         proposal = Proposal(command_id=step.step_id, verb=step.verb, task_id=plan.task_id,
                             source="planner", target={"window": step.target_window},
                             payload=payload, frame_seq=plan.base_frame_seq,
