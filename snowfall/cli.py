@@ -34,8 +34,18 @@ def _stop() -> int:
     return 0
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="snowfall"); sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("serve"); sub.add_parser("run"); sub.add_parser("stop"); sub.add_parser("mcp")
+    sub.add_parser("serve"); sub.add_parser("run"); sub.add_parser("stop"); sub.add_parser("mcp"); sub.add_parser("install"); sub.add_parser("uninstall"); sub.add_parser("doctor")
     args = ap.parse_args(argv)
+    if args.cmd in ("install", "uninstall", "doctor"):
+        from snowfall.installer import Installer
+        import json as _json
+        cfg2 = load_config(); inst = Installer(__import__("pathlib").Path.home(), desktop_env=cfg2.install_desktop_env)
+        if args.cmd == "doctor": print(_json.dumps(inst.doctor(), indent=2)); return 0 if inst.doctor()["ok"] else 1
+        if args.cmd == "uninstall": print(_json.dumps(inst.uninstall(), indent=2)); return 0
+        print(_json.dumps(inst.plan().to_record(), indent=2))
+        ans = input("Install exactly these touches? [y/N] ").strip().lower()
+        if ans != "y": print("aborted; nothing was written"); return 1
+        res = inst.install(approve=lambda touch: True); print(_json.dumps(res, indent=2)); return 0 if res.get("installed") else 1
     if args.cmd == "serve": return _serve()
     if args.cmd == "run": return _run()
     if args.cmd == "stop": return _stop()
