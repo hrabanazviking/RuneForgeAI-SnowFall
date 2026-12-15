@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "snowfall"
+version = "0.1.0"
+description = "SnowFall - open Linux voice+screen agent (clean-room)"
+requires-python = ">=3.11"
+dependencies = []
+[project.scripts]
+snowfall-brain = "snowfall.brain.__main__:main"
+snowfall-client = "snowfall.client.__main__:main"
+snowfall-overlay = "snowfall.overlay.__main__:main"
+[tool.setuptools.packages.find]
+include = ["snowfall*"]

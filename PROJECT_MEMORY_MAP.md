@@ -317,3 +317,9 @@ The original draft left these note obligations unrecorded; they are obligations,
 ---
 
 *End of draft. Decisions recorded here should be updated in this map in the same session in which they change.*
+
+---
+
+## Build progress
+
+- **SF-001 banked (2026-12-15):** monorepo scaffold (`snowfall/` brain, client, overlay stub, protocol schemas, shared `tests/` harness), single config loader (TOML file then `SNOWFALL_*` env override; endpoint host/port, provider strings, mode, log location; no hardcoded IPs), on-demand launcher (client spawns brain as plain child when none answers, adopts an existing brain without owning its lifetime, first-run config defaults mode to `dry-run`). Acceptance battery: 8/8 tests passed on purplelongship (one-command build, IP-literal grep clean, env-var endpoint move proven by live connect, spawn-quit kills exactly the spawned brain, adopt-quit leaves the adopted brain running, first-run mode dry-run, no service artefacts).

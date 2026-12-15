@@ -1,0 +1,15 @@
+# SnowFall example configuration. Copy to ~/.config/snowfall/config.toml
+# or point SNOWFALL_CONFIG at it. Environment variables SNOWFALL_* override it.
+[endpoint]
+host = "localhost"
+port = 8765
+[session]
+mode = "dry-run"
+log_location = ""
+[providers]
+planner = ""
+decider = ""
+realtime = ""
+transcriber = ""
+[gate]
+url = ""

@@ -1,0 +1,108 @@
+"""Single configuration loader for SnowFall (SF-001).
+
+Precedence: built-in defaults < TOML config file < SNOWFALL_* environment.
+No network address is hardcoded as a literal in code: the default host is
+the name \"localhost\" and every host/port comes from file or environment.
+"""
+from __future__ import annotations
+import os, tomllib
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+
+DEFAULT_MODE = "dry-run"
+
+def default_config_path() -> Path:
+    env = os.environ.get("SNOWFALL_CONFIG")
+    if env:
+        return Path(env).expanduser()
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    base = Path(xdg).expanduser() if xdg else Path.home() / ".config"
+    return base / "snowfall" / "config.toml"
+
+@dataclass
+class Config:
+    host: str = "localhost"
+    port: int = 8765
+    mode: str = DEFAULT_MODE
+    log_location: str = ""
+    provider_planner: str = ""
+    provider_decider: str = ""
+    provider_realtime: str = ""
+    provider_transcriber: str = ""
+    hugr_gate_url: str = ""
+    brain_command: str = ""
+    connect_timeout: float = 3.0
+    def __post_init__(self):
+        if not self.log_location:
+            state = os.environ.get("XDG_STATE_HOME")
+            base = Path(state).expanduser() if state else Path.home() / ".local" / "state"
+            self.log_location = str(base / "snowfall" / "snowfall.log")
+
+_ENV_MAP = {
+    "SNOWFALL_HOST": ("host", str),
+    "SNOWFALL_PORT": ("port", int),
+    "SNOWFALL_MODE": ("mode", str),
+    "SNOWFALL_LOG_LOCATION": ("log_location", str),
+    "SNOWFALL_PROVIDER_PLANNER": ("provider_planner", str),
+    "SNOWFALL_PROVIDER_DECIDER": ("provider_decider", str),
+    "SNOWFALL_PROVIDER_REALTIME": ("provider_realtime", str),
+    "SNOWFALL_PROVIDER_TRANSCRIBER": ("provider_transcriber", str),
+    "SNOWFALL_HUGR_GATE_URL": ("hugr_gate_url", str),
+    "SNOWFALL_BRAIN_COMMAND": ("brain_command", str),
+}
+
+def _from_file(path: Path) -> dict:
+    if not path.is_file():
+        return {}
+    with path.open("rb") as fh:
+        raw = tomllib.load(fh)
+    out = {}
+    flat = {}
+    for section in ("endpoint", "session", "providers", "gate", "brain"):
+        if isinstance(raw.get(section), dict):
+            flat.update(raw[section])
+    flat.update({k: v for k, v in raw.items() if not isinstance(v, dict)})
+    keymap = {"host":"host","port":"port","mode":"mode","log_location":"log_location","planner":"provider_planner","decider":"provider_decider","realtime":"provider_realtime","transcriber":"provider_transcriber","url":"hugr_gate_url","command":"brain_command","connect_timeout":"connect_timeout"}
+    for k, v in flat.items():
+        if k in keymap:
+            out[keymap[k]] = v
+    return out
+
+def load_config(path: Path | None = None) -> Config:
+    cfg_path = path if path is not None else default_config_path()
+    values = _from_file(cfg_path)
+    cfg = Config(**{k: v for k, v in values.items() if k in Config.__dataclass_fields__})
+    overrides = {}
+    for env_name, (field_name, conv) in _ENV_MAP.items():
+        if env_name in os.environ and os.environ[env_name] != "":
+            overrides[field_name] = conv(os.environ[env_name])
+    if overrides:
+        cfg = replace(cfg, **overrides)
+    if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
+        raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
+    return cfg
+
+def ensure_first_run_config(path: Path | None = None) -> tuple[Path, bool]:
+    cfg_path = path if path is not None else default_config_path()
+    if cfg_path.is_file():
+        return cfg_path, False
+    cfg_path.parent.mkdir(parents=True, exist_ok=True)
+    content = (
+        '# SnowFall configuration - created on first run.\n'
+        '# Edit this file, or override any value with SNOWFALL_* environment variables.\n\n'
+        '[endpoint]\n'
+        'host = "localhost"\n'
+        'port = 8765\n\n'
+        '[session]\n'
+        'mode = "dry-run"\n'
+        'log_location = ""\n\n'
+        '[providers]\n'
+        'planner = ""\n'
+        'decider = ""\n'
+        'realtime = ""\n'
+        'transcriber = ""\n\n'
+        '[gate]\n'
+        'url = ""\n'
+    )
+    cfg_path.write_text(content, encoding="utf-8")
+    return cfg_path, True
