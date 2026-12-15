@@ -1,0 +1,9 @@
+{
+  "id": "v1/lifecycle/014",
+  "op": "transition",
+  "order": "fault_first",
+  "from": "PAUSED_FAULT",
+  "to": "PAUSED_TAKEOVER",
+  "expect": false,
+  "lane": "lifecycle"
+}

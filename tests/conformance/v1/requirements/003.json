@@ -1,0 +1,11 @@
+{
+  "id": "v1/requirements/003",
+  "class": "purchase",
+  "results": {
+    "control-identity": "PASS",
+    "payee-identity": "UNKNOWN"
+  },
+  "expect": "refused",
+  "offender": "payee-identity",
+  "lane": "requirements"
+}

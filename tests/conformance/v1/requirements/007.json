@@ -1,0 +1,9 @@
+{
+  "id": "v1/requirements/007",
+  "op": "parse",
+  "table": {
+    "bogus-class": []
+  },
+  "expect": "raises",
+  "lane": "requirements"
+}

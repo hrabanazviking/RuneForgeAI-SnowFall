@@ -5,7 +5,7 @@ No network address is hardcoded as a literal in code: the default host is
 the name \"localhost\" and every host/port comes from file or environment.
 """
 from __future__ import annotations
-import os, tomllib
+import json, os, tomllib
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -73,6 +73,7 @@ class Config:
     run_log_location: str = ""
     mode_plan_ttl_s: float = 600.0
     pause_order: str = "takeover_first"
+    predicate_requirements: dict | None = None
     mcp_token: str = ""
     mcp_host: str = "localhost"
     mcp_port: int = 8770
@@ -167,6 +168,7 @@ _ENV_MAP = {
     "SNOWFALL_RUN_LOG_LOCATION": ("run_log_location", str),
     "SNOWFALL_MODE_PLAN_TTL_S": ("mode_plan_ttl_s", float),
     "SNOWFALL_PAUSE_ORDER": ("pause_order", str),
+    "SNOWFALL_PREDICATE_REQUIREMENTS": ("predicate_requirements", lambda v: json.loads(v)),
     "SNOWFALL_MCP_TOKEN": ("mcp_token", str),
     "SNOWFALL_MCP_HOST": ("mcp_host", str),
     "SNOWFALL_MCP_PORT": ("mcp_port", int),
@@ -222,6 +224,8 @@ def _from_file(path: Path) -> dict:
             out[keymap[k]] = v
     # SF-019: [mcp] section has its own key space (its token/host/port are
     # the MCP surface's, not the endpoint/install ones).
+    if isinstance(raw.get("predicate_requirements"), dict):
+        out["predicate_requirements"] = {k: list(v) for k, v in raw["predicate_requirements"].items()}
     if isinstance(raw.get("mcp"), dict):
         mcpmap = {"token": "mcp_token", "bearer_token": "mcp_token", "host": "mcp_host", "port": "mcp_port", "allow_nonloopback": "mcp_allow_nonloopback", "tls_cert": "mcp_tls_cert", "tls_key": "mcp_tls_key"}
         for k, v in raw["mcp"].items():
@@ -239,6 +243,8 @@ def load_config(path: Path | None = None) -> Config:
             overrides[field_name] = conv(os.environ[env_name])
     if overrides:
         cfg = replace(cfg, **overrides)
+    from snowfall.protocol.requirements import validate_predicate_requirements as _vpr
+    cfg = replace(cfg, predicate_requirements=_vpr(cfg.predicate_requirements))
     if cfg.pause_order not in ("takeover_first", "fault_first"):
         raise ValueError(f"unknown SnowFall pause_order: {cfg.pause_order!r}")
     if not (0.05 <= float(cfg.killswitch_esc_window_s) <= 2.0): raise ValueError("killswitch_esc_window_s out of bounds")

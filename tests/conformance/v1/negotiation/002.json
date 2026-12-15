@@ -1,0 +1,7 @@
+{
+  "id": "v1/negotiation/002",
+  "type": "session.create",
+  "version": 2,
+  "expect": "version_mismatch",
+  "lane": "negotiation"
+}

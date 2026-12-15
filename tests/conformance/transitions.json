@@ -1,0 +1,172 @@
+{
+ "fault_first": {
+  "DISCONNECTED": [
+   "PROBING"
+  ],
+  "FAILED": [
+   "TEARDOWN"
+  ],
+  "INTRO_DRY_RUN": [
+   "FAILED",
+   "READY",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "LIVE": [
+   "FAILED",
+   "PAUSED_FAULT",
+   "PAUSED_SAFETY",
+   "PAUSED_TAKEOVER",
+   "PAUSED_USER",
+   "READY",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "PAUSED_FAULT": [
+   "FAILED",
+   "LIVE",
+   "PAUSED_SAFETY",
+   "READY",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "PAUSED_SAFETY": [
+   "FAILED",
+   "LIVE",
+   "READY",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "PAUSED_TAKEOVER": [
+   "FAILED",
+   "LIVE",
+   "PAUSED_FAULT",
+   "PAUSED_SAFETY",
+   "READY",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "PAUSED_USER": [
+   "FAILED",
+   "LIVE",
+   "PAUSED_FAULT",
+   "PAUSED_SAFETY",
+   "PAUSED_TAKEOVER",
+   "READY",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "PERMISSION_CHECK": [
+   "FAILED",
+   "INTRO_DRY_RUN",
+   "READY",
+   "TEARDOWN"
+  ],
+  "PROBING": [
+   "FAILED",
+   "PERMISSION_CHECK",
+   "TEARDOWN"
+  ],
+  "READY": [
+   "FAILED",
+   "LIVE",
+   "PAUSED_FAULT",
+   "PAUSED_SAFETY",
+   "PAUSED_TAKEOVER",
+   "PAUSED_USER",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "STOPPED": [
+   "TEARDOWN"
+  ],
+  "TEARDOWN": [
+   "DISCONNECTED"
+  ]
+ },
+ "takeover_first": {
+  "DISCONNECTED": [
+   "PROBING"
+  ],
+  "FAILED": [
+   "TEARDOWN"
+  ],
+  "INTRO_DRY_RUN": [
+   "FAILED",
+   "READY",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "LIVE": [
+   "FAILED",
+   "PAUSED_FAULT",
+   "PAUSED_SAFETY",
+   "PAUSED_TAKEOVER",
+   "PAUSED_USER",
+   "READY",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "PAUSED_FAULT": [
+   "FAILED",
+   "LIVE",
+   "PAUSED_SAFETY",
+   "PAUSED_TAKEOVER",
+   "READY",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "PAUSED_SAFETY": [
+   "FAILED",
+   "LIVE",
+   "READY",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "PAUSED_TAKEOVER": [
+   "FAILED",
+   "LIVE",
+   "PAUSED_SAFETY",
+   "READY",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "PAUSED_USER": [
+   "FAILED",
+   "LIVE",
+   "PAUSED_FAULT",
+   "PAUSED_SAFETY",
+   "PAUSED_TAKEOVER",
+   "READY",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "PERMISSION_CHECK": [
+   "FAILED",
+   "INTRO_DRY_RUN",
+   "READY",
+   "TEARDOWN"
+  ],
+  "PROBING": [
+   "FAILED",
+   "PERMISSION_CHECK",
+   "TEARDOWN"
+  ],
+  "READY": [
+   "FAILED",
+   "LIVE",
+   "PAUSED_FAULT",
+   "PAUSED_SAFETY",
+   "PAUSED_TAKEOVER",
+   "PAUSED_USER",
+   "STOPPED",
+   "TEARDOWN"
+  ],
+  "STOPPED": [
+   "TEARDOWN"
+  ],
+  "TEARDOWN": [
+   "DISCONNECTED"
+  ]
+ }
+}

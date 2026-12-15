@@ -1,0 +1,9 @@
+{
+  "id": "v1/requirements/001",
+  "class": "send",
+  "results": {
+    "control-identity": "PASS"
+  },
+  "expect": "gate",
+  "lane": "requirements"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "v1/requirements/008",
+  "class": "credentials",
+  "results": {},
+  "expect": "refused",
+  "offender": "field-identity",
+  "lane": "requirements"
+}
