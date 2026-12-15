@@ -35,6 +35,22 @@ The stop was measured. The kill switch stands on four triggers — the double-Es
 - **Evidence:** `snowfall/client/killswitch.py`, `snowfall/overlay/`, `tests/test_sf022.py` (29/29), full suite 304/304 green on merged main.
 - **Remaining limitations:** proven headless, against the fixture and portal-boundary doubles. Still owed: the live layer-shell surface, a real portal GlobalShortcuts binding, live physical-device preemption, and the GNOME/KDE fallback windows — on an interactive session.
 
+## 🏮 First Guidance — *to illuminate another's path*
+
+**Recorded: 2026-12-15 · Slice SF-033 · `main` at d0cf6fb**
+
+> *A lantern, not a steering wheel.* — Véyrúnn Mímisdóttir, who named this milestone and set its requirements
+
+SnowFall guided a human through a task without touching the controls. The Guide companion perceived the task surface, explained each step in voice and text, highlighted the element that mattered, warned where a step was sensitive — and actuated nothing. The human's hands were the only hands.
+
+- **Perception:** guidance grounded in the live accessibility table (SF-005) — element references resolved to name and bounds before anything was said about them.
+- **Explanation:** voice and text explanations per step, with sensitivity warnings (send / pay / delete / publish / credential) carried on the plan itself.
+- **Presentation:** the overlay (SF-022) highlighted the relevant element with its badge, and the highlight tracked the user's own progress, observed — never driven.
+- **Restraint:** the guide session constructs no actuator; progress tracking is observe-only. No synthetic mouse or keyboard input occurred.
+- **Human agency:** the user remained the sole actuator throughout the interaction.
+- **Evidence:** `snowfall/client/companion.py` (GuideCompanion over the SF-032 guide session), `tests/test_sf033.py` (9/9), full suite 422/422 green on merged main.
+- **Remaining limitations:** proven at fixture level, against the FixtureTaskApp OS-boundary double — as with First Stillness, the live-session portion of this footprint remains openly awaiting: a live overlay surface, real speech for the explanations, and a human first-time tester guided on a real desktop. *The value of an intelligence is measured not only by what it can accomplish, but by what it enables others to accomplish.*
+
 ## 🎯 First Intention — *a complete authorized task with an observed outcome*
 
 **Awaiting.** A whole task, proposed, judged by Hugr Gate, executed, and *seen* to have happened — execute-and-see, end to end, on a real desktop. The road runs through SF-035 and the proof wave; the headline entry is SF-042.
