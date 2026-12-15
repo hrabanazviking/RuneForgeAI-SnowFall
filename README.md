@@ -287,7 +287,7 @@ SnowFall is built in the open and the hall door is not locked.
 ## ❓ FAQ
 
 **Is it finished?**
-No. 43 of 49 slices are banked; Wave 7 (proof) is underway; the first end-to-end Drive proof on a live seat is still ahead, and the rig calibration stands before it. The honest box at the top will be updated as the numbers move.
+No. 43 of 49 slices are banked; Wave 7 (proof) is underway; the first end-to-end Drive proof on a live seat is still ahead; the rig calibration ran at SF-042, and the live seat is the encounter still owed. The honest box at the top will be updated as the numbers move.
 
 **Can I use it today?**
 You can build it (`./build.sh`), run the client (`python3 -m snowfall.client`), rehearse in dry-run mode, read the entire design, and run the 435-test suite. You cannot yet ask it to drive your desktop through a real task and expect the Wave 7 proof — that is literally what the remaining waves are for.
