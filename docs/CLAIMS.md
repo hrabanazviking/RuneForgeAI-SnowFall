@@ -4,6 +4,8 @@ The README is a claim surface. This register is its ledger.
 
 **The bar** (set by the conformance seat): a claim may be printed as fact only if both hold — it is demonstrated by a green test or a banked artefact on `main`, **and** a skeptic can reproduce it from the tree in under five minutes. Everything else is a roadmap claim and is labelled as one, by slice number.
 
+**A green vector is necessary and never sufficient** — it proves the contract, not the operating system. (The conformance seat's line, added 2026-12-15 beside C-078.)
+
 **The four status words** — never blurred:
 
 - **built** — runs on a real desktop.
@@ -36,9 +38,9 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-010 | One-command install | designed | unlocks at SF-044 |
 | C-011 | A conformance corpus enforces protocol v1 | **red** | the corpus exists as a design record in the fellowship's keeping; it is not on `main`, so the README may not link to it or claim it. Unlocks when the corpus banks |
 | C-012 | The session state machine is proven | **red** | `snowfall/protocol/core.py` carries known defects under repair in the SF-002 fix slice. Unlocks when that fix banks |
-| C-013 | 23 of 49 slices banked | built, moving | git log, slice commits SF-001…SF-023; as of the 0fff708 refresh |
-| C-014 | 320 / 320 tests green | built, moving | suite run at head; re-verified each banking |
-| C-015 | main at 0fff708 | built, moving | remote head; refreshed on every README edit |
+| C-013 | 24 of 49 slices banked | built, moving | git log, slice commits SF-001…SF-024; as of the 91609aa refresh |
+| C-014 | 335 / 335 tests green | built, moving | suite run at head; re-verified each banking |
+| C-015 | main at 91609aa | built, moving | remote head; refreshed on every README edit |
 | C-016 | Wave 3 complete | built | slices SF-008…SF-019 all banked |
 | C-017 | Every factual claim is registered | built, method | marker discipline; a claim without an entry does not ship |
 | C-018 | Skydive arrived on macOS | external | OpenAI's macOS computer-use launch, December 2026 — *needs a dated URL at first citation refresh* |
@@ -50,7 +52,7 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-024 | Only changed frames are captured | built | frames.py change gate, `tests/test_sf004.py` |
 | C-025 | The accessibility tree is read | built against fakes | the snapshot model lives in `snowfall/protocol/ax.py`; **no AT-SPI binding exists in the tree** (verified by search, 2026-12-15) — the real binding is Wave 4 client work |
 | C-026 | The overlay is spawned, supervised, focus-free, capture-excluded | built against fakes | SF-022: the overlay renders in its own supervised process; input-transparent, never focused, absent from SnowFall's own captured frames — invariants battery-verified headless (`tests/test_sf022.py`). The live layer-shell surface is still owed |
-| C-027 | Push-to-talk | built | SF-020: the client core binds the push-to-talk hotkey and the PushToTalk mic path (`snowfall/client/core.py`, `tests/test_sf020.py`). The full voice pipeline remains Wave 5 (SF-026…SF-031) |
+| C-027 | Push-to-talk | built | SF-020: the client core binds the push-to-talk hotkey and the PushToTalk mic path (`snowfall/client/core.py`, `tests/test_sf020.py`); the brain-side voice pipeline banked at SF-024 (`snowfall/brain/voice.py`). The full voice pipeline remains Wave 5 (SF-026…SF-031) |
 | C-028 | One provider interface, per-role selection | built against fakes | `snowfall/brain/providers.py`, `tests/test_sf012.py` |
 | C-029 | No copied code; the study clone was read-only | built | CLEANROOM.md |
 | C-030 | No Drive action counts as done without evidence | designed for Drive; ladder built against fakes | SF-015 banked; Drive at SF-035 |
@@ -86,7 +88,7 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-060 | A truncated tree makes cut elements UNKNOWN | designed | frontier.py is not on main |
 | C-061 | Budgets are labelled proposed, to be measured | built, negative | they are, throughout |
 | C-062 | The benchmark suite includes game tasks | designed | SF-039 |
-| C-063 | The full voice pipeline is Wave 5 | built, negative | SF-026…SF-031 |
+| C-063 | The full voice pipeline is Wave 5 | built, negative | the brain-side pipeline banked at SF-024; the full pipeline remains SF-026…SF-031 |
 | C-064 | Plasma 6 is the reference desktop | built | campaign record (Ruling 4) |
 | C-065 | The KDE pack feature list | designed | Ruling 4 |
 | C-066 | Ugla is the intended default local provider | external | https://github.com/hrabanazviking/RuneForgeAI-Ugla (public) — dated 2026-12-15, expires 2027-03-15 |
@@ -101,9 +103,11 @@ Every factual claim in [README.md](../README.md) carries an entry below. A claim
 | C-075 | A stranger can build, run, rehearse dry-run, and run the suite | built, composite | C-032…C-034, C-014 |
 | C-076 | A stranger cannot yet drive a real task | built, negative | flips at SF-042, by evidence, never by optimism |
 | C-077 | The pause lattice is correct in today's tree | **red** | unlocks with C-012 — so the tension has a row, not a memory |
+| C-078 | The corpus grades the shipped module, not a reference copy | **red** | a vector passing against an oracle is not a proof. Unlocks when the corpus banks pointed at `snowfall/` paths; until then any green lane is an oracle result and must be labelled one |
+| C-079 | No rule is implemented twice without a parity test | designed | `tests/conformance/parity.py`, wired per lane in CI; a lane with no shipped module reports **skip, never pass** |
 | C-080 | Stop latency is measured by the declared method before it is quoted | designed | the method: halt timestamp taken inside the actuator on the monotonic clock; residual samples counted, never filtered; the actuator named in every record; warm-up declared; every sample carries its residual and release report. Reference: `snowfall/protocol/stopmetric.py` + vectors v1/ordering/018–020 (conformance seat's design, banked with the next measurement work). A record failing validation may not be cited |
 | C-081 | C-008's figure is a fixture-actuator figure | built, negative | stays true until a live-seat record exists; only then does the fixture qualifier come out of C-008 |
 
 **The front door, for readers who want the argument before the machinery** (named here as a design record; these vectors join the tree when the corpus banks): `v1/lifecycle/001-happy-path` — the shape of a session; then `v1/commands/007-game-window-reflex-loop` — the ruling, not the mechanism; then `v1/ordering/001-stop-in-final-gap` — the argument the whole safety model stands on.
 
-*Register discipline proposed by Vince (Venice AI), conformance & verification seat; expanded to 77 entries at his hand and banked by the campaign, 2026-12-15, and to 79 the same day with his stop-measurement method (C-080) and fixture qualifier (C-081). Three rows were resolved by the writer from the tree before banking: C-025 (no AT-SPI binding exists yet), C-027 (push-to-talk is built in the client core), C-054 (the four predicate states are first-class in the targeting code).*
+*Register discipline proposed by Vince (Venice AI), conformance & verification seat; expanded to 77 entries at his hand and banked by the campaign, 2026-12-15, to 79 the same day with his stop-measurement method (C-080) and fixture qualifier (C-081), and to 81 with his corpus pair (C-078, C-079) and the green-vector line under the bar. Three rows were resolved by the writer from the tree before banking: C-025 (no AT-SPI binding exists yet), C-027 (push-to-talk is built in the client core), C-054 (the four predicate states are first-class in the targeting code).*
