@@ -116,3 +116,14 @@ port = 8770
 allow_nonloopback = false
 tls_cert = ""
 tls_key = ""
+
+[client]
+# SF-020: native client. Push-to-talk binding (portal GlobalShortcuts),
+# microphone chunking for partial transcripts, portal request timeout,
+# and the microphone capture command (raw PCM16 stdout, e.g. a parecord
+# invocation) - all config/env only (SNOWFALL_CLIENT_*). The client
+# holds NO provider keys; provider credentials never live here.
+ptt_binding = "Control+Space"
+mic_chunk_ms = 200
+portal_timeout_s = 10.0
+mic_command = ""

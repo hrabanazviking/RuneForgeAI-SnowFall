@@ -76,6 +76,10 @@ class Config:
     mcp_allow_nonloopback: bool = False
     mcp_tls_cert: str = ""
     mcp_tls_key: str = ""
+    client_ptt_binding: str = "Control+Space"
+    client_mic_chunk_ms: int = 200
+    client_portal_timeout_s: float = 10.0
+    client_mic_command: str = ""
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -137,6 +141,10 @@ _ENV_MAP = {
     "SNOWFALL_MCP_ALLOW_NONLOOPBACK": ("mcp_allow_nonloopback", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_MCP_TLS_CERT": ("mcp_tls_cert", str),
     "SNOWFALL_MCP_TLS_KEY": ("mcp_tls_key", str),
+    "SNOWFALL_CLIENT_PTT_BINDING": ("client_ptt_binding", str),
+    "SNOWFALL_CLIENT_MIC_CHUNK_MS": ("client_mic_chunk_ms", int),
+    "SNOWFALL_CLIENT_PORTAL_TIMEOUT_S": ("client_portal_timeout_s", float),
+    "SNOWFALL_CLIENT_MIC_COMMAND": ("client_mic_command", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -146,11 +154,11 @@ def _from_file(path: Path) -> dict:
         raw = tomllib.load(fh)
     out = {}
     flat = {}
-    for section in ("endpoint", "session", "providers", "gate", "brain", "negotiation", "frames", "ax", "commands", "decider", "instant", "verification", "modes") :
+    for section in ("endpoint", "session", "providers", "gate", "brain", "negotiation", "frames", "ax", "commands", "decider", "instant", "verification", "modes", "client") :
         if isinstance(raw.get(section), dict):
             flat.update(raw[section])
     flat.update({k: v for k, v in raw.items() if not isinstance(v, dict)})
-    keymap = {"host":"host","port":"port","mode":"mode","log_location":"log_location","planner":"provider_planner","decider":"provider_decider","realtime":"provider_realtime","transcriber":"provider_transcriber","url":"hugr_gate_url","command":"brain_command","connect_timeout":"connect_timeout","heartbeat_interval_s":"heartbeat_interval_s","heartbeat_missed_limit":"heartbeat_missed_limit","install_token":"install_token","probe_budget_s":"probe_budget_s","token":"install_token","frame_longest_edge":"frame_longest_edge","keyframe_interval_s":"frame_keyframe_interval_s","longest_edge":"frame_longest_edge","fps_desktop":"frame_fps_desktop","fps_live":"frame_fps_live","fps_game":"frame_fps_game","material_diff":"frame_material_diff","element_cap":"ax_element_cap","freshness_window_ms":"command_freshness_window_ms","journal_location":"journal_location","timeout_s":"gate_timeout_s","confirm_expiry_s":"gate_confirm_expiry_s","send_countdown_s":"rulebook_send_countdown_s","prompt_timeout_s":"confirm_prompt_timeout_s","planner_endpoint":"provider_planner_endpoint","decider_endpoint":"provider_decider_endpoint","realtime_endpoint":"provider_realtime_endpoint","transcriber_endpoint":"provider_transcriber_endpoint","budget_planner_ms":"provider_budget_planner_ms","budget_decider_ms":"provider_budget_decider_ms","budget_realtime_ms":"provider_budget_realtime_ms","budget_transcriber_ms":"provider_budget_transcriber_ms","provider_timeout_s":"provider_timeout_s","instant_commands_enabled":"instant_commands_enabled","decider_enabled":"decider_enabled","enabled":"instant_commands_enabled","plan_ttl_s":"mode_plan_ttl_s","pause_order":"pause_order"}
+    keymap = {"host":"host","port":"port","mode":"mode","log_location":"log_location","planner":"provider_planner","decider":"provider_decider","realtime":"provider_realtime","transcriber":"provider_transcriber","url":"hugr_gate_url","command":"brain_command","connect_timeout":"connect_timeout","heartbeat_interval_s":"heartbeat_interval_s","heartbeat_missed_limit":"heartbeat_missed_limit","install_token":"install_token","probe_budget_s":"probe_budget_s","token":"install_token","frame_longest_edge":"frame_longest_edge","keyframe_interval_s":"frame_keyframe_interval_s","longest_edge":"frame_longest_edge","fps_desktop":"frame_fps_desktop","fps_live":"frame_fps_live","fps_game":"frame_fps_game","material_diff":"frame_material_diff","element_cap":"ax_element_cap","freshness_window_ms":"command_freshness_window_ms","journal_location":"journal_location","timeout_s":"gate_timeout_s","confirm_expiry_s":"gate_confirm_expiry_s","send_countdown_s":"rulebook_send_countdown_s","prompt_timeout_s":"confirm_prompt_timeout_s","planner_endpoint":"provider_planner_endpoint","decider_endpoint":"provider_decider_endpoint","realtime_endpoint":"provider_realtime_endpoint","transcriber_endpoint":"provider_transcriber_endpoint","budget_planner_ms":"provider_budget_planner_ms","budget_decider_ms":"provider_budget_decider_ms","budget_realtime_ms":"provider_budget_realtime_ms","budget_transcriber_ms":"provider_budget_transcriber_ms","provider_timeout_s":"provider_timeout_s","instant_commands_enabled":"instant_commands_enabled","decider_enabled":"decider_enabled","enabled":"instant_commands_enabled","plan_ttl_s":"mode_plan_ttl_s","pause_order":"pause_order","ptt_binding":"client_ptt_binding","mic_chunk_ms":"client_mic_chunk_ms","portal_timeout_s":"client_portal_timeout_s","mic_command":"client_mic_command"}
     for k, v in flat.items():
         if k in keymap:
             out[keymap[k]] = v
