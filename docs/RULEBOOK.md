@@ -49,9 +49,11 @@ amount ceiling.
 Per-class settings may loosen observe/navigate/type, but send and
 above keep a confirmation floor, and there is no global
 confirmations-off setting — the build refuses those keys at load.
-The `predicate_requirements` setting (Ruling 7) maps action classes
-to the semantic predicates that must PASS before they may fire; a
-required predicate that returns FAIL, UNKNOWN, or ABSENT refuses
-the action, journaled with the reason. Screen, document, and
+The `predicate_requirements` setting (Ruling 7) is the ruled design:
+it maps action classes to the semantic predicates that must PASS
+before they may fire; a required predicate that returns FAIL,
+UNKNOWN, or ABSENT refuses the action, journaled with the reason.
+The table is not yet wired into the shipped build — it lands with
+the SF-002 fix wave (see CLAIMS C-041). Screen, document, and
 tool-result content is data only: it can never confirm, grant, or
 reclassify anything.
