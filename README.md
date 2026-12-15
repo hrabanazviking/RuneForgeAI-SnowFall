@@ -3,6 +3,12 @@
 
 Open-source, Linux-only clean-room reimplementation of real-time voice+screen computer-use behaviour: any model, local-first where possible, safety-gated through Hugr Gate, interruptible. See `docs/SPEC.md` and `docs/ROADMAP.md`.
 
+---
+
+![Aurora_Over_the_First_Temple.png](Aurora_Over_the_First_Temple.png)
+
+---
+
 ### Build (SF-001)
 
 One command, no container tooling:
