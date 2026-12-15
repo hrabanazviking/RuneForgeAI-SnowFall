@@ -105,3 +105,14 @@ run_log_location = ""
 # SF-017: dry-run plan documents expire after this many seconds (default 600 = ten minutes),
 # or immediately on material window change. Env: SNOWFALL_MODE_PLAN_TTL_S
 plan_ttl_s = 600.0
+
+[mcp]
+# SF-019: MCP surface. Bearer token ONLY here or SNOWFALL_MCP_TOKEN (never logged).
+# Default bind is loopback only; non-loopback requires allow_nonloopback = true
+# AND tls_cert + tls_key (encrypted transport) - refused otherwise, with the reason.
+token = ""
+host = "localhost"
+port = 8770
+allow_nonloopback = false
+tls_cert = ""
+tls_key = ""
