@@ -61,6 +61,38 @@ SEAT_ACTUATOR = "seat"
 BACKGROUND_ACTUATOR_KINDS = (SEMANTIC_ACTUATOR, BOXED_ACTUATOR)
 INPUT_VERBS = frozenset(("move", "click", "drag", "scroll", "key", "type", "activate"))
 SENSITIVE_VERBS = frozenset(("type",))
+# SF-033: per-step sensitivity FLAG categories (SPEC 4.2). A step carries
+# at most one flag: the most consequential class its action names.
+SENSITIVITY_FLAGS = ("send", "pay", "delete", "publish", "credential")
+_SENS_WORDS = (
+    ("credential", ("password", "credential", "passphrase", "secret", "api_key", "apikey", "api-key")),
+    ("pay", ("pay", "payment", "purchase", "buy", "checkout", "check-out", "amount=", "price", "charge")),
+    ("delete", ("delete", "remove", "erase", "trash", "destroy")),
+    ("publish", ("publish", "post", "share", "upload")),
+    ("send", ("send", "submit", "reply", "forward", "email", "mail")),
+)
+def classify_sensitivity(text="", verb=""):
+    """-> one of SENSITIVITY_FLAGS or '' (no flag). Deterministic word
+    match over the action text, most consequential class first."""
+    raw = str(verb or "") + " " + str(text or "")
+    blob = raw.lower()
+    words = set()
+    for tok in "".join(c if (c.isalnum() or c in "_=") else " " for c in raw).split():
+        for part in tok.split("="):
+            cur = ""  # CamelCase element names split too (SendButton -> send)
+            for ch in part:
+                if ch.isupper() and cur: words.add(cur.lower()); cur = ch
+                else: cur += ch
+            if cur: words.add(cur.lower())
+    for flag, keys in _SENS_WORDS:
+        for k in keys:
+            if k in words or ("=" in k and k in blob): return flag
+    return ""
+HANDOFF_WHY = {
+    "plan_expired": "the plan is older than its time limit (mode_plan_ttl_s) and plans are only valid against the moment they were made",
+    "material_window_change": "the target window changed materially since the plan was made (its screen-state hash no longer matches), so the plan no longer describes the screen",
+    "plan_not_approved": "the plan document was never approved; approving a plan approves the document only, and an unapproved document cannot be handed off",
+}
 
 def mode_rank(mode):
     return MODE_RANK.get(str(mode or "").strip().lower(), -1)
@@ -181,9 +213,10 @@ class SessionIndicator:
 class PlanDocumentStep:
     number: int; target: str = ""; action: str = ""; verb: str = ""
     expected: str = ""; sensitive: bool = False; dropped: bool = False
+    sensitivity: str = ""  # SF-033: '' or one of SENSITIVITY_FLAGS
     def to_record(self):
         return {"number": self.number, "target": self.target, "action": self.action, "verb": self.verb,
-                "expected": self.expected, "sensitive": self.sensitive, "dropped": self.dropped}
+                "expected": self.expected, "sensitive": self.sensitive, "sensitivity": self.sensitivity, "dropped": self.dropped}
 
 class DryRunPlanDocument:
     """A numbered, editable plan document (over SF-013 plan steps).
@@ -201,11 +234,16 @@ class DryRunPlanDocument:
             if isinstance(s, PlanDocumentStep):
                 s.number = i; self.steps.append(s)
             elif isinstance(s, dict):
-                self.steps.append(PlanDocumentStep(number=i, target=str(s.get("target", "")), action=str(s.get("action", "")), verb=str(s.get("verb", "")), expected=str(s.get("expected", "")), sensitive=bool(s.get("sensitive", False)), dropped=bool(s.get("dropped", False))))
+                _act = str(s.get("action", "")); _verb = str(s.get("verb", ""))
+                _sens = str(s.get("sensitivity", "") or "") or classify_sensitivity(_act, _verb)
+                if _sens not in SENSITIVITY_FLAGS: _sens = ""
+                self.steps.append(PlanDocumentStep(number=i, target=str(s.get("target", "")), action=_act, verb=_verb, expected=str(s.get("expected", "")), sensitive=bool(s.get("sensitive", False)) or bool(_sens), sensitivity=_sens, dropped=bool(s.get("dropped", False))))
             else:  # an SF-013 PlanStep
                 verb = str(getattr(s, "verb", "") or "")
                 risk = str(getattr(s, "risk", "low") or "low")
-                self.steps.append(PlanDocumentStep(number=i, target=str(getattr(s, "target_window", "") or ""), action=str(getattr(s, "command_line", "") or ""), verb=verb, expected=str(getattr(s, "expected", "") or ""), sensitive=(risk != "low" or verb in SENSITIVE_VERBS)))
+                _cmd = str(getattr(s, "command_line", "") or "")
+                _sens = classify_sensitivity(_cmd + " " + str(getattr(s, "args", "") or ""), verb)
+                self.steps.append(PlanDocumentStep(number=i, target=str(getattr(s, "target_window", "") or ""), action=_cmd, verb=verb, expected=str(getattr(s, "expected", "") or ""), sensitive=(risk != "low" or verb in SENSITIVE_VERBS or bool(_sens)), sensitivity=_sens))
         self.approved = False; self.approval = None
     @classmethod
     def from_sf013_plan(cls, plan, screen_hash="", ttl_s=DEFAULT_PLAN_TTL_S, clock=None):
@@ -215,12 +253,15 @@ class DryRunPlanDocument:
         for s in self.steps:
             if s.number == int(number): return s
         raise KeyError(f"no plan step numbered {number}")
-    def edit_step(self, number, action=None, expected=None, target=None, sensitive=None):
+    def edit_step(self, number, action=None, expected=None, target=None, sensitive=None, sensitivity=None):
         s = self._step(number)
         if action is not None: s.action = str(action); s.verb = str(action).strip().split(None, 1)[0].lower() if str(action).strip() else s.verb
         if expected is not None: s.expected = str(expected)
         if target is not None: s.target = str(target)
         if sensitive is not None: s.sensitive = bool(sensitive)
+        if sensitivity is not None:
+            if str(sensitivity) not in SENSITIVITY_FLAGS + ("",): raise ValueError(f"unknown sensitivity flag: {sensitivity!r}")
+            s.sensitivity = str(sensitivity); s.sensitive = bool(s.sensitive or s.sensitivity)
         self.approved = False; self.approval = None  # editing voids a prior approval of the old document
         return s
     def drop_step(self, number):
@@ -250,6 +291,17 @@ class DryRunPlanDocument:
         if not ok: return False, reason
         if not self.approved: return False, "plan_not_approved"
         return True, ""
+    def handoff_refusal(self, now=None, current_screen_hash=None):
+        """SF-033: hand-off attempt as a record. Refusal states WHY in
+        plain words; a valid hand-off transfers the DOCUMENT only -
+        it executes nothing and raises no mode (acting on it is a
+        separate gate-judged session, SPEC 5.2)."""
+        ok, reason = self.validate_handoff(now, current_screen_hash)
+        if not ok:
+            return {"handed_off": False, "executed_steps": 0, "executes": False, "plan_id": self.plan_id,
+                    "reason": reason, "why": HANDOFF_WHY.get(reason, reason)}
+        return {"handed_off": True, "executed_steps": 0, "executes": False, "raises_mode": False, "plan_id": self.plan_id,
+                "document": self.to_record(), "steps": [s.to_record() for s in self.active_steps()]}
     def to_record(self):
         return {"plan_id": self.plan_id, "task_id": self.task_id, "screen_hash": self.screen_hash, "ttl_s": self.ttl_s, "approved": self.approved, "steps": [s.to_record() for s in self.steps]}
 
