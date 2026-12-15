@@ -33,3 +33,9 @@ material_diff = 1
 # Accessibility snapshot cap (SF-005, Wire 10.2): hard 150 entries per table;
 # a larger tree is truncated and flagged, never sent over the cap.
 element_cap = 150
+
+[commands]
+# Command freshness window (SF-006): 0 = no age window (staleness judged by
+# frame seq / geometry / target / snapshot only). Set e.g. 250 for the desktop
+# profile or 100 for the Game profile (Ruling 2 freshness windows).
+freshness_window_ms = 0.0
