@@ -1,0 +1,254 @@
+# SnowFall — Install and First-Run Guide
+
+SnowFall is a Linux-only, open-source voice+screen agent. It installs
+per-user, with no root, no container, and no background service: the
+brain is a plain process the client starts on demand and stops on
+quit.
+
+## Install (one command)
+
+From a source checkout:
+
+    ./install.sh
+
+or, from an installed tree, `snowfall install`. Before anything is
+written, the installer declares every touch it will make — program
+tree, launchers, desktop file, first-run config, install record, and
+the portal permissions it will request — and asks before each one.
+Refusing a touch writes nothing for that touch. The privileged input
+fallback is a separate, labelled opt-in and is never part of the
+reference install; consenting to it only records the choice.
+
+If no desktop portal backend is present, `snowfall doctor` is a hard
+stop with a plain-language explanation: SnowFall sees the screen and
+sends input only through your desktop's portal, and it will not run
+in a reduced mode without one.
+
+## Commands the build ships
+
+<!-- GENERATED:cli-commands -->
+- `snowfall serve`
+- `snowfall run`
+- `snowfall stop`
+- `snowfall mcp`
+- `snowfall install`
+- `snowfall uninstall`
+- `snowfall doctor`
+<!-- /GENERATED -->
+
+- `snowfall serve` starts the brain on demand (plain process).
+- `snowfall run` adopts a running brain or spawns one, and says which.
+- `snowfall stop` talks directly to the running brain and stops it.
+- `snowfall mcp` serves the MCP surface (every action still passes
+  the Hugr Gate).
+- `snowfall install`, `snowfall uninstall`, `snowfall doctor` manage
+  the installation. Uninstall removes the program and launchers and
+  leaves your config, journals, and ledger untouched.
+
+## First run
+
+The first run creates your config and starts in mode `dry-run`:
+SnowFall plans and shows what it would do, and sends no input. Raise
+the mode only deliberately, through the gate (see MODES.md).
+Onboarding then walks the permission wizard: screen capture, input,
+clipboard, and microphone are each granted separately, and anything
+you do not grant degrades honestly — SnowFall names what it cannot
+do instead of guessing.
+
+## Configuration
+
+Every setting lives in the TOML config file or its `SNOWFALL_*`
+environment variable — nothing is hardcoded, and the Hugr Gate
+address is configuration only. The config keys the build accepts:
+
+<!-- GENERATED:config-keys -->
+- `host`
+- `port`
+- `mode`
+- `log_location`
+- `provider_planner`
+- `provider_decider`
+- `provider_realtime`
+- `provider_transcriber`
+- `hugr_gate_url`
+- `brain_command`
+- `connect_timeout`
+- `heartbeat_interval_s`
+- `heartbeat_missed_limit`
+- `install_token`
+- `probe_budget_s`
+- `frame_longest_edge`
+- `frame_keyframe_interval_s`
+- `frame_fps_desktop`
+- `frame_fps_live`
+- `frame_fps_game`
+- `frame_material_diff`
+- `ax_element_cap`
+- `command_freshness_window_ms`
+- `journal_location`
+- `gate_timeout_s`
+- `gate_confirm_expiry_s`
+- `rulebook_send_countdown_s`
+- `confirm_prompt_timeout_s`
+- `provider_planner_endpoint`
+- `provider_decider_endpoint`
+- `provider_realtime_endpoint`
+- `provider_transcriber_endpoint`
+- `provider_budget_planner_ms`
+- `provider_budget_decider_ms`
+- `provider_budget_realtime_ms`
+- `provider_budget_transcriber_ms`
+- `provider_timeout_s`
+- `provider_keyring_service`
+- `provider_required_capabilities`
+- `provider_preferred_capabilities`
+- `instant_commands_enabled`
+- `decider_enabled`
+- `verify_settle_timeout_s`
+- `verify_quiescence_s`
+- `verify_poll_s`
+- `budget_max_steps`
+- `budget_max_replans`
+- `budget_max_consecutive_failures`
+- `loop_hash_repeat_limit`
+- `run_log_location`
+- `mode_plan_ttl_s`
+- `pause_order`
+- `mcp_token`
+- `mcp_host`
+- `mcp_port`
+- `mcp_allow_nonloopback`
+- `mcp_tls_cert`
+- `mcp_tls_key`
+- `client_ptt_binding`
+- `client_mic_chunk_ms`
+- `client_portal_timeout_s`
+- `client_mic_command`
+- `killswitch_fallback_chord`
+- `killswitch_esc_window_s`
+- `killswitch_esc_hold_s`
+- `killswitch_preempt_threshold_px`
+- `voice_frame_ms`
+- `voice_interruption_budget_ms`
+- `voice_live_audio_streaming_enabled`
+- `voice_transcriber_stack`
+- `voice_endpointing`
+- `matrix_snapshot_age_guess_ms`
+- `matrix_privileged_input_reader`
+- `matrix_x11_warning_acknowledged`
+- `realtime_session_limit_s`
+- `realtime_expiry_margin_s`
+- `realtime_hybrid_enabled`
+- `local_voice_wer_threshold`
+- `local_voice_spoken_replies_enabled`
+- `onboarding_stop_budget_ms`
+- `e2e_fixture_host`
+- `e2e_fixture_port`
+- `e2e_fixture_root`
+- `e2e_compositor`
+- `drive_task_run_log`
+- `game_proof_stop_budget_ms`
+- `game_proof_sustained_actions`
+- `install_desktop_env`
+<!-- /GENERATED -->
+
+The environment names the build accepts:
+
+<!-- GENERATED:env-names -->
+- `SNOWFALL_AX_ELEMENT_CAP`
+- `SNOWFALL_BRAIN_COMMAND`
+- `SNOWFALL_BUDGET_MAX_CONSECUTIVE_FAILURES`
+- `SNOWFALL_BUDGET_MAX_REPLANS`
+- `SNOWFALL_BUDGET_MAX_STEPS`
+- `SNOWFALL_CLIENT_MIC_CHUNK_MS`
+- `SNOWFALL_CLIENT_MIC_COMMAND`
+- `SNOWFALL_CLIENT_PORTAL_TIMEOUT_S`
+- `SNOWFALL_CLIENT_PTT_BINDING`
+- `SNOWFALL_COMMAND_FRESHNESS_WINDOW_MS`
+- `SNOWFALL_CONFIRM_PROMPT_TIMEOUT_S`
+- `SNOWFALL_DECIDER_ENABLED`
+- `SNOWFALL_DRIVE_TASK_RUN_LOG`
+- `SNOWFALL_E2E_COMPOSITOR`
+- `SNOWFALL_E2E_FIXTURE_HOST`
+- `SNOWFALL_E2E_FIXTURE_PORT`
+- `SNOWFALL_E2E_FIXTURE_ROOT`
+- `SNOWFALL_FRAME_FPS_DESKTOP`
+- `SNOWFALL_FRAME_FPS_GAME`
+- `SNOWFALL_FRAME_FPS_LIVE`
+- `SNOWFALL_FRAME_KEYFRAME_INTERVAL_S`
+- `SNOWFALL_FRAME_LONGEST_EDGE`
+- `SNOWFALL_FRAME_MATERIAL_DIFF`
+- `SNOWFALL_GAME_PROOF_STOP_BUDGET_MS`
+- `SNOWFALL_GAME_PROOF_SUSTAINED_ACTIONS`
+- `SNOWFALL_GATE_CONFIRM_EXPIRY_S`
+- `SNOWFALL_GATE_TIMEOUT_S`
+- `SNOWFALL_HEARTBEAT_INTERVAL_S`
+- `SNOWFALL_HEARTBEAT_MISSED_LIMIT`
+- `SNOWFALL_HOST`
+- `SNOWFALL_HUGR_GATE_URL`
+- `SNOWFALL_INSTALL_DESKTOP_ENV`
+- `SNOWFALL_INSTALL_TOKEN`
+- `SNOWFALL_INSTANT_COMMANDS_ENABLED`
+- `SNOWFALL_JOURNAL_LOCATION`
+- `SNOWFALL_KILLSWITCH_ESC_HOLD_S`
+- `SNOWFALL_KILLSWITCH_ESC_WINDOW_S`
+- `SNOWFALL_KILLSWITCH_FALLBACK_CHORD`
+- `SNOWFALL_KILLSWITCH_PREEMPT_THRESHOLD_PX`
+- `SNOWFALL_LOCAL_VOICE_SPOKEN_REPLIES_ENABLED`
+- `SNOWFALL_LOCAL_VOICE_WER_THRESHOLD`
+- `SNOWFALL_LOG_LOCATION`
+- `SNOWFALL_LOOP_HASH_REPEAT_LIMIT`
+- `SNOWFALL_MATRIX_PRIVILEGED_INPUT_READER`
+- `SNOWFALL_MATRIX_SNAPSHOT_AGE_GUESS_MS`
+- `SNOWFALL_MATRIX_X11_WARNING_ACKNOWLEDGED`
+- `SNOWFALL_MCP_ALLOW_NONLOOPBACK`
+- `SNOWFALL_MCP_HOST`
+- `SNOWFALL_MCP_PORT`
+- `SNOWFALL_MCP_TLS_CERT`
+- `SNOWFALL_MCP_TLS_KEY`
+- `SNOWFALL_MCP_TOKEN`
+- `SNOWFALL_MODE`
+- `SNOWFALL_MODE_PLAN_TTL_S`
+- `SNOWFALL_ONBOARDING_STOP_BUDGET_MS`
+- `SNOWFALL_PAUSE_ORDER`
+- `SNOWFALL_PORT`
+- `SNOWFALL_PROBE_BUDGET_S`
+- `SNOWFALL_PROVIDER_BUDGET_DECIDER_MS`
+- `SNOWFALL_PROVIDER_BUDGET_PLANNER_MS`
+- `SNOWFALL_PROVIDER_BUDGET_REALTIME_MS`
+- `SNOWFALL_PROVIDER_BUDGET_TRANSCRIBER_MS`
+- `SNOWFALL_PROVIDER_DECIDER`
+- `SNOWFALL_PROVIDER_DECIDER_ENDPOINT`
+- `SNOWFALL_PROVIDER_KEYRING_SERVICE`
+- `SNOWFALL_PROVIDER_PLANNER`
+- `SNOWFALL_PROVIDER_PLANNER_ENDPOINT`
+- `SNOWFALL_PROVIDER_PREFERRED_CAPABILITIES`
+- `SNOWFALL_PROVIDER_REALTIME`
+- `SNOWFALL_PROVIDER_REALTIME_ENDPOINT`
+- `SNOWFALL_PROVIDER_REQUIRED_CAPABILITIES`
+- `SNOWFALL_PROVIDER_TIMEOUT_S`
+- `SNOWFALL_PROVIDER_TRANSCRIBER`
+- `SNOWFALL_PROVIDER_TRANSCRIBER_ENDPOINT`
+- `SNOWFALL_REALTIME_EXPIRY_MARGIN_S`
+- `SNOWFALL_REALTIME_HYBRID_ENABLED`
+- `SNOWFALL_REALTIME_SESSION_LIMIT_S`
+- `SNOWFALL_RULEBOOK_SEND_COUNTDOWN_S`
+- `SNOWFALL_RUN_LOG_LOCATION`
+- `SNOWFALL_VERIFY_POLL_S`
+- `SNOWFALL_VERIFY_QUIESCENCE_S`
+- `SNOWFALL_VERIFY_SETTLE_TIMEOUT_S`
+- `SNOWFALL_VOICE_ENDPOINTING`
+- `SNOWFALL_VOICE_FRAME_MS`
+- `SNOWFALL_VOICE_INTERRUPTION_BUDGET_MS`
+- `SNOWFALL_VOICE_LIVE_AUDIO_STREAMING_ENABLED`
+- `SNOWFALL_VOICE_TRANSCRIBER_STACK`
+<!-- /GENERATED -->
+
+## The guided first task
+
+With onboarding complete, ask SnowFall to do the guided fixture task
+from the bench corpus (BENCHMARKS.md): it negotiates, reads a frame,
+takes an accessibility snapshot, plans, asks you to confirm, acts,
+and tears down. If you stall anywhere following this guide, that is
+a documentation defect — the SF-046 stranger test logs stalls
+exactly that way.
