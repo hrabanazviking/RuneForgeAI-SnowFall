@@ -1156,3 +1156,20 @@ Acceptance tests:
 - Final smoke test: the exact release packages, installed fresh, pass the Slice 37 battery, one voice task from Wave 5, one Background task and one Drive task from Wave 6, and the stop battery from Slice 39 — the whole product, as shipped, in one run.
 
 *End of Part B. Waves 5–8 complete the roadmap: voice and providers make SnowFall live, companion and modes make it trustworthy at the seat, proof makes its claims measured, and ship-shape makes it something a stranger can install, audit, and keep.*
+
+## Wave 9 — VR (appended 2026-12-15, Volmarr's commission)
+
+SnowFall gains PCVR support through SteamVR: a virtual, code-only headset the
+agent "wears" — SnowFall's own OpenVR driver presenting simulated mainstream
+headsets, Meta Quest 3 (PCVR) first. Full design: docs/VR-DESIGN.md.
+
+- **SF-050 — SteamVR driver harness.** The OpenVR driver (null-headset pattern);
+  headset-profile library in config (Quest 3 PCVR first); identity probe battery.
+- **SF-051 — VR perception.** Driver eye-texture tap into the capture pipeline;
+  pose telemetry; frame budgets.
+- **SF-052 — VR actuation.** Pose/button injection through the ten-gate lane;
+  stop freezes pose and releases controllers, measured.
+- **SF-053 — VR profile and Gate classes.** VR action classes under Hugr Gate;
+  modes binding.
+- **SF-054 — VR proof.** A SteamVR sample application driven end-to-end;
+  SF-Bench VR family; claims graded. Real VR worlds are a separate commission.
