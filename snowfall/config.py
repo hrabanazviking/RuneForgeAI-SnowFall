@@ -177,6 +177,8 @@ class Config:
     speed_battery_repeats: int = 5
     speed_snapshot_elements: int = 600
     speed_store_location: str = ""
+    packs_enabled: bool = True
+    packs_directory: str = ""
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -339,6 +341,8 @@ _ENV_MAP = {
     "SNOWFALL_SPEED_BATTERY_REPEATS": ("speed_battery_repeats", int),
     "SNOWFALL_SPEED_SNAPSHOT_ELEMENTS": ("speed_snapshot_elements", int),
     "SNOWFALL_SPEED_STORE_LOCATION": ("speed_store_location", str),
+    "SNOWFALL_PACKS_ENABLED": ("packs_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_PACKS_DIRECTORY": ("packs_directory", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -403,6 +407,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["speed"].items():
             if k in spmap2:
                 out[spmap2[k]] = v
+    # SF-062: [packs] section has its own key space.
+    if isinstance(raw.get("packs"), dict):
+        pkmap = {"enabled": "packs_enabled", "directory": "packs_directory"}
+        for k, v in raw["packs"].items():
+            if k in pkmap:
+                out[pkmap[k]] = v
     # SF-060: [motor] section has its own key space.
     if isinstance(raw.get("motor"), dict):
         momap = {"enabled": "motor_enabled", "game_frame_ms": "motor_game_frame_ms", "max_pattern_ms": "motor_max_pattern_ms", "practice_rehearsals": "motor_practice_rehearsals", "arrival_tolerance": "motor_arrival_tolerance", "tracking_tolerance": "motor_tracking_tolerance", "history_per_pattern": "motor_history_per_pattern", "store_location": "motor_store_location"}

@@ -1,0 +1,1377 @@
+{
+ "name": "Office pack",
+ "pack_id": "office",
+ "pack_version": 1,
+ "target_apps": {
+  "dolphin": "24.05",
+  "libreoffice-calc": "24.2",
+  "libreoffice-writer": "24.2",
+  "thunderbird": "128.0"
+ },
+ "version": "1.0",
+ "workflows": [
+  {
+   "consecutive_failures": 0,
+   "demonstrations": 2,
+   "failure_count": 0,
+   "history": [
+    {
+     "changed_conditions": false,
+     "note": "practice pr_1c0bc93e3d28a498",
+     "outcome": "success",
+     "when": 1700001000.0
+    },
+    {
+     "changed_conditions": true,
+     "note": "practice pr_44a9a6b551613cbb",
+     "outcome": "success",
+     "when": 1700001001.0
+    },
+    {
+     "changed_conditions": false,
+     "note": "practice pr_8fb4614fff0cd91d",
+     "outcome": "success",
+     "when": 1700001002.0
+    }
+   ],
+   "hypothesis": false,
+   "name": "open document edit and save as",
+   "parameters": [
+    {
+     "example": "report.odt",
+     "kind": "path",
+     "name": "step1_path",
+     "required": true
+    },
+    {
+     "example": "report-v2.odt",
+     "kind": "path",
+     "name": "step1_destination",
+     "required": true
+    },
+    {
+     "example": "Quarterly notes",
+     "kind": "text",
+     "name": "step2_text",
+     "required": true
+    },
+    {
+     "example": "report-v2.odt",
+     "kind": "path",
+     "name": "step3_destination",
+     "required": true
+    },
+    {
+     "example": "report.odt",
+     "kind": "path",
+     "name": "step3_path",
+     "required": true
+    }
+   ],
+   "practice_runs": [
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.051,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_1c0bc93e3d28a498",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "open",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "type",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 4,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001000.0,
+     "workflow_id": "wf_41a136cb39be80ef"
+    },
+    {
+     "changed_conditions": true,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.033,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_44a9a6b551613cbb",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "open",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "type",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 4,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001001.0,
+     "workflow_id": "wf_41a136cb39be80ef"
+    },
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.031,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_8fb4614fff0cd91d",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "open",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "type",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 4,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001002.0,
+     "workflow_id": "wf_41a136cb39be80ef"
+    }
+   ],
+   "provenance": {
+    "app_versions": {
+     "libreoffice-writer": "24.2"
+    },
+    "demonstrator": "sf062-pack-forge",
+    "first_when": 1700000000.0,
+    "last_when": 1700000001.0,
+    "trace_ids": [
+     "tr_21cf604bd60e81b3",
+     "tr_e5987b4d31f873ed"
+    ]
+   },
+   "revisions": [],
+   "standing": "trusted",
+   "steps": [
+    {
+     "action": "open",
+     "arguments": {},
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "libreoffice-writer",
+      "Writer",
+      "menu",
+      "File Menu",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "select",
+     "arguments": {
+      "destination": {
+       "param": "step1_destination"
+      },
+      "path": {
+       "param": "step1_path"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "libreoffice-writer",
+      "Writer",
+      "button",
+      "Open",
+      [
+       "File Menu"
+      ],
+      0
+     ]
+    },
+    {
+     "action": "type",
+     "arguments": {
+      "text": {
+       "param": "step2_text"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "libreoffice-writer",
+      "Writer",
+      "textbox",
+      "Body",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "select",
+     "arguments": {
+      "destination": {
+       "param": "step3_destination"
+      },
+      "path": {
+       "param": "step3_path"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "libreoffice-writer",
+      "Writer",
+      "button",
+      "Save As",
+      [
+       "File Menu"
+      ],
+      0
+     ]
+    },
+    {
+     "action": "confirm",
+     "arguments": {},
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "libreoffice-writer",
+      "Writer",
+      "button",
+      "Save",
+      [],
+      0
+     ]
+    }
+   ],
+   "success_count": 3,
+   "summary": "open document edit and save as: 5 steps (open, select, type, select, confirm); standing trusted; 2 demonstration(s); 3 run success(es), 0 failure(s); 3 practice run(s); 0 revision(s).",
+   "task": "open document edit and save as",
+   "workflow_id": "wf_41a136cb39be80ef"
+  },
+  {
+   "consecutive_failures": 0,
+   "demonstrations": 2,
+   "failure_count": 0,
+   "history": [
+    {
+     "changed_conditions": false,
+     "note": "practice pr_b7127ec0e5f8a5b8",
+     "outcome": "success",
+     "when": 1700001000.0
+    },
+    {
+     "changed_conditions": true,
+     "note": "practice pr_5b9a46ff794e4bf9",
+     "outcome": "success",
+     "when": 1700001001.0
+    },
+    {
+     "changed_conditions": false,
+     "note": "practice pr_4a1546111439e311",
+     "outcome": "success",
+     "when": 1700001002.0
+    }
+   ],
+   "hypothesis": false,
+   "name": "spreadsheet sum column and export csv",
+   "parameters": [
+    {
+     "example": "budget.ods",
+     "kind": "path",
+     "name": "step1_path",
+     "required": true
+    },
+    {
+     "example": "budget.csv",
+     "kind": "path",
+     "name": "step1_destination",
+     "required": true
+    },
+    {
+     "example": "=SUM(B2:B9)",
+     "kind": "text",
+     "name": "step2_text",
+     "required": true
+    },
+    {
+     "example": "budget.csv",
+     "kind": "path",
+     "name": "step3_destination",
+     "required": true
+    },
+    {
+     "example": "budget.ods",
+     "kind": "path",
+     "name": "step3_path",
+     "required": true
+    }
+   ],
+   "practice_runs": [
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.034,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_b7127ec0e5f8a5b8",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "open",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "type",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 4,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001000.0,
+     "workflow_id": "wf_d67a201322e2eed6"
+    },
+    {
+     "changed_conditions": true,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.031,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_5b9a46ff794e4bf9",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "open",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "type",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 4,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001001.0,
+     "workflow_id": "wf_d67a201322e2eed6"
+    },
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.031,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_4a1546111439e311",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "open",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "type",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 4,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001002.0,
+     "workflow_id": "wf_d67a201322e2eed6"
+    }
+   ],
+   "provenance": {
+    "app_versions": {
+     "libreoffice-calc": "24.2"
+    },
+    "demonstrator": "sf062-pack-forge",
+    "first_when": 1700000000.0,
+    "last_when": 1700000001.0,
+    "trace_ids": [
+     "tr_db11a462efbba720",
+     "tr_9a5f0f3b8830ca69"
+    ]
+   },
+   "revisions": [],
+   "standing": "trusted",
+   "steps": [
+    {
+     "action": "open",
+     "arguments": {},
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "libreoffice-calc",
+      "Calc",
+      "menu",
+      "File Menu",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "select",
+     "arguments": {
+      "destination": {
+       "param": "step1_destination"
+      },
+      "path": {
+       "param": "step1_path"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "libreoffice-calc",
+      "Calc",
+      "button",
+      "Open",
+      [
+       "File Menu"
+      ],
+      0
+     ]
+    },
+    {
+     "action": "type",
+     "arguments": {
+      "text": {
+       "param": "step2_text"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "libreoffice-calc",
+      "Calc",
+      "cell",
+      "A1",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "select",
+     "arguments": {
+      "destination": {
+       "param": "step3_destination"
+      },
+      "path": {
+       "param": "step3_path"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "libreoffice-calc",
+      "Calc",
+      "button",
+      "Export As CSV",
+      [
+       "File Menu"
+      ],
+      0
+     ]
+    },
+    {
+     "action": "confirm",
+     "arguments": {},
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "libreoffice-calc",
+      "Calc",
+      "button",
+      "Export",
+      [],
+      0
+     ]
+    }
+   ],
+   "success_count": 3,
+   "summary": "spreadsheet sum column and export csv: 5 steps (open, select, type, select, confirm); standing trusted; 2 demonstration(s); 3 run success(es), 0 failure(s); 3 practice run(s); 0 revision(s).",
+   "task": "spreadsheet sum column and export csv",
+   "workflow_id": "wf_d67a201322e2eed6"
+  },
+  {
+   "consecutive_failures": 0,
+   "demonstrations": 2,
+   "failure_count": 0,
+   "history": [
+    {
+     "changed_conditions": false,
+     "note": "practice pr_e9877acbf34c435c",
+     "outcome": "success",
+     "when": 1700001000.0
+    },
+    {
+     "changed_conditions": true,
+     "note": "practice pr_64e63904d0e75367",
+     "outcome": "success",
+     "when": 1700001001.0
+    },
+    {
+     "changed_conditions": false,
+     "note": "practice pr_46c7b9c222c98cb6",
+     "outcome": "success",
+     "when": 1700001002.0
+    }
+   ],
+   "hypothesis": false,
+   "name": "triage mail move to folder",
+   "parameters": [
+    {
+     "example": "invoice",
+     "kind": "value",
+     "name": "step0_query",
+     "required": true
+    },
+    {
+     "example": "invoice",
+     "kind": "value",
+     "name": "step1_query",
+     "required": true
+    },
+    {
+     "example": "invoice",
+     "kind": "value",
+     "name": "step2_query",
+     "required": true
+    }
+   ],
+   "practice_runs": [
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.026,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_e9877acbf34c435c",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001000.0,
+     "workflow_id": "wf_1cec8e3650148761"
+    },
+    {
+     "changed_conditions": true,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.025,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_64e63904d0e75367",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001001.0,
+     "workflow_id": "wf_1cec8e3650148761"
+    },
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.024,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_46c7b9c222c98cb6",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001002.0,
+     "workflow_id": "wf_1cec8e3650148761"
+    }
+   ],
+   "provenance": {
+    "app_versions": {
+     "thunderbird": "128.0"
+    },
+    "demonstrator": "sf062-pack-forge",
+    "first_when": 1700000000.0,
+    "last_when": 1700000001.0,
+    "trace_ids": [
+     "tr_5325680960d6c9c9",
+     "tr_efe8aa552f2ebf29"
+    ]
+   },
+   "revisions": [],
+   "standing": "trusted",
+   "steps": [
+    {
+     "action": "select",
+     "arguments": {
+      "query": {
+       "param": "step0_query"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "thunderbird",
+      "Mail",
+      "treeitem",
+      "Inbox",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "select",
+     "arguments": {
+      "query": {
+       "param": "step1_query"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "thunderbird",
+      "Mail",
+      "row",
+      "Message Row",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "select",
+     "arguments": {
+      "query": {
+       "param": "step2_query"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "thunderbird",
+      "Mail",
+      "menu",
+      "Move To",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "confirm",
+     "arguments": {},
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "thunderbird",
+      "Mail",
+      "treeitem",
+      "Finance Folder",
+      [],
+      0
+     ]
+    }
+   ],
+   "success_count": 3,
+   "summary": "triage mail move to folder: 4 steps (select, select, select, confirm); standing trusted; 2 demonstration(s); 3 run success(es), 0 failure(s); 3 practice run(s); 0 revision(s).",
+   "task": "triage mail move to folder",
+   "workflow_id": "wf_1cec8e3650148761"
+  },
+  {
+   "consecutive_failures": 0,
+   "demonstrations": 2,
+   "failure_count": 0,
+   "history": [
+    {
+     "changed_conditions": false,
+     "note": "practice pr_8a04a91df163bd16",
+     "outcome": "success",
+     "when": 1700001000.0
+    },
+    {
+     "changed_conditions": true,
+     "note": "practice pr_a692524ed95aa59a",
+     "outcome": "success",
+     "when": 1700001001.0
+    },
+    {
+     "changed_conditions": false,
+     "note": "practice pr_543f705c218cde07",
+     "outcome": "success",
+     "when": 1700001002.0
+    }
+   ],
+   "hypothesis": false,
+   "name": "move file to archive folder",
+   "parameters": [
+    {
+     "example": "backup.zip",
+     "kind": "path",
+     "name": "step0_filename",
+     "required": true
+    },
+    {
+     "example": "backup.zip",
+     "kind": "path",
+     "name": "step1_filename",
+     "required": true
+    },
+    {
+     "example": "backup.zip",
+     "kind": "path",
+     "name": "step2_filename",
+     "required": true
+    },
+    {
+     "example": "backup.zip",
+     "kind": "path",
+     "name": "step3_filename",
+     "required": true
+    }
+   ],
+   "practice_runs": [
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.031,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_8a04a91df163bd16",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 4,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001000.0,
+     "workflow_id": "wf_30e5ce75633dff42"
+    },
+    {
+     "changed_conditions": true,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.03,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_a692524ed95aa59a",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 4,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001001.0,
+     "workflow_id": "wf_30e5ce75633dff42"
+    },
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.029,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_543f705c218cde07",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 4,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001002.0,
+     "workflow_id": "wf_30e5ce75633dff42"
+    }
+   ],
+   "provenance": {
+    "app_versions": {
+     "dolphin": "24.05"
+    },
+    "demonstrator": "sf062-pack-forge",
+    "first_when": 1700000000.0,
+    "last_when": 1700000001.0,
+    "trace_ids": [
+     "tr_1e27ba011ef750f5",
+     "tr_7cbbb9227545b874"
+    ]
+   },
+   "revisions": [],
+   "standing": "trusted",
+   "steps": [
+    {
+     "action": "select",
+     "arguments": {
+      "filename": {
+       "param": "step0_filename"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "dolphin",
+      "Files",
+      "treeitem",
+      "Downloads",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "select",
+     "arguments": {
+      "filename": {
+       "param": "step1_filename"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "dolphin",
+      "Files",
+      "row",
+      "File Row",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "select",
+     "arguments": {
+      "filename": {
+       "param": "step2_filename"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "dolphin",
+      "Files",
+      "button",
+      "Cut",
+      [
+       "Edit Menu"
+      ],
+      0
+     ]
+    },
+    {
+     "action": "select",
+     "arguments": {
+      "filename": {
+       "param": "step3_filename"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "dolphin",
+      "Files",
+      "treeitem",
+      "Archive",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "confirm",
+     "arguments": {},
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "dolphin",
+      "Files",
+      "button",
+      "Paste",
+      [],
+      0
+     ]
+    }
+   ],
+   "success_count": 3,
+   "summary": "move file to archive folder: 5 steps (select, select, select, select, confirm); standing trusted; 2 demonstration(s); 3 run success(es), 0 failure(s); 3 practice run(s); 0 revision(s).",
+   "task": "move file to archive folder",
+   "workflow_id": "wf_30e5ce75633dff42"
+  }
+ ]
+}
