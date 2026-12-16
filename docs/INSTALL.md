@@ -328,6 +328,13 @@ address is configuration only. The config keys the build accepts:
 - `moving_image_require_proof`
 - `moving_image_min_confidence`
 - `moving_image_max_results`
+- `creative_enabled`
+- `creative_require_proof`
+- `creative_min_confidence`
+- `creative_max_results`
+- `creative_max_duration_s`
+- `creative_max_frames`
+- `creative_duration_tolerance_s`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -379,6 +386,13 @@ The environment names the build accepts:
 - `SNOWFALL_CLIPBOARD_RESTORE_PRIOR`
 - `SNOWFALL_COMMAND_FRESHNESS_WINDOW_MS`
 - `SNOWFALL_CONFIRM_PROMPT_TIMEOUT_S`
+- `SNOWFALL_CREATIVE_DURATION_TOLERANCE_S`
+- `SNOWFALL_CREATIVE_ENABLED`
+- `SNOWFALL_CREATIVE_MAX_DURATION_S`
+- `SNOWFALL_CREATIVE_MAX_FRAMES`
+- `SNOWFALL_CREATIVE_MAX_RESULTS`
+- `SNOWFALL_CREATIVE_MIN_CONFIDENCE`
+- `SNOWFALL_CREATIVE_REQUIRE_PROOF`
 - `SNOWFALL_DECIDER_ENABLED`
 - `SNOWFALL_DRIVE_TASK_RUN_LOG`
 - `SNOWFALL_E2E_COMPOSITOR`
