@@ -1232,3 +1232,7 @@ Design: docs/LEARNING-DESIGN.md (commissioned by Volmarr 2026-12-15 evening). Bu
 - **SF-085 — Path understanding.** Paths as first-class things (shape, cost, branches, blockages): followed, rejoined after divergence, re-planned, recorded into the Atlas. Claims: C-216.
 - **SF-086 — 3D understanding.** Objects as volumes (faces, orientation, occlusion), scenes in three axes; serves flat-screen 3D and VR (Wave 9); graded in 3D terms, never flattened. Claims: C-217.
 - **SF-087 — Physics.** A working physics engine + knowledge (gravity, projectiles, momentum, collision, friction, bounce) grounding SF-084's predictions with assumptions stated openly; physics vetoes implausible perception. Claims: C-218.
+
+### Wave 10 addendum VIII — Vector graphics (commissioned 2026-12-15, same evening)
+
+- **SF-088 — Vector graphics.** Dual awareness: visual (paths, nodes, Beziers, strokes, fills, gradients, path operations through SF-083's shapes) and structural (a vector file - SVG above all - read as the exact geometry it describes, as data). Skills: creating/editing in vector editors (node editing, path operations, tracing, type on a path); structural edits verified structurally, visual results verified visually. Claims: C-219.
