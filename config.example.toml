@@ -479,3 +479,23 @@ poll_interval_ms = 5.0
 require_readback_proof = true
 fast_lane = true
 default_profile = "xbox-style"
+
+[mouse]
+# SF-068 Mouse mastery (C-199): plausible minimum-jerk trajectories
+# with acceleration and settling, precision landing graded by
+# first-touch hit rate, deliberate hover, drag paths that hold their
+# object, honesty across DPI/acceleration/mixed scaling, speed only
+# against SF-061 baselines.
+enabled = true
+step_ms = 8.0
+fitts_a_ms = 50.0
+fitts_b_ms = 120.0
+min_duration_ms = 40.0
+max_duration_ms = 2000.0
+curvature = 0.08
+tolerance_px = 2.0
+require_proof = true
+drag_slowdown = 1.5
+hover_default_ms = 600.0
+default_accel = "flat"
+compensate_accel = true

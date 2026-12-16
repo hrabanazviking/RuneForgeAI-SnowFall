@@ -205,6 +205,19 @@ class Config:
     gamepad_require_readback_proof: bool = True
     gamepad_fast_lane: bool = True
     gamepad_default_profile: str = "xbox-style"
+    mouse_enabled: bool = True
+    mouse_step_ms: float = 8.0
+    mouse_fitts_a_ms: float = 50.0
+    mouse_fitts_b_ms: float = 120.0
+    mouse_min_duration_ms: float = 40.0
+    mouse_max_duration_ms: float = 2000.0
+    mouse_curvature: float = 0.08
+    mouse_tolerance_px: float = 2.0
+    mouse_require_proof: bool = True
+    mouse_drag_slowdown: float = 1.5
+    mouse_hover_default_ms: float = 600.0
+    mouse_default_accel: str = "flat"
+    mouse_compensate_accel: bool = True
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -395,6 +408,19 @@ _ENV_MAP = {
     "SNOWFALL_GAMEPAD_REQUIRE_READBACK_PROOF": ("gamepad_require_readback_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_GAMEPAD_FAST_LANE": ("gamepad_fast_lane", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_GAMEPAD_DEFAULT_PROFILE": ("gamepad_default_profile", str),
+    "SNOWFALL_MOUSE_ENABLED": ("mouse_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_MOUSE_STEP_MS": ("mouse_step_ms", float),
+    "SNOWFALL_MOUSE_FITTS_A_MS": ("mouse_fitts_a_ms", float),
+    "SNOWFALL_MOUSE_FITTS_B_MS": ("mouse_fitts_b_ms", float),
+    "SNOWFALL_MOUSE_MIN_DURATION_MS": ("mouse_min_duration_ms", float),
+    "SNOWFALL_MOUSE_MAX_DURATION_MS": ("mouse_max_duration_ms", float),
+    "SNOWFALL_MOUSE_CURVATURE": ("mouse_curvature", float),
+    "SNOWFALL_MOUSE_TOLERANCE_PX": ("mouse_tolerance_px", float),
+    "SNOWFALL_MOUSE_REQUIRE_PROOF": ("mouse_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_MOUSE_DRAG_SLOWDOWN": ("mouse_drag_slowdown", float),
+    "SNOWFALL_MOUSE_HOVER_DEFAULT_MS": ("mouse_hover_default_ms", float),
+    "SNOWFALL_MOUSE_DEFAULT_ACCEL": ("mouse_default_accel", str),
+    "SNOWFALL_MOUSE_COMPENSATE_ACCEL": ("mouse_compensate_accel", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
 }
 
 def _from_file(path: Path) -> dict:
@@ -489,6 +515,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["gamepad"].items():
             if k in gpmap:
                 out[gpmap[k]] = v
+    # SF-068: [mouse] section has its own key space.
+    if isinstance(raw.get("mouse"), dict):
+        momap = {"enabled": "mouse_enabled", "step_ms": "mouse_step_ms", "fitts_a_ms": "mouse_fitts_a_ms", "fitts_b_ms": "mouse_fitts_b_ms", "min_duration_ms": "mouse_min_duration_ms", "max_duration_ms": "mouse_max_duration_ms", "curvature": "mouse_curvature", "tolerance_px": "mouse_tolerance_px", "require_proof": "mouse_require_proof", "drag_slowdown": "mouse_drag_slowdown", "hover_default_ms": "mouse_hover_default_ms", "default_accel": "mouse_default_accel", "compensate_accel": "mouse_compensate_accel"}
+        for k, v in raw["mouse"].items():
+            if k in momap:
+                out[momap[k]] = v
     # SF-062: [packs] section has its own key space.
     if isinstance(raw.get("packs"), dict):
         pkmap = {"enabled": "packs_enabled", "directory": "packs_directory"}
