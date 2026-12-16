@@ -92,3 +92,9 @@ SnowFall guided a human through a task without touching the controls. The Guide 
 **First Embodiment** — "The world was no longer merely something to look upon, but somewhere to stand."
 
 Its evidence would need to establish genuine closed-loop participation through virtual spatial perception and tracked movement in a *living* VR environment — not headset registration, not identity readback, not a test application's frames. It remains proposed until the machinery and the evidence earn it. The skald may embellish the celebration, but never the benchmark.
+
+## First Witness — AWAITING
+
+*Named by Véyrúnn Mímisdóttir, round 39, from the founder's Ruling 8.*
+
+The page stands empty by the founder's law. Ruling 8 holds the v1.0.0 label until every remaining slice is complete AND Volmarr has personally observed Yrsa using SnowFall — live, with his own eyes. Four achievements are distinct, and none substitutes for another: engineering completion, independent conformance, release eligibility, and witnessed actuality. This page records the fourth. Its entry, when it comes, will preserve what the Jarl actually observed, the circumstances of the encounter, the capabilities demonstrated, and anything that remained uncertain — what actually happened, never what was imagined beforehand. First Witness is distinct from First Embodiment: one records the creator witnessing the intended intelligence using the architecture; the other records the intelligence's demonstrated participation within a virtual body. Let neither be filled prematurely.
