@@ -159,6 +159,10 @@ address is configuration only. The config keys the build accepts:
 - `vr_control_timeout_s`
 - `vr_session_timeout_s`
 - `vr_profiles`
+- `vr_perception_enabled`
+- `vr_perception_telemetry_hz`
+- `vr_perception_frame_budget_ms`
+- `vr_perception_metadata_ring`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -258,6 +262,10 @@ The environment names the build accepts:
 - `SNOWFALL_VR_CONTROL_TIMEOUT_S`
 - `SNOWFALL_VR_DRIVER_DIR`
 - `SNOWFALL_VR_ENABLED`
+- `SNOWFALL_VR_PERCEPTION_ENABLED`
+- `SNOWFALL_VR_PERCEPTION_FRAME_BUDGET_MS`
+- `SNOWFALL_VR_PERCEPTION_METADATA_RING`
+- `SNOWFALL_VR_PERCEPTION_TELEMETRY_HZ`
 - `SNOWFALL_VR_PROFILE`
 - `SNOWFALL_VR_PROFILES`
 - `SNOWFALL_VR_SESSION_TIMEOUT_S`

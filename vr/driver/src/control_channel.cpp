@@ -6,6 +6,7 @@
 #include "control_channel.h"
 
 #include <cerrno>
+#include <cstdio>
 #include <cmath>
 #include <cstring>
 #include <sys/socket.h>
@@ -98,6 +99,8 @@ bool ControlChannel::Start( const std::string &socketPath, const std::string &pr
         ::unlink( m_socketPath.c_str() );
         return false;
     }
+    m_startedAt = std::chrono::steady_clock::now();
+    m_started = true;
     m_running = true;
     m_thread = std::thread( &ControlChannel::ListenLoop, this );
     return true;
@@ -161,6 +164,34 @@ std::string ControlChannel::HandleLine( const std::string &line )
     {
         return "{\"ok\":true,\"reply\":\"pong\",\"profile\":\"" + m_profileName + "\"}";
     }
+    if ( cmd == "get_pose" )
+    {
+        std::string device;
+        if ( !ExtractString( line, "device", device ) )
+            return "{\"ok\":false,\"error\":\"missing device\"}";
+        if ( device != "hmd" && device != "left" && device != "right" )
+            return "{\"ok\":false,\"error\":\"unknown device\"}";
+        PoseState pose = GetPose( device );
+        char buf[ 512 ];
+        std::snprintf( buf, sizeof( buf ),
+            "{\"ok\":true,\"device\":\"%s\",\"valid\":%s,"
+            "\"position\":[%.17g,%.17g,%.17g],\"rotation\":[%.17g,%.17g,%.17g,%.17g]}",
+            device.c_str(), pose.valid ? "true" : "false",
+            pose.position[ 0 ], pose.position[ 1 ], pose.position[ 2 ],
+            pose.rotation[ 0 ], pose.rotation[ 1 ], pose.rotation[ 2 ], pose.rotation[ 3 ] );
+        return std::string( buf );
+    }
+    if ( cmd == "get_telemetry" )
+    {
+        char buf[ 256 ];
+        std::snprintf( buf, sizeof( buf ),
+            "{\"ok\":true,\"pose_serves\":%llu,\"pose_requests\":%llu,"
+            "\"uptime_s\":%.6f,\"started_mono_s\":%.6f}",
+            static_cast<unsigned long long>( PoseServes() ),
+            static_cast<unsigned long long>( PoseServes() ),
+            UptimeSeconds(), StartedMonoSeconds() );
+        return std::string( buf );
+    }
     if ( cmd == "set_pose" )
     {
         std::string device;
@@ -204,6 +235,18 @@ PoseState ControlChannel::GetPose( const std::string &device ) const
 bool ControlChannel::HasPose( const std::string &device ) const
 {
     return GetPose( device ).valid;
+}
+
+double ControlChannel::UptimeSeconds() const
+{
+    if ( !m_started ) return 0.0;
+    return std::chrono::duration<double>( std::chrono::steady_clock::now() - m_startedAt ).count();
+}
+
+double ControlChannel::StartedMonoSeconds() const
+{
+    if ( !m_started ) return 0.0;
+    return std::chrono::duration<double>( m_startedAt.time_since_epoch() ).count();
 }
 
 } // namespace snowfall_vr
