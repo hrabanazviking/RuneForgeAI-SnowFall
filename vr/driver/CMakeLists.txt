@@ -23,9 +23,10 @@ add_library(driver_snowfall_vr SHARED
     src/controller_driver.cpp
     src/driver_settings.cpp
     src/control_channel.cpp
+    src/frame_tap.cpp
 )
 target_include_directories(driver_snowfall_vr PRIVATE ${OPENVR_INCLUDE_DIR} src)
-target_link_libraries(driver_snowfall_vr PRIVATE pthread)
+target_link_libraries(driver_snowfall_vr PRIVATE pthread dl)
 set_target_properties(driver_snowfall_vr PROPERTIES
     OUTPUT_NAME "driver_snowfall_vr"
     PREFIX ""

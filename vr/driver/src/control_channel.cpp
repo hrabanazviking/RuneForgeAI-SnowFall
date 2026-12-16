@@ -111,6 +111,28 @@ bool ControlChannel::Start( const std::string &socketPath, const std::string &pr
     m_profileName = profileName;
     if ( m_socketPath.empty() || m_socketPath.size() >= 100 ) return false;
 
+    // SF-054 guard: a second process loading this driver (the
+    // compositor, for the virtual display) must not unlink and steal
+    // the live channel from the process that owns it. If a live
+    // listener already answers on the socket, run detached: no
+    // listener, no unlink, poses stay with the owning process.
+    {
+        int probe = ::socket( AF_UNIX, SOCK_STREAM, 0 );
+        if ( probe >= 0 )
+        {
+            sockaddr_un addr {};
+            addr.sun_family = AF_UNIX;
+            std::strncpy( addr.sun_path, m_socketPath.c_str(), sizeof( addr.sun_path ) - 1 );
+            if ( ::connect( probe, reinterpret_cast<sockaddr *>( &addr ), sizeof( addr ) ) == 0 )
+            {
+                ::close( probe );
+                m_attached = true;
+                return true;
+            }
+            ::close( probe );
+        }
+    }
+
     m_listenFd = ::socket( AF_UNIX, SOCK_STREAM, 0 );
     if ( m_listenFd < 0 ) return false;
 

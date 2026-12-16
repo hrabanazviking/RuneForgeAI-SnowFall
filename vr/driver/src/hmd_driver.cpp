@@ -63,7 +63,17 @@ vr::EVRInitError HmdDriver::Activate( uint32_t objectId )
     vr::VRProperties()->SetFloatProperty( container, vr::Prop_DisplayFrequency_Float, m_settings.displayFrequency );
     vr::VRProperties()->SetFloatProperty( container, vr::Prop_SecondsFromVsyncToPhotons_Float,
                                           m_settings.displayFrequency > 0.0f ? 1.0f / m_settings.displayFrequency : 0.011f );
-    vr::VRProperties()->SetBoolProperty( container, vr::Prop_HasDisplayComponent_Bool, true );
+    // SF-054: no display component is claimed - this headset is a
+    // virtual display only. Claiming a display component makes the
+    // compositor attempt a direct-mode DRM lease for a display that
+    // does not exist (VRInitError_Compositor_CannotDRMLeaseDisplay,
+    // observed live 2026-12-15); the virtual display component is
+    // the compositor's road to this driver. The IVRDisplayComponent
+    // interface is still served (render size, projection, viewport)
+    // for vrserver's own queries.
+    vr::VRProperties()->SetBoolProperty( container, vr::Prop_HasDisplayComponent_Bool, false );
+    vr::VRProperties()->SetBoolProperty( container, vr::Prop_HasVirtualDisplayComponent_Bool, true );
+    m_tap.Configure( m_settings.controlSocket, m_settings.renderWidth, m_settings.renderHeight, m_settings.displayFrequency );
     vr::VRProperties()->SetBoolProperty( container, vr::Prop_ContainsProximitySensor_Bool, false );
     vr::VRProperties()->SetBoolProperty( container, vr::Prop_DeviceCanPowerOff_Bool, true );
     vr::VRProperties()->SetStringProperty( container, vr::Prop_RegisteredDeviceType_String,
@@ -78,6 +88,8 @@ void *HmdDriver::GetComponent( const char *componentNameAndVersion )
 {
     if ( std::strcmp( componentNameAndVersion, vr::IVRDisplayComponent_Version ) == 0 )
         return static_cast<vr::IVRDisplayComponent *>( this );
+    if ( std::strcmp( componentNameAndVersion, vr::IVRVirtualDisplay_Version ) == 0 )
+        return static_cast<vr::IVRVirtualDisplay *>( this );
     return nullptr;
 }
 
@@ -144,6 +156,22 @@ vr::DistortionCoordinates_t HmdDriver::ComputeDistortion( vr::EVREye, float u, f
     out.rfGreen[ 0 ] = u; out.rfGreen[ 1 ] = v;
     out.rfBlue[ 0 ] = u;  out.rfBlue[ 1 ] = v;
     return out;
+}
+
+void HmdDriver::Present( const vr::PresentInfo_t *pPresentInfo, uint32_t )
+{
+    if ( !pPresentInfo ) return;
+    m_tap.OnPresent( static_cast<uint64_t>( pPresentInfo->backbufferTextureHandle ),
+                     pPresentInfo->nFrameId, pPresentInfo->flVSyncTimeInSeconds );
+}
+
+void HmdDriver::WaitForPresent() { m_tap.WaitForPresent(); }
+
+bool HmdDriver::GetTimeSinceLastVsync( float *pfSecondsSinceLastVsync, uint64_t *pulFrameCounter )
+{
+    if ( pfSecondsSinceLastVsync ) *pfSecondsSinceLastVsync = static_cast<float>( m_tap.SecondsSinceLastPresent() );
+    if ( pulFrameCounter ) *pulFrameCounter = m_tap.FrameCounter();
+    return true;
 }
 
 bool HmdDriver::ComputeInverseDistortion( vr::HmdVector2_t *result, vr::EVREye, uint32_t, float u, float v )

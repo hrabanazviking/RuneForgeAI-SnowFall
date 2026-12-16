@@ -58,6 +58,28 @@ def build_driver(repo_root, build_dir, steamvr_home=None, jobs=4):
     }
 
 
+def build_sample_app(repo_root, build_dir, steamvr_home=None, jobs=4):
+    """SF-054: configure + build the VR sample application (the
+    hellovr-class proof app). Returns a dict with the build dir and
+    the executable path (or None when no SteamVR home is known)."""
+    source = Path(repo_root) / "vr" / "sample_app"
+    if not (source / "CMakeLists.txt").is_file():
+        raise RuntimeError(f"VR sample app sources not found under {source}")
+    build_dir = Path(build_dir)
+    build_dir.mkdir(parents=True, exist_ok=True)
+    configure = ["cmake", "-S", str(source), "-B", str(build_dir), "-DCMAKE_BUILD_TYPE=Release"]
+    if steamvr_home:
+        configure.append(f"-DSTEAMVR_HOME={steamvr_home}")
+    log = []
+    for command in (configure, ["cmake", "--build", str(build_dir), "-j", str(jobs)]):
+        result = subprocess.run(command, capture_output=True, text=True, timeout=600)
+        log.append(result.stdout + result.stderr)
+        if result.returncode != 0:
+            raise RuntimeError("VR sample app build failed:\n" + "\n".join(log)[-4000:])
+    app = build_dir / "bin" / "snowfall_vr_sample_app"
+    return {"build_dir": build_dir, "app": app if app.is_file() else None, "log": "\n".join(log)}
+
+
 def assemble_driver_dir(repo_root, library, dest_dir, profile, control_socket=""):
     """Assemble (or refresh) the loadable driver directory for a
     profile: manifest, library, rendered settings, input profile."""

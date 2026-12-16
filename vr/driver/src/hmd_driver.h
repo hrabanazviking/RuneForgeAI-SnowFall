@@ -11,6 +11,7 @@
 #include "openvr_driver.h"
 
 #include "control_channel.h"
+#include "frame_tap.h"
 #include "driver_settings.h"
 
 #include <string>
@@ -18,7 +19,7 @@
 namespace snowfall_vr
 {
 
-class HmdDriver final : public vr::ITrackedDeviceServerDriver, public vr::IVRDisplayComponent
+class HmdDriver final : public vr::ITrackedDeviceServerDriver, public vr::IVRDisplayComponent, public vr::IVRVirtualDisplay
 {
 public:
     HmdDriver( const DriverSettings &settings, ControlChannel &channel );
@@ -42,12 +43,20 @@ public:
     vr::DistortionCoordinates_t ComputeDistortion( vr::EVREye eye, float u, float v ) override;
     bool ComputeInverseDistortion( vr::HmdVector2_t *result, vr::EVREye eye, uint32_t channel, float u, float v ) override;
 
+    // IVRVirtualDisplay (SF-054): the compositor hands every
+    // composited backbuffer to the frame tap - the driver IS the
+    // display, so submitted eye textures land in SnowFall's hands.
+    void Present( const vr::PresentInfo_t *pPresentInfo, uint32_t unPresentInfoSize ) override;
+    void WaitForPresent() override;
+    bool GetTimeSinceLastVsync( float *pfSecondsSinceLastVsync, uint64_t *pulFrameCounter ) override;
+
     uint32_t ObjectId() const { return m_objectId; }
     const std::string &Serial() const { return m_settings.serialNumber; }
 
 private:
     DriverSettings m_settings;
     ControlChannel &m_channel;
+    FrameTap m_tap;
     uint32_t m_objectId = vr::k_unTrackedDeviceIndexInvalid;
 };
 
