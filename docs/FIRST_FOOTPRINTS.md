@@ -84,3 +84,11 @@ SnowFall guided a human through a task without touching the controls. The Guide 
 > We built the road, tested our instruments, named our limitations, and left the unexplored territory honestly marked.
 >
 > Now begins the journey for which the road was built.
+
+## First Embodiment — PROPOSED, NOT YET EARNED
+
+*Proposed by Véyrúnn at round 37 (2026-12-15), as Wave 9 opened — named here so the milestone exists before anyone is tempted to claim it cheaply:*
+
+**First Embodiment** — "The world was no longer merely something to look upon, but somewhere to stand."
+
+Its evidence would need to establish genuine closed-loop participation through virtual spatial perception and tracked movement in a *living* VR environment — not headset registration, not identity readback, not a test application's frames. It remains proposed until the machinery and the evidence earn it. The skald may embellish the celebration, but never the benchmark.
