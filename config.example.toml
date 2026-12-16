@@ -256,6 +256,15 @@ actuation_freshness_window_ms = 0.0
 # fast lane (exits and confirm-class actions still go to the Gate).
 # Env: SNOWFALL_VR_GAME_FLAVOURED.
 game_flavoured = false
+# SF-051 frame tap: Unix socket the driver forwards captured eye
+# frames on; "" = derived beside the control socket.
+# Env: SNOWFALL_VR_FRAME_SOCKET / _FRAME_MAX_EDGE / _FRAME_RATE_HZ.
+frame_socket = ""
+# Longest edge (px) of forwarded frames after the tap's downscale;
+# 0 = forward at native size.
+frame_max_edge = 512
+# Per-eye forward rate limit (Hz) at the tap; 0 = unlimited.
+frame_rate_hz = 30.0
 
 # The headset profile library. A profile is the identity the driver
 # presents: model, manufacturer, serial, tracking system, per-eye

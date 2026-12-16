@@ -21,12 +21,16 @@ config overrides it. Per-eye frame intervals and capture-to-delivery
 latencies are measured; the budget report accounts over-budget
 frames and superseded (dropped) frames - nothing is hidden.
 
-HONESTY: no VR application has rendered eye textures yet - that is
-SF-054. Eye frames here come from an EyeFrameSource; the only source
-shipped is SyntheticStereoSource, a NAMED TEST DOUBLE producing
-deterministic synthetic buffers. live_proven for eye textures is
-False everywhere in this slice. Pose telemetry, by contrast, is
-proven against the real driver in the live battery.
+HONESTY: eye frames come from an EyeFrameSource. Two sources ship:
+SyntheticStereoSource, a NAMED TEST DOUBLE producing deterministic
+synthetic buffers, and DriverFrameSource (snowfall/vr/frames.py),
+the real tap: frames a live application submitted to SteamVR, read
+back by the driver that is the display, content-verified from
+pixels by the SF-051 live battery. live_proven is reported per
+source in the budget report - True only when frames actually
+arrived through the driver tap. Driving a real VR title end to
+end remains SF-054. Pose telemetry is proven against the real
+driver in the live battery.
 """
 from __future__ import annotations
 
@@ -93,8 +97,10 @@ class SyntheticStereoSource:
 
 
 class VRPerception:
-    """Stereo perception + pose telemetry for one worn profile."""
-    live_proven = False  # eye textures: no application has rendered yet (SF-054)
+    """Stereo perception + pose telemetry for one worn profile.
+    live_proven follows the source: True only for frames that
+    arrived through the real driver frame tap."""
+    live_proven = False
 
     def __init__(self, config=None, journal=None, pose_client=None, profile=None, source=None):
         self.config = config
@@ -171,6 +177,11 @@ class VRPerception:
         meta = frame.meta()
         meta["eye"] = eye
         meta["source_kind"] = getattr(self.source, "kind", "direct-submit")
+        frame_meta = getattr(self.source, "frame_meta", None)
+        if callable(frame_meta):
+            # SF-051 real source: the OBSERVED pose stamp + tap
+            # stage timings ride the packet metadata (never pixels).
+            meta.update(frame_meta(eye))
         self.metadata_ring.append(meta)
         self.journal.log("vr_frame_meta", json.dumps(meta, sort_keys=True))
         return {"sent": True, "delivered": True, "frame": frame, "meta": meta}
@@ -240,4 +251,5 @@ class VRPerception:
                 "per_eye": per_eye,
                 "source_kind": getattr(self.source, "kind", "direct-submit"),
                 "source_is_test_double": bool(getattr(self.source, "is_test_double", False)),
-                "live_proven": False}
+                "live_proven": bool(getattr(self.source, "kind", "") == "driver-frame-tap"
+                                    and elapsed_frames > 0)}

@@ -79,6 +79,9 @@ class VRSession:
         self.driver_dir = Path(configured_driver_dir).expanduser() if configured_driver_dir else self.state_dir / "driver"
         configured_socket = getattr(config, "vr_control_socket", "") or ""
         self.control_socket = Path(configured_socket).expanduser() if configured_socket else self.state_dir / "snowfall-vr.sock"
+        configured_frame_socket = getattr(config, "vr_frame_socket", "") or ""
+        self.frame_socket = (Path(configured_frame_socket).expanduser() if configured_frame_socket
+                             else self.control_socket.with_name("snowfall-vr-frames.sock"))
         self.build_dir = self.state_dir / "build"
         self.steamvr_home = steamvr_mod.find_steamvr_home(getattr(config, "vr_steamvr_home", "") or "")
         self.info: SessionInfo | None = None
@@ -112,7 +115,10 @@ class VRSession:
         self.state_dir.mkdir(parents=True, exist_ok=True)
         built = build_mod.build_driver(self.root, self.build_dir, steamvr_home=self.steamvr_home)
         build_mod.assemble_driver_dir(self.root, built["library"], self.driver_dir,
-                                      self.profile, control_socket=str(self.control_socket))
+                                      self.profile, control_socket=str(self.control_socket),
+                                      frame_socket=str(self.frame_socket),
+                                      frame_max_edge=int(getattr(self.config, "vr_frame_max_edge", 512)),
+                                      frame_rate_hz=float(getattr(self.config, "vr_frame_rate_hz", 30.0)))
         self._built = True
         self._probe_path = built["probe"]
         return self.driver_dir
@@ -133,7 +139,10 @@ class VRSession:
             # Refresh the rendered identity even on a warm driver dir:
             # the profile in config today is the headset we wear.
             build_mod.assemble_driver_dir(self.root, self.build_dir / "lib" / "driver_snowfall_vr.so",
-                                          self.driver_dir, self.profile, control_socket=str(self.control_socket))
+                                          self.driver_dir, self.profile, control_socket=str(self.control_socket),
+                                          frame_socket=str(self.frame_socket),
+                                          frame_max_edge=int(getattr(self.config, "vr_frame_max_edge", 512)),
+                                          frame_rate_hz=float(getattr(self.config, "vr_frame_rate_hz", 30.0)))
         timeout = float(timeout_s if timeout_s is not None else getattr(self.config, "vr_session_timeout_s", 45.0))
         steamvr_mod.register_driver(self.steamvr_home, self.driver_dir)
         log_path = self.state_dir / "vrserver.log"

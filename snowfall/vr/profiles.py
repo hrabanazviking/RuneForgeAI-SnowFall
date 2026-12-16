@@ -179,7 +179,7 @@ def input_profile_json(profile):
     return json.dumps(doc, indent=4) + "\n"
 
 
-def driver_settings_json(profile, control_socket=""):
+def driver_settings_json(profile, control_socket="", frame_socket="", frame_max_edge=512, frame_rate_hz=30.0):
     """The driver's default.vrsettings content for a profile: the
     identity the native driver reads through IVRSettings at load."""
     doc = {
@@ -198,6 +198,9 @@ def driver_settings_json(profile, control_socket=""):
             "controllerType": profile.controller_type,
             "inputProfilePath": profile.input_profile_path,
             "controlSocket": control_socket,
+            "frameSocket": frame_socket,
+            "frameMaxEdge": int(frame_max_edge),
+            "frameRateHz": float(frame_rate_hz),
         }
     }
     return json.dumps(doc, indent=4) + "\n"

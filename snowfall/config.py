@@ -126,6 +126,9 @@ class Config:
     vr_actuation_stop_budget_ms: float = 100.0
     vr_actuation_freshness_window_ms: float = 0.0
     vr_game_flavoured: bool = False
+    vr_frame_socket: str = ""
+    vr_frame_max_edge: int = 512
+    vr_frame_rate_hz: float = 30.0
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -234,6 +237,9 @@ _ENV_MAP = {
     "SNOWFALL_VR_ACTUATION_STOP_BUDGET_MS": ("vr_actuation_stop_budget_ms", float),
     "SNOWFALL_VR_ACTUATION_FRESHNESS_WINDOW_MS": ("vr_actuation_freshness_window_ms", float),
     "SNOWFALL_VR_GAME_FLAVOURED": ("vr_game_flavoured", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_VR_FRAME_SOCKET": ("vr_frame_socket", str),
+    "SNOWFALL_VR_FRAME_MAX_EDGE": ("vr_frame_max_edge", int),
+    "SNOWFALL_VR_FRAME_RATE_HZ": ("vr_frame_rate_hz", float),
     "SNOWFALL_MATRIX_SNAPSHOT_AGE_GUESS_MS": ("matrix_snapshot_age_guess_ms", float),
     "SNOWFALL_MATRIX_PRIVILEGED_INPUT_READER": ("matrix_privileged_input_reader", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_MATRIX_X11_WARNING_ACKNOWLEDGED": ("matrix_x11_warning_acknowledged", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
@@ -262,7 +268,7 @@ def _from_file(path: Path) -> dict:
     # VR pack's, not the instant lane's), plus the headset profile
     # library as [vr.profiles.<name>] tables.
     if isinstance(raw.get("vr"), dict):
-        vrmap = {"enabled": "vr_enabled", "profile": "vr_profile", "steamvr_home": "vr_steamvr_home", "driver_dir": "vr_driver_dir", "control_socket": "vr_control_socket", "control_timeout_s": "vr_control_timeout_s", "session_timeout_s": "vr_session_timeout_s", "perception_enabled": "vr_perception_enabled", "perception_telemetry_hz": "vr_perception_telemetry_hz", "perception_frame_budget_ms": "vr_perception_frame_budget_ms", "perception_metadata_ring": "vr_perception_metadata_ring", "actuation_enabled": "vr_actuation_enabled", "actuation_stop_budget_ms": "vr_actuation_stop_budget_ms", "actuation_freshness_window_ms": "vr_actuation_freshness_window_ms", "game_flavoured": "vr_game_flavoured"}
+        vrmap = {"enabled": "vr_enabled", "profile": "vr_profile", "steamvr_home": "vr_steamvr_home", "driver_dir": "vr_driver_dir", "control_socket": "vr_control_socket", "control_timeout_s": "vr_control_timeout_s", "session_timeout_s": "vr_session_timeout_s", "perception_enabled": "vr_perception_enabled", "perception_telemetry_hz": "vr_perception_telemetry_hz", "perception_frame_budget_ms": "vr_perception_frame_budget_ms", "perception_metadata_ring": "vr_perception_metadata_ring", "actuation_enabled": "vr_actuation_enabled", "actuation_stop_budget_ms": "vr_actuation_stop_budget_ms", "actuation_freshness_window_ms": "vr_actuation_freshness_window_ms", "game_flavoured": "vr_game_flavoured", "frame_socket": "vr_frame_socket", "frame_max_edge": "vr_frame_max_edge", "frame_rate_hz": "vr_frame_rate_hz"}
         for k, v in raw["vr"].items():
             if k in vrmap:
                 out[vrmap[k]] = v
@@ -319,6 +325,8 @@ def load_config(path: Path | None = None) -> Config:
     # measurement; freshness window 0 = no age window (SF-006 pattern).
     if not (1.0 <= float(cfg.vr_actuation_stop_budget_ms) <= 5000.0): raise ValueError("vr_actuation_stop_budget_ms out of bounds")
     if not (0.0 <= float(cfg.vr_actuation_freshness_window_ms) <= 60000.0): raise ValueError("vr_actuation_freshness_window_ms out of bounds")
+    if not (0 <= int(cfg.vr_frame_max_edge) <= 8192): raise ValueError("vr_frame_max_edge out of bounds")
+    if not (0.0 <= float(cfg.vr_frame_rate_hz) <= 240.0): raise ValueError("vr_frame_rate_hz out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production

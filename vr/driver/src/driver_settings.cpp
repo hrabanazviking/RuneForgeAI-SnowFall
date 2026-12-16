@@ -52,6 +52,11 @@ DriverSettings DriverSettings::Load()
     s.controllerType = ReadString( "controllerType", s.controllerType );
     s.inputProfilePath = ReadString( "inputProfilePath", s.inputProfilePath );
     s.controlSocket = ReadString( "controlSocket", s.controlSocket );
+    s.frameSocket = ReadString( "frameSocket", s.frameSocket );
+    s.frameMaxEdge = ReadInt( "frameMaxEdge", s.frameMaxEdge );
+    s.frameRateHz = ReadFloat( "frameRateHz", s.frameRateHz );
+    if ( s.frameMaxEdge < 0 ) s.frameMaxEdge = 0;
+    if ( s.frameRateHz < 0.0f ) s.frameRateHz = 0.0f;
     if ( s.renderWidth <= 0 ) s.renderWidth = 2064;
     if ( s.renderHeight <= 0 ) s.renderHeight = 2208;
     if ( s.displayFrequency <= 0.0f ) s.displayFrequency = 90.0f;
