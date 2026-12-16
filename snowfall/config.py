@@ -179,6 +179,10 @@ class Config:
     speed_store_location: str = ""
     packs_enabled: bool = True
     packs_directory: str = ""
+    clipboard_enabled: bool = True
+    clipboard_max_bytes: int = 1048576
+    clipboard_history_enabled: bool = True
+    clipboard_restore_prior: bool = True
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -343,6 +347,10 @@ _ENV_MAP = {
     "SNOWFALL_SPEED_STORE_LOCATION": ("speed_store_location", str),
     "SNOWFALL_PACKS_ENABLED": ("packs_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_PACKS_DIRECTORY": ("packs_directory", str),
+    "SNOWFALL_CLIPBOARD_ENABLED": ("clipboard_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_CLIPBOARD_MAX_BYTES": ("clipboard_max_bytes", int),
+    "SNOWFALL_CLIPBOARD_HISTORY_ENABLED": ("clipboard_history_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_CLIPBOARD_RESTORE_PRIOR": ("clipboard_restore_prior", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
 }
 
 def _from_file(path: Path) -> dict:
@@ -407,6 +415,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["speed"].items():
             if k in spmap2:
                 out[spmap2[k]] = v
+    # SF-063: [clipboard] section has its own key space.
+    if isinstance(raw.get("clipboard"), dict):
+        cbmap = {"enabled": "clipboard_enabled", "max_bytes": "clipboard_max_bytes", "history_enabled": "clipboard_history_enabled", "restore_prior": "clipboard_restore_prior"}
+        for k, v in raw["clipboard"].items():
+            if k in cbmap:
+                out[cbmap[k]] = v
     # SF-062: [packs] section has its own key space.
     if isinstance(raw.get("packs"), dict):
         pkmap = {"enabled": "packs_enabled", "directory": "packs_directory"}

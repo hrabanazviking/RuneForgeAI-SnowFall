@@ -220,6 +220,10 @@ address is configuration only. The config keys the build accepts:
 - `speed_store_location`
 - `packs_enabled`
 - `packs_directory`
+- `clipboard_enabled`
+- `clipboard_max_bytes`
+- `clipboard_history_enabled`
+- `clipboard_restore_prior`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -236,6 +240,10 @@ The environment names the build accepts:
 - `SNOWFALL_CLIENT_MIC_COMMAND`
 - `SNOWFALL_CLIENT_PORTAL_TIMEOUT_S`
 - `SNOWFALL_CLIENT_PTT_BINDING`
+- `SNOWFALL_CLIPBOARD_ENABLED`
+- `SNOWFALL_CLIPBOARD_HISTORY_ENABLED`
+- `SNOWFALL_CLIPBOARD_MAX_BYTES`
+- `SNOWFALL_CLIPBOARD_RESTORE_PRIOR`
 - `SNOWFALL_COMMAND_FRESHNESS_WINDOW_MS`
 - `SNOWFALL_CONFIRM_PROMPT_TIMEOUT_S`
 - `SNOWFALL_DECIDER_ENABLED`

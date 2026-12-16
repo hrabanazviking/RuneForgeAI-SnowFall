@@ -425,3 +425,12 @@ store_location = ""
 # practice record; a materially changed target app returns it to candidate.
 enabled = true
 directory = ""
+
+[clipboard]
+# SF-063 clipboard mastery (C-194): multi-format read/write with round-trip
+# verification before any paste is trusted; history perceived, never silently
+# used; credential values are never placed on the clipboard.
+enabled = true
+max_bytes = 1048576
+history_enabled = true
+restore_prior = true
