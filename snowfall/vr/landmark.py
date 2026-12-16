@@ -664,7 +664,15 @@ class LandmarkExperiment:
         The experiment passes when it follows the PROPERTIES and
         reports the id change - and fails if it certifies the
         surviving id."""
-        tol = self.calibration["bearing_tolerance_fraction"] if self.calibration else 0.05
+        # The swap comparison is cross-object at eccentricity:
+        # its yardstick is the larger of the static bearing
+        # tolerance and the warp tolerance (the rig's positional
+        # accuracy where the objects actually sit), recorded here.
+        if self.calibration:
+            tol = max(self.calibration["bearing_tolerance_fraction"],
+                      self.calibration.get("warp_tolerance_fraction", 0.0))
+        else:
+            tol = 0.05
         pre = self._sample(2)
         # Wait until the app log shows the swap AND a post-swap
         # row where the two objects are well separated (the mover
@@ -729,6 +737,7 @@ class LandmarkExperiment:
         # than twice the rig's positional uncertainty.
         identity_changed = err_to_mover <= tol and err_to_landmark > err_to_mover + 2.0 * tol
         return {"state": "PASS" if identity_changed else "FAIL",
+                "tolerance_used_fraction": tol,
                 "identity_changed": identity_changed,
                 "tracker_landmark_centroid": tracker.centroid,
                 "app_log_landmark_centroid_fraction": frac(log_landmark),
