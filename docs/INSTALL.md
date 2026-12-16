@@ -335,6 +335,12 @@ address is configuration only. The config keys the build accepts:
 - `creative_max_duration_s`
 - `creative_max_frames`
 - `creative_duration_tolerance_s`
+- `shapes_enabled`
+- `shapes_require_proof`
+- `shapes_min_confidence`
+- `shapes_max_points`
+- `shapes_tie_margin`
+- `shapes_max_results`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -550,6 +556,12 @@ The environment names the build accepts:
 - `SNOWFALL_REALTIME_SESSION_LIMIT_S`
 - `SNOWFALL_RULEBOOK_SEND_COUNTDOWN_S`
 - `SNOWFALL_RUN_LOG_LOCATION`
+- `SNOWFALL_SHAPES_ENABLED`
+- `SNOWFALL_SHAPES_MAX_POINTS`
+- `SNOWFALL_SHAPES_MAX_RESULTS`
+- `SNOWFALL_SHAPES_MIN_CONFIDENCE`
+- `SNOWFALL_SHAPES_REQUIRE_PROOF`
+- `SNOWFALL_SHAPES_TIE_MARGIN`
 - `SNOWFALL_SPATIAL_ENABLED`
 - `SNOWFALL_SPATIAL_HISTORY_PER_REGION`
 - `SNOWFALL_SPATIAL_MAX_REGIONS`

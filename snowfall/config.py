@@ -294,6 +294,12 @@ class Config:
     creative_max_duration_s: float = 120.0
     creative_max_frames: int = 4096
     creative_duration_tolerance_s: float = 0.6
+    shapes_enabled: bool = True
+    shapes_require_proof: bool = True
+    shapes_min_confidence: float = 0.5
+    shapes_max_points: int = 10000
+    shapes_tie_margin: float = 0.05
+    shapes_max_results: int = 64
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -573,6 +579,12 @@ _ENV_MAP = {
     "SNOWFALL_CREATIVE_MAX_DURATION_S": ("creative_max_duration_s", float),
     "SNOWFALL_CREATIVE_MAX_FRAMES": ("creative_max_frames", int),
     "SNOWFALL_CREATIVE_DURATION_TOLERANCE_S": ("creative_duration_tolerance_s", float),
+    "SNOWFALL_SHAPES_ENABLED": ("shapes_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_SHAPES_REQUIRE_PROOF": ("shapes_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_SHAPES_MIN_CONFIDENCE": ("shapes_min_confidence", float),
+    "SNOWFALL_SHAPES_MAX_POINTS": ("shapes_max_points", int),
+    "SNOWFALL_SHAPES_TIE_MARGIN": ("shapes_tie_margin", float),
+    "SNOWFALL_SHAPES_MAX_RESULTS": ("shapes_max_results", int),
 }
 
 def _from_file(path: Path) -> dict:
@@ -712,6 +724,10 @@ def _from_file(path: Path) -> dict:
         lmap = {"enabled": "art_library_enabled", "require_proof": "art_library_require_proof", "min_confidence": "art_library_min_confidence", "max_results": "art_library_max_results"}
         for k, v in raw["art_library"].items():
             if k in lmap: out[lmap[k]] = v
+    if isinstance(raw.get("shapes"), dict):
+        smap = {"enabled": "shapes_enabled", "require_proof": "shapes_require_proof", "min_confidence": "shapes_min_confidence", "max_points": "shapes_max_points", "tie_margin": "shapes_tie_margin", "max_results": "shapes_max_results"}
+        for k, v in raw["shapes"].items():
+            if k in smap: out[smap[k]] = v
     if isinstance(raw.get("creative"), dict):
         crmap = {"enabled": "creative_enabled", "require_proof": "creative_require_proof", "min_confidence": "creative_min_confidence", "max_results": "creative_max_results", "max_duration_s": "creative_max_duration_s", "max_frames": "creative_max_frames", "duration_tolerance_s": "creative_duration_tolerance_s"}
         for k, v in raw["creative"].items():
@@ -882,6 +898,11 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 < float(cfg.creative_max_duration_s) <= 3600.0): raise ValueError("creative_max_duration_s out of bounds")
     if not (1 <= int(cfg.creative_max_frames) <= 100000): raise ValueError("creative_max_frames out of bounds")
     if not (0.0 < float(cfg.creative_duration_tolerance_s) <= 10.0): raise ValueError("creative_duration_tolerance_s out of bounds")
+    # SF-083: shapes knobs fail closed at load.
+    if not (0.0 <= float(cfg.shapes_min_confidence) <= 1.0): raise ValueError("shapes_min_confidence out of bounds")
+    if not (1 <= int(cfg.shapes_max_points) <= 1000000): raise ValueError("shapes_max_points out of bounds")
+    if not (0.0 <= float(cfg.shapes_tie_margin) <= 0.5): raise ValueError("shapes_tie_margin out of bounds")
+    if not (1 <= int(cfg.shapes_max_results) <= 10000): raise ValueError("shapes_max_results out of bounds")
     # SF-081: moving-image knobs fail closed at load.
     if not (0.0 <= float(cfg.moving_image_min_confidence) <= 1.0): raise ValueError("moving_image_min_confidence out of bounds")
     if not (1 <= int(cfg.moving_image_max_results) <= 10000): raise ValueError("moving_image_max_results out of bounds")

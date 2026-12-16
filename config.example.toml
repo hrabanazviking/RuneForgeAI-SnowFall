@@ -703,3 +703,15 @@ max_results = 64
 max_duration_s = 120.0
 max_frames = 4096
 duration_tolerance_s = 0.6
+[shapes]
+# SF-083 shapes awareness (C-214): geometry as a perception
+# primitive - named kinds recognised by measured structure,
+# near ties named AMBIGUOUS never forced, feeding targeting,
+# SF-078 icon semantics and SF-081 drawing primitives.
+# Bounds fail closed at load.
+enabled = true
+require_proof = true
+min_confidence = 0.5
+max_points = 10000
+tie_margin = 0.05
+max_results = 64
