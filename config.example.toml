@@ -373,3 +373,14 @@ max_regions = 512
 miss_tolerance = 2
 move_threshold_px = 1
 history_per_region = 8
+
+[workflow]
+# SF-058 workflow learning (C-189): traces -> generalised workflows -> the library.
+# store_location empty = in-memory only; a path enables the persistent library (config/env only).
+enabled = true
+store_location = ""
+max_workflows = 256
+demote_after_failures = 3
+hypothesis_demos = 2
+history_per_workflow = 32
+min_similarity = 0.05

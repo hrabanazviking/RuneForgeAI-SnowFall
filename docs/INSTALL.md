@@ -191,6 +191,13 @@ address is configuration only. The config keys the build accepts:
 - `spatial_miss_tolerance`
 - `spatial_move_threshold_px`
 - `spatial_history_per_region`
+- `workflow_enabled`
+- `workflow_store_location`
+- `workflow_max_workflows`
+- `workflow_demote_after_failures`
+- `workflow_hypothesis_demos`
+- `workflow_history_per_workflow`
+- `workflow_min_similarity`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -326,6 +333,13 @@ The environment names the build accepts:
 - `SNOWFALL_VR_PROFILES`
 - `SNOWFALL_VR_SESSION_TIMEOUT_S`
 - `SNOWFALL_VR_STEAMVR_HOME`
+- `SNOWFALL_WORKFLOW_DEMOTE_AFTER_FAILURES`
+- `SNOWFALL_WORKFLOW_ENABLED`
+- `SNOWFALL_WORKFLOW_HISTORY_PER_WORKFLOW`
+- `SNOWFALL_WORKFLOW_HYPOTHESIS_DEMOS`
+- `SNOWFALL_WORKFLOW_MAX_WORKFLOWS`
+- `SNOWFALL_WORKFLOW_MIN_SIMILARITY`
+- `SNOWFALL_WORKFLOW_STORE_LOCATION`
 <!-- /GENERATED -->
 
 ## The guided first task
