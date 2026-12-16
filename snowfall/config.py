@@ -150,6 +150,13 @@ class Config:
     spatial_miss_tolerance: int = 2
     spatial_move_threshold_px: int = 1
     spatial_history_per_region: int = 8
+    workflow_enabled: bool = True
+    workflow_store_location: str = ""
+    workflow_max_workflows: int = 256
+    workflow_demote_after_failures: int = 3
+    workflow_hypothesis_demos: int = 2
+    workflow_history_per_workflow: int = 32
+    workflow_min_similarity: float = 0.05
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -285,6 +292,13 @@ _ENV_MAP = {
     "SNOWFALL_SPATIAL_MISS_TOLERANCE": ("spatial_miss_tolerance", int),
     "SNOWFALL_SPATIAL_MOVE_THRESHOLD_PX": ("spatial_move_threshold_px", int),
     "SNOWFALL_SPATIAL_HISTORY_PER_REGION": ("spatial_history_per_region", int),
+    "SNOWFALL_WORKFLOW_ENABLED": ("workflow_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_WORKFLOW_STORE_LOCATION": ("workflow_store_location", str),
+    "SNOWFALL_WORKFLOW_MAX_WORKFLOWS": ("workflow_max_workflows", int),
+    "SNOWFALL_WORKFLOW_DEMOTE_AFTER_FAILURES": ("workflow_demote_after_failures", int),
+    "SNOWFALL_WORKFLOW_HYPOTHESIS_DEMOS": ("workflow_hypothesis_demos", int),
+    "SNOWFALL_WORKFLOW_HISTORY_PER_WORKFLOW": ("workflow_history_per_workflow", int),
+    "SNOWFALL_WORKFLOW_MIN_SIMILARITY": ("workflow_min_similarity", float),
 }
 
 def _from_file(path: Path) -> dict:
@@ -331,6 +345,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["spatial"].items():
             if k in spmap:
                 out[spmap[k]] = v
+    # SF-058: [workflow] section has its own key space.
+    if isinstance(raw.get("workflow"), dict):
+        wfmap = {"enabled": "workflow_enabled", "store_location": "workflow_store_location", "max_workflows": "workflow_max_workflows", "demote_after_failures": "workflow_demote_after_failures", "hypothesis_demos": "workflow_hypothesis_demos", "history_per_workflow": "workflow_history_per_workflow", "min_similarity": "workflow_min_similarity"}
+        for k, v in raw["workflow"].items():
+            if k in wfmap:
+                out[wfmap[k]] = v
     if isinstance(raw.get("ocr"), dict):
         ocrmap = {"enabled": "ocr_enabled", "tesseract_binary": "ocr_tesseract_binary", "languages": "ocr_languages", "min_confidence": "ocr_min_confidence", "coverage_threshold": "ocr_coverage_threshold", "timeout_s": "ocr_timeout_s", "vision_provider": "ocr_vision_provider", "vision_endpoint": "ocr_vision_endpoint"}
         for k, v in raw["ocr"].items():
@@ -403,6 +423,12 @@ def load_config(path: Path | None = None) -> Config:
     if not (0 <= int(cfg.spatial_miss_tolerance) <= 1000): raise ValueError("spatial_miss_tolerance out of bounds")
     if not (0 <= int(cfg.spatial_move_threshold_px) <= 10000): raise ValueError("spatial_move_threshold_px out of bounds")
     if not (1 <= int(cfg.spatial_history_per_region) <= 128): raise ValueError("spatial_history_per_region out of bounds")
+    # SF-058: workflow-learning knobs fail closed at load.
+    if not (1 <= int(cfg.workflow_max_workflows) <= 100000): raise ValueError("workflow_max_workflows out of bounds")
+    if not (1 <= int(cfg.workflow_demote_after_failures) <= 1000): raise ValueError("workflow_demote_after_failures out of bounds")
+    if not (1 <= int(cfg.workflow_hypothesis_demos) <= 100): raise ValueError("workflow_hypothesis_demos out of bounds")
+    if not (1 <= int(cfg.workflow_history_per_workflow) <= 1024): raise ValueError("workflow_history_per_workflow out of bounds")
+    if not (0.0 <= float(cfg.workflow_min_similarity) <= 1.0): raise ValueError("workflow_min_similarity out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production
