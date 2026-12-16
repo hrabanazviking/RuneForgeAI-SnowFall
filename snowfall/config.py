@@ -129,6 +129,14 @@ class Config:
     vr_frame_socket: str = ""
     vr_frame_max_edge: int = 512
     vr_frame_rate_hz: float = 30.0
+    ocr_enabled: bool = True
+    ocr_tesseract_binary: str = ""
+    ocr_languages: str = "en"
+    ocr_min_confidence: float = 0.0
+    ocr_coverage_threshold: float = 0.8
+    ocr_timeout_s: float = 30.0
+    ocr_vision_provider: str = ""
+    ocr_vision_endpoint: str = ""
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -243,6 +251,14 @@ _ENV_MAP = {
     "SNOWFALL_MATRIX_SNAPSHOT_AGE_GUESS_MS": ("matrix_snapshot_age_guess_ms", float),
     "SNOWFALL_MATRIX_PRIVILEGED_INPUT_READER": ("matrix_privileged_input_reader", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_MATRIX_X11_WARNING_ACKNOWLEDGED": ("matrix_x11_warning_acknowledged", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_OCR_ENABLED": ("ocr_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_OCR_TESSERACT_BINARY": ("ocr_tesseract_binary", str),
+    "SNOWFALL_OCR_LANGUAGES": ("ocr_languages", str),
+    "SNOWFALL_OCR_MIN_CONFIDENCE": ("ocr_min_confidence", float),
+    "SNOWFALL_OCR_COVERAGE_THRESHOLD": ("ocr_coverage_threshold", float),
+    "SNOWFALL_OCR_TIMEOUT_S": ("ocr_timeout_s", float),
+    "SNOWFALL_OCR_VISION_PROVIDER": ("ocr_vision_provider", str),
+    "SNOWFALL_OCR_VISION_ENDPOINT": ("ocr_vision_endpoint", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -274,6 +290,13 @@ def _from_file(path: Path) -> dict:
                 out[vrmap[k]] = v
         if isinstance(raw["vr"].get("profiles"), dict):
             out["vr_profiles"] = {str(k): dict(v) for k, v in raw["vr"]["profiles"].items() if isinstance(v, dict)}
+    # SF-055: [ocr] section has its own key space (its "enabled" is the
+    # text-awareness pack's, not the instant lane's).
+    if isinstance(raw.get("ocr"), dict):
+        ocrmap = {"enabled": "ocr_enabled", "tesseract_binary": "ocr_tesseract_binary", "languages": "ocr_languages", "min_confidence": "ocr_min_confidence", "coverage_threshold": "ocr_coverage_threshold", "timeout_s": "ocr_timeout_s", "vision_provider": "ocr_vision_provider", "vision_endpoint": "ocr_vision_endpoint"}
+        for k, v in raw["ocr"].items():
+            if k in ocrmap:
+                out[ocrmap[k]] = v
     if isinstance(raw.get("mcp"), dict):
         mcpmap = {"token": "mcp_token", "bearer_token": "mcp_token", "host": "mcp_host", "port": "mcp_port", "allow_nonloopback": "mcp_allow_nonloopback", "tls_cert": "mcp_tls_cert", "tls_key": "mcp_tls_key"}
         for k, v in raw["mcp"].items():
@@ -327,6 +350,10 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 <= float(cfg.vr_actuation_freshness_window_ms) <= 60000.0): raise ValueError("vr_actuation_freshness_window_ms out of bounds")
     if not (0 <= int(cfg.vr_frame_max_edge) <= 8192): raise ValueError("vr_frame_max_edge out of bounds")
     if not (0.0 <= float(cfg.vr_frame_rate_hz) <= 240.0): raise ValueError("vr_frame_rate_hz out of bounds")
+    # SF-055: OCR knobs fail closed at load, even before any frame is read.
+    if not (0.0 <= float(cfg.ocr_min_confidence) <= 1.0): raise ValueError("ocr_min_confidence out of bounds")
+    if not (0.0 <= float(cfg.ocr_coverage_threshold) <= 1.0): raise ValueError("ocr_coverage_threshold out of bounds")
+    if not (0.1 <= float(cfg.ocr_timeout_s) <= 300.0): raise ValueError("ocr_timeout_s out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production

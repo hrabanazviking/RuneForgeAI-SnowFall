@@ -170,6 +170,14 @@ address is configuration only. The config keys the build accepts:
 - `vr_frame_socket`
 - `vr_frame_max_edge`
 - `vr_frame_rate_hz`
+- `ocr_enabled`
+- `ocr_tesseract_binary`
+- `ocr_languages`
+- `ocr_min_confidence`
+- `ocr_coverage_threshold`
+- `ocr_timeout_s`
+- `ocr_vision_provider`
+- `ocr_vision_endpoint`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -231,6 +239,14 @@ The environment names the build accepts:
 - `SNOWFALL_MCP_TOKEN`
 - `SNOWFALL_MODE`
 - `SNOWFALL_MODE_PLAN_TTL_S`
+- `SNOWFALL_OCR_COVERAGE_THRESHOLD`
+- `SNOWFALL_OCR_ENABLED`
+- `SNOWFALL_OCR_LANGUAGES`
+- `SNOWFALL_OCR_MIN_CONFIDENCE`
+- `SNOWFALL_OCR_TESSERACT_BINARY`
+- `SNOWFALL_OCR_TIMEOUT_S`
+- `SNOWFALL_OCR_VISION_ENDPOINT`
+- `SNOWFALL_OCR_VISION_PROVIDER`
 - `SNOWFALL_ONBOARDING_STOP_BUDGET_MS`
 - `SNOWFALL_PAUSE_ORDER`
 - `SNOWFALL_PORT`

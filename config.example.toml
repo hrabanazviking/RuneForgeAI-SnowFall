@@ -338,3 +338,16 @@ display_frequencies = [72.0, 90.0]
 fov_horizontal_deg = 105.0
 fov_vertical_deg = 105.0
 controller_type = "pico_controller"
+
+[ocr]
+# SF-055 text awareness (C-186): local tesseract leg + optional vision-provider leg.
+# Binary empty = found on PATH; absent binary/language data reports UNKNOWN, never a guess.
+enabled = true
+tesseract_binary = ""
+languages = "en"
+min_confidence = 0.0
+coverage_threshold = 0.8
+timeout_s = 30.0
+# Vision leg: provider + endpoint come ONLY from here or SNOWFALL_OCR_VISION_*; empty = leg unavailable.
+vision_provider = ""
+vision_endpoint = ""
