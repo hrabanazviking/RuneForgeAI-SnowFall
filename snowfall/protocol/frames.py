@@ -80,15 +80,24 @@ def diff_frames(prev: bytes, cur: bytes, width: int, height: int, channels: int)
     """Return (diff_score 0..255, changed_rect (x,y,w,h) or None).
     Compares equal-sized buffers; caller handles geometry change."""
     if prev is None or len(prev) != len(cur): return 255, (0, 0, width, height)
+    # SF-061: identical buffers are the common heartbeat case - the
+    # bytes equality check is C-speed and exact, returning the same
+    # (0, None) the per-pixel loop would, without the loop.
+    if prev == cur: return 0, None
     total = 0; count = width * height; minx, miny, maxx, maxy = width, height, -1, -1
-    for i in range(count):
-        base = i * channels; d = 0
-        for c in range(channels):
-            d = max(d, abs(cur[base+c] - prev[base+c]))
-        total += d
-        if d > 0:
-            x, y = i % width, i // width
-            minx = min(minx, x); maxx = max(maxx, x); miny = min(miny, y); maxy = max(maxy, y)
+    row_len = width * channels
+    for y in range(height):
+        rbase = y * row_len
+        # SF-061: an unchanged row (C-speed compare) contributes 0 to
+        # the total and nothing to the bounding box - skip its pixels.
+        if prev[rbase:rbase+row_len] == cur[rbase:rbase+row_len]: continue
+        for x in range(width):
+            base = rbase + x * channels; d = 0
+            for c in range(channels):
+                d = max(d, abs(cur[base+c] - prev[base+c]))
+            total += d
+            if d > 0:
+                minx = min(minx, x); maxx = max(maxx, x); miny = min(miny, y); maxy = max(maxy, y)
     score = round(total / count) if count else 0
     if maxx < 0: return 0, None
     return score, (minx, miny, maxx - minx + 1, maxy - miny + 1)

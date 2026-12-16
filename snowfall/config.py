@@ -172,6 +172,11 @@ class Config:
     motor_tracking_tolerance: float = 0.05
     motor_history_per_pattern: int = 32
     motor_store_location: str = ""
+    speed_enabled: bool = True
+    speed_min_gain_pct: float = 5.0
+    speed_battery_repeats: int = 5
+    speed_snapshot_elements: int = 600
+    speed_store_location: str = ""
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -329,6 +334,11 @@ _ENV_MAP = {
     "SNOWFALL_MOTOR_TRACKING_TOLERANCE": ("motor_tracking_tolerance", float),
     "SNOWFALL_MOTOR_HISTORY_PER_PATTERN": ("motor_history_per_pattern", int),
     "SNOWFALL_MOTOR_STORE_LOCATION": ("motor_store_location", str),
+    "SNOWFALL_SPEED_ENABLED": ("speed_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_SPEED_MIN_GAIN_PCT": ("speed_min_gain_pct", float),
+    "SNOWFALL_SPEED_BATTERY_REPEATS": ("speed_battery_repeats", int),
+    "SNOWFALL_SPEED_SNAPSHOT_ELEMENTS": ("speed_snapshot_elements", int),
+    "SNOWFALL_SPEED_STORE_LOCATION": ("speed_store_location", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -387,6 +397,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["practice"].items():
             if k in prmap:
                 out[prmap[k]] = v
+    # SF-061: [speed] section has its own key space.
+    if isinstance(raw.get("speed"), dict):
+        spmap2 = {"enabled": "speed_enabled", "min_gain_pct": "speed_min_gain_pct", "battery_repeats": "speed_battery_repeats", "snapshot_elements": "speed_snapshot_elements", "store_location": "speed_store_location"}
+        for k, v in raw["speed"].items():
+            if k in spmap2:
+                out[spmap2[k]] = v
     # SF-060: [motor] section has its own key space.
     if isinstance(raw.get("motor"), dict):
         momap = {"enabled": "motor_enabled", "game_frame_ms": "motor_game_frame_ms", "max_pattern_ms": "motor_max_pattern_ms", "practice_rehearsals": "motor_practice_rehearsals", "arrival_tolerance": "motor_arrival_tolerance", "tracking_tolerance": "motor_tracking_tolerance", "history_per_pattern": "motor_history_per_pattern", "store_location": "motor_store_location"}
@@ -484,6 +500,9 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 < float(cfg.motor_arrival_tolerance) <= 1.0): raise ValueError("motor_arrival_tolerance out of bounds")
     if not (0.0 < float(cfg.motor_tracking_tolerance) <= 1.0): raise ValueError("motor_tracking_tolerance out of bounds")
     if not (1 <= int(cfg.motor_history_per_pattern) <= 1024): raise ValueError("motor_history_per_pattern out of bounds")
+    if not (0.0 <= float(cfg.speed_min_gain_pct) <= 100.0): raise ValueError("speed_min_gain_pct out of bounds")
+    if not (1 <= int(cfg.speed_battery_repeats) <= 101): raise ValueError("speed_battery_repeats out of bounds")
+    if not (10 <= int(cfg.speed_snapshot_elements) <= 100000): raise ValueError("speed_snapshot_elements out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production

@@ -213,6 +213,11 @@ address is configuration only. The config keys the build accepts:
 - `motor_tracking_tolerance`
 - `motor_history_per_pattern`
 - `motor_store_location`
+- `speed_enabled`
+- `speed_min_gain_pct`
+- `speed_battery_repeats`
+- `speed_snapshot_elements`
+- `speed_store_location`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -329,6 +334,11 @@ The environment names the build accepts:
 - `SNOWFALL_SPATIAL_MISS_TOLERANCE`
 - `SNOWFALL_SPATIAL_MOVE_THRESHOLD_PX`
 - `SNOWFALL_SPATIAL_STORE_LOCATION`
+- `SNOWFALL_SPEED_BATTERY_REPEATS`
+- `SNOWFALL_SPEED_ENABLED`
+- `SNOWFALL_SPEED_MIN_GAIN_PCT`
+- `SNOWFALL_SPEED_SNAPSHOT_ELEMENTS`
+- `SNOWFALL_SPEED_STORE_LOCATION`
 - `SNOWFALL_VERIFY_POLL_S`
 - `SNOWFALL_VERIFY_QUIESCENCE_S`
 - `SNOWFALL_VERIFY_SETTLE_TIMEOUT_S`

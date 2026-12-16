@@ -92,15 +92,67 @@ class TargetSnapshot:
             if (e.get("role", ""), e.get("name", ""), _parents_of(e)) == key: n += 1
         return n
 
+
+class SnapshotIndex:
+    # SF-061: one-pass index over a TargetSnapshot. The pre-SF-061
+    # resolver called snapshot.ordinal_for(e) inside its per-element
+    # scan, and ordinal_for itself scans the whole table - resolution
+    # was O(N^2) in the table size (measured baseline: ~101 ms per
+    # resolve on a 600-element snapshot, SF-061 ledger). This index
+    # computes every element ordinal and fingerprint ONCE (O(N)),
+    # groups element positions by fingerprint identity, and answers
+    # ordinal/fingerprint queries in O(1). Semantics are exactly the
+    # shipped ones: ordinal = count of earlier elements sharing
+    # (role, name, parents); identity = Fingerprint.identity().
+    def __init__(self, snapshot):
+        self.snapshot = snapshot
+        self.ordinals = []; self.fingerprints = []; self.by_identity = {}
+        # Shipped ordinal semantics, replicated exactly (SF-061 bug
+        # found by the SF-016 battery): ordinal_for(e) returns the
+        # same-key count at the FIRST element whose id equals e id -
+        # so duplicate/empty ids collapse onto the first match, which
+        # is precisely what makes empty-id duplicates irreducibly
+        # ambiguous. True sequential ordinals would silently change
+        # that behaviour, so the index computes the shipped value:
+        # ordinal(pos) = true ordinal of the first position carrying
+        # the same element id.
+        counts = {}; true_ordinals = []; first_pos_by_id = {}
+        for pos, e in enumerate(snapshot.elements):
+            key = (e.get("role", ""), e.get("name", ""), _parents_of(e))
+            ordinal = counts.get(key, 0); counts[key] = ordinal + 1
+            true_ordinals.append(ordinal)
+            eid = e.get("id")
+            try:
+                if eid not in first_pos_by_id: first_pos_by_id[eid] = pos
+            except TypeError:
+                if not any(snapshot.elements[q].get("id") == eid for q in range(pos)): first_pos_by_id[pos] = pos
+        for pos, e in enumerate(snapshot.elements):
+            eid = e.get("id")
+            try: first = first_pos_by_id.get(eid, pos)
+            except TypeError: first = pos
+            ordinal = true_ordinals[first]
+            self.ordinals.append(ordinal)
+            fp = fingerprint_of(e, app=snapshot.app, window=snapshot.window, ordinal=ordinal)
+            self.fingerprints.append(fp)
+            self.by_identity.setdefault(fp.identity(), []).append(pos)
+    def ordinal_at(self, pos): return self.ordinals[pos]
+    def fingerprint_at(self, pos): return self.fingerprints[pos]
+    def positions_for(self, identity): return list(self.by_identity.get(identity, ()))
+    def ordinal_for(self, element):
+        for pos, e in enumerate(self.snapshot.elements):
+            if e is element or e.get("id") == element.get("id"):
+                return self.ordinals[pos]
+        return 0
+
 @dataclass
 class ElementRef:
     """A snapshot reference a model may hold and re-present."""
     fingerprint: Fingerprint; element_id: str = ""; bounds: tuple = (0, 0, 0, 0)
     sensitive: bool = False; expected: str = ""; snapshot_id: str = ""
     @classmethod
-    def capture(cls, snapshot, element, expected=""):
+    def capture(cls, snapshot, element, expected="", index=None):
         fp = fingerprint_of(element, app=snapshot.app, window=snapshot.window,
-                            ordinal=snapshot.ordinal_for(element))
+                            ordinal=(index.ordinal_for(element) if index is not None else snapshot.ordinal_for(element)))
         return cls(fingerprint=fp, element_id=str(element.get("id", "")),
                    bounds=tuple(int(v) for v in (element.get("bounds") or (0, 0, 0, 0))[:4]),
                    sensitive=bool(element.get("sensitive", False)), expected=expected,
@@ -139,6 +191,16 @@ class TargetResolver:
         self.gate = gate; self.run_log = run_log
         self.enabled_rungs = tuple(enabled_rungs) if enabled_rungs is not None else RUNG_ORDER
         self.audit_records = []; self.context = InjectionContext()
+        self._index_snapshot = None; self._index = None
+    def index_for(self, snapshot):
+        # SF-061: SnapshotIndex for a snapshot, built once and reused
+        # while the SAME snapshot object is in hand (snapshots are
+        # immutable fetches; a new fetch is a new object).
+        if self._index_snapshot is snapshot and self._index is not None:
+            return self._index
+        idx = SnapshotIndex(snapshot)
+        self._index_snapshot = snapshot; self._index = idx
+        return idx
     # -- audit / log --
     def _audit(self, record):
         self.audit_records.append(record)
@@ -164,11 +226,11 @@ class TargetResolver:
         fresh = fresh if fresh is not None else self.snapshot_provider()
         self.context = InjectionContext(classification="")
         fp = ref.fingerprint
+        idx = self.index_for(fresh)
         exact, untargetable = [], []
-        for e in fresh.elements:
-            cand = fingerprint_of(e, app=fresh.app, window=fresh.window, ordinal=fresh.ordinal_for(e))
-            if cand.identity() == fp.identity():
-                (exact if is_targetable(e) else untargetable).append(e)
+        for pos in idx.positions_for(fp.identity()):
+            e = fresh.elements[pos]
+            (exact if is_targetable(e) else untargetable).append(e)
         if len(exact) > 1:
             # disambiguate duplicates by description, then ask (never guess)
             if fp.description:
@@ -196,8 +258,8 @@ class TargetResolver:
                 semantic_reason=reason, stale_class=True,
                 detail="NOT_TARGETABLE is stale-class: match exists but is disabled, invisible or zero-size")
         # renamed? same role+parents+ordinal under a different name
-        renamed = [e for e in fresh.elements if e.get("role") == fp.role and _parents_of(e) == tuple(fp.parents)
-                   and fresh.ordinal_for(e) == fp.ordinal and e.get("name") != fp.name]
+        renamed = [e for pos, e in enumerate(fresh.elements) if e.get("role") == fp.role and _parents_of(e) == tuple(fp.parents)
+                   and idx.ordinal_at(pos) == fp.ordinal and e.get("name") != fp.name]
         sem, reason = (UNKNOWN, "no_evidence")
         self.context.semantic, self.context.semantic_reason = sem, reason
         return TargetResult("stale", fresh_snapshot=fresh, semantic=sem, semantic_reason=reason,
@@ -213,7 +275,8 @@ class TargetResolver:
             by = [e for e in cands if str(e.get("description", "")) == description]
             if len(by) == 1: return TargetResult("exact", element=by[0], fresh_snapshot=snapshot, detail="disambiguated by description")
         if ordinal is not None:
-            by = [e for e in cands if snapshot.ordinal_for(e) == int(ordinal)]
+            idx = SnapshotIndex(snapshot)
+            by = [e for e in cands if idx.ordinal_for(e) == int(ordinal)]
             if len(by) == 1: return TargetResult("exact", element=by[0], fresh_snapshot=snapshot, detail="disambiguated by ordinal")
         return TargetResult("ambiguous", rung="ask", confidence=RUNG_CONFIDENCE["ask"], source="ask", fresh_snapshot=snapshot,
             question=f"Which '{name}' do you mean? There are {len(cands)} of them.", detail="irreducibly ambiguous duplicates")
