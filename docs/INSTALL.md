@@ -367,6 +367,15 @@ address is configuration only. The config keys the build accepts:
 - `threed_eye_separation`
 - `threed_focal_length`
 - `threed_near_plane`
+- `physics_enabled`
+- `physics_require_proof`
+- `physics_min_confidence`
+- `physics_max_bodies`
+- `physics_max_steps`
+- `physics_gravity`
+- `physics_restitution`
+- `physics_friction`
+- `physics_veto_tolerance`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -568,6 +577,15 @@ The environment names the build accepts:
 - `SNOWFALL_PATHS_REQUIRE_PROOF`
 - `SNOWFALL_PATHS_TURN_PENALTY`
 - `SNOWFALL_PAUSE_ORDER`
+- `SNOWFALL_PHYSICS_ENABLED`
+- `SNOWFALL_PHYSICS_FRICTION`
+- `SNOWFALL_PHYSICS_GRAVITY`
+- `SNOWFALL_PHYSICS_MAX_BODIES`
+- `SNOWFALL_PHYSICS_MAX_STEPS`
+- `SNOWFALL_PHYSICS_MIN_CONFIDENCE`
+- `SNOWFALL_PHYSICS_REQUIRE_PROOF`
+- `SNOWFALL_PHYSICS_RESTITUTION`
+- `SNOWFALL_PHYSICS_VETO_TOLERANCE`
 - `SNOWFALL_PORT`
 - `SNOWFALL_PRACTICE_ENABLED`
 - `SNOWFALL_PRACTICE_HISTORY_PER_WORKFLOW`

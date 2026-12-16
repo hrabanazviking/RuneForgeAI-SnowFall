@@ -326,6 +326,15 @@ class Config:
     threed_eye_separation: float = 0.064
     threed_focal_length: float = 1.0
     threed_near_plane: float = 0.01
+    physics_enabled: bool = True
+    physics_require_proof: bool = True
+    physics_min_confidence: float = 0.5
+    physics_max_bodies: int = 256
+    physics_max_steps: int = 100000
+    physics_gravity: float = 9.81
+    physics_restitution: float = 0.8
+    physics_friction: float = 0.1
+    physics_veto_tolerance: float = 0.05
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -637,6 +646,15 @@ _ENV_MAP = {
     "SNOWFALL_THREED_EYE_SEPARATION": ("threed_eye_separation", float),
     "SNOWFALL_THREED_FOCAL_LENGTH": ("threed_focal_length", float),
     "SNOWFALL_THREED_NEAR_PLANE": ("threed_near_plane", float),
+    "SNOWFALL_PHYSICS_ENABLED": ("physics_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_PHYSICS_REQUIRE_PROOF": ("physics_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_PHYSICS_MIN_CONFIDENCE": ("physics_min_confidence", float),
+    "SNOWFALL_PHYSICS_MAX_BODIES": ("physics_max_bodies", int),
+    "SNOWFALL_PHYSICS_MAX_STEPS": ("physics_max_steps", int),
+    "SNOWFALL_PHYSICS_GRAVITY": ("physics_gravity", float),
+    "SNOWFALL_PHYSICS_RESTITUTION": ("physics_restitution", float),
+    "SNOWFALL_PHYSICS_FRICTION": ("physics_friction", float),
+    "SNOWFALL_PHYSICS_VETO_TOLERANCE": ("physics_veto_tolerance", float),
 }
 
 def _from_file(path: Path) -> dict:
@@ -788,6 +806,10 @@ def _from_file(path: Path) -> dict:
         tmap = {"enabled": "threed_enabled", "require_proof": "threed_require_proof", "min_confidence": "threed_min_confidence", "max_volumes": "threed_max_volumes", "max_faces": "threed_max_faces", "occlusion_threshold": "threed_occlusion_threshold", "eye_separation": "threed_eye_separation", "focal_length": "threed_focal_length", "near_plane": "threed_near_plane"}
         for k, v in raw["threed"].items():
             if k in tmap: out[tmap[k]] = v
+    if isinstance(raw.get("physics"), dict):
+        phmap = {"enabled": "physics_enabled", "require_proof": "physics_require_proof", "min_confidence": "physics_min_confidence", "max_bodies": "physics_max_bodies", "max_steps": "physics_max_steps", "gravity": "physics_gravity", "restitution": "physics_restitution", "friction": "physics_friction", "veto_tolerance": "physics_veto_tolerance"}
+        for k, v in raw["physics"].items():
+            if k in phmap: out[phmap[k]] = v
     if isinstance(raw.get("paths"), dict):
         pmap = {"enabled": "paths_enabled", "require_proof": "paths_require_proof", "min_confidence": "paths_min_confidence", "max_paths": "paths_max_paths", "max_waypoints": "paths_max_waypoints", "divergence_distance": "paths_divergence_distance", "rejoin_distance": "paths_rejoin_distance", "turn_penalty": "paths_turn_penalty"}
         for k, v in raw["paths"].items():
@@ -990,6 +1012,14 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 < float(cfg.threed_eye_separation) <= 1.0): raise ValueError("threed_eye_separation out of bounds")
     if not (0.0 < float(cfg.threed_focal_length) <= 10000.0): raise ValueError("threed_focal_length out of bounds")
     if not (0.0 < float(cfg.threed_near_plane) <= 1000.0): raise ValueError("threed_near_plane out of bounds")
+    # SF-087: physics knobs fail closed at load.
+    if not (0.0 <= float(cfg.physics_min_confidence) <= 1.0): raise ValueError("physics_min_confidence out of bounds")
+    if not (1 <= int(cfg.physics_max_bodies) <= 100000): raise ValueError("physics_max_bodies out of bounds")
+    if not (1 <= int(cfg.physics_max_steps) <= 10000000): raise ValueError("physics_max_steps out of bounds")
+    if not (0.0 < float(cfg.physics_gravity) <= 100.0): raise ValueError("physics_gravity out of bounds")
+    if not (0.0 <= float(cfg.physics_restitution) <= 1.0): raise ValueError("physics_restitution out of bounds")
+    if not (0.0 <= float(cfg.physics_friction) <= 10.0): raise ValueError("physics_friction out of bounds")
+    if not (0.0 < float(cfg.physics_veto_tolerance) <= 10.0): raise ValueError("physics_veto_tolerance out of bounds")
     # SF-081: moving-image knobs fail closed at load.
     if not (0.0 <= float(cfg.moving_image_min_confidence) <= 1.0): raise ValueError("moving_image_min_confidence out of bounds")
     if not (1 <= int(cfg.moving_image_max_results) <= 10000): raise ValueError("moving_image_max_results out of bounds")
