@@ -324,6 +324,10 @@ address is configuration only. The config keys the build accepts:
 - `art_library_require_proof`
 - `art_library_min_confidence`
 - `art_library_max_results`
+- `moving_image_enabled`
+- `moving_image_require_proof`
+- `moving_image_min_confidence`
+- `moving_image_max_results`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -479,6 +483,10 @@ The environment names the build accepts:
 - `SNOWFALL_MOVEMENT_POLL_INTERVAL_MS`
 - `SNOWFALL_MOVEMENT_REQUIRE_RELEASE_PROOF`
 - `SNOWFALL_MOVEMENT_TAP_MAX_MS`
+- `SNOWFALL_MOVING_IMAGE_ENABLED`
+- `SNOWFALL_MOVING_IMAGE_MAX_RESULTS`
+- `SNOWFALL_MOVING_IMAGE_MIN_CONFIDENCE`
+- `SNOWFALL_MOVING_IMAGE_REQUIRE_PROOF`
 - `SNOWFALL_OCR_COVERAGE_THRESHOLD`
 - `SNOWFALL_OCR_ENABLED`
 - `SNOWFALL_OCR_LANGUAGES`

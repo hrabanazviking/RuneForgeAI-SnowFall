@@ -675,3 +675,15 @@ enabled = true
 require_proof = true
 min_confidence = 0.5
 max_results = 64
+
+[moving_image]
+# SF-081 the moving image (C-212): video editing grammar,
+# video making (shots, framing, coverage), the classic
+# animation principles as keyframe knowledge, cartooning
+# workflows, and stop-motion discipline, aimed at the
+# creative applications SnowFall drives. Unknowns are
+# named, never guessed. Bounds fail closed at load.
+enabled = true
+require_proof = true
+min_confidence = 0.5
+max_results = 64

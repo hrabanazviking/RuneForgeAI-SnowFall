@@ -283,6 +283,10 @@ class Config:
     art_library_require_proof: bool = True
     art_library_min_confidence: float = 0.5
     art_library_max_results: int = 64
+    moving_image_enabled: bool = True
+    moving_image_require_proof: bool = True
+    moving_image_min_confidence: float = 0.5
+    moving_image_max_results: int = 64
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -551,6 +555,10 @@ _ENV_MAP = {
     "SNOWFALL_ART_LIBRARY_REQUIRE_PROOF": ("art_library_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_ART_LIBRARY_MIN_CONFIDENCE": ("art_library_min_confidence", float),
     "SNOWFALL_ART_LIBRARY_MAX_RESULTS": ("art_library_max_results", int),
+    "SNOWFALL_MOVING_IMAGE_ENABLED": ("moving_image_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_MOVING_IMAGE_REQUIRE_PROOF": ("moving_image_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_MOVING_IMAGE_MIN_CONFIDENCE": ("moving_image_min_confidence", float),
+    "SNOWFALL_MOVING_IMAGE_MAX_RESULTS": ("moving_image_max_results", int),
 }
 
 def _from_file(path: Path) -> dict:
@@ -690,6 +698,10 @@ def _from_file(path: Path) -> dict:
         lmap = {"enabled": "art_library_enabled", "require_proof": "art_library_require_proof", "min_confidence": "art_library_min_confidence", "max_results": "art_library_max_results"}
         for k, v in raw["art_library"].items():
             if k in lmap: out[lmap[k]] = v
+    if isinstance(raw.get("moving_image"), dict):
+        mmap = {"enabled": "moving_image_enabled", "require_proof": "moving_image_require_proof", "min_confidence": "moving_image_min_confidence", "max_results": "moving_image_max_results"}
+        for k, v in raw["moving_image"].items():
+            if k in mmap: out[mmap[k]] = v
     if isinstance(raw.get("visual_knowledge"), dict):
         vmap = {"enabled": "visual_knowledge_enabled", "require_proof": "visual_knowledge_require_proof", "min_confidence": "visual_knowledge_min_confidence", "max_elements": "visual_knowledge_max_elements"}
         for k, v in raw["visual_knowledge"].items():
@@ -846,6 +858,9 @@ def load_config(path: Path | None = None) -> Config:
     # SF-080: art-library knobs fail closed at load.
     if not (0.0 <= float(cfg.art_library_min_confidence) <= 1.0): raise ValueError("art_library_min_confidence out of bounds")
     if not (1 <= int(cfg.art_library_max_results) <= 10000): raise ValueError("art_library_max_results out of bounds")
+    # SF-081: moving-image knobs fail closed at load.
+    if not (0.0 <= float(cfg.moving_image_min_confidence) <= 1.0): raise ValueError("moving_image_min_confidence out of bounds")
+    if not (1 <= int(cfg.moving_image_max_results) <= 10000): raise ValueError("moving_image_max_results out of bounds")
     # SF-077: unicode knobs fail closed at load.
     if not (1 <= int(cfg.unicode_max_text_chars) <= 10000000): raise ValueError("unicode_max_text_chars out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
