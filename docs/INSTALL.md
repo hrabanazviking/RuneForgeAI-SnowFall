@@ -224,6 +224,11 @@ address is configuration only. The config keys the build accepts:
 - `clipboard_max_bytes`
 - `clipboard_history_enabled`
 - `clipboard_restore_prior`
+- `keyboard_enabled`
+- `keyboard_chord_hold_ms`
+- `keyboard_sequence_delay_ms`
+- `keyboard_max_sequence_keys`
+- `keyboard_require_focus_proof`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -270,6 +275,11 @@ The environment names the build accepts:
 - `SNOWFALL_INSTALL_TOKEN`
 - `SNOWFALL_INSTANT_COMMANDS_ENABLED`
 - `SNOWFALL_JOURNAL_LOCATION`
+- `SNOWFALL_KEYBOARD_CHORD_HOLD_MS`
+- `SNOWFALL_KEYBOARD_ENABLED`
+- `SNOWFALL_KEYBOARD_MAX_SEQUENCE_KEYS`
+- `SNOWFALL_KEYBOARD_REQUIRE_FOCUS_PROOF`
+- `SNOWFALL_KEYBOARD_SEQUENCE_DELAY_MS`
 - `SNOWFALL_KILLSWITCH_ESC_HOLD_S`
 - `SNOWFALL_KILLSWITCH_ESC_WINDOW_S`
 - `SNOWFALL_KILLSWITCH_FALLBACK_CHORD`

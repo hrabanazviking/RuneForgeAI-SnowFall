@@ -434,3 +434,13 @@ enabled = true
 max_bytes = 1048576
 history_enabled = true
 restore_prior = true
+
+[keyboard]
+# SF-064 keyboard fluency (C-195): chords/sequences with proven timing,
+# shortcuts discovered from exposed binding maps only, focus proven
+# before action, foreign text composed via dead keys / Compose / IM.
+enabled = true
+chord_hold_ms = 30.0
+sequence_delay_ms = 40.0
+max_sequence_keys = 256
+require_focus_proof = true
