@@ -1236,3 +1236,9 @@ Design: docs/LEARNING-DESIGN.md (commissioned by Volmarr 2026-12-15 evening). Bu
 ### Wave 10 addendum VIII — Vector graphics (commissioned 2026-12-15, same evening)
 
 - **SF-088 — Vector graphics.** Dual awareness: visual (paths, nodes, Beziers, strokes, fills, gradients, path operations through SF-083's shapes) and structural (a vector file - SVG above all - read as the exact geometry it describes, as data). Skills: creating/editing in vector editors (node editing, path operations, tracing, type on a path); structural edits verified structurally, visual results verified visually. Claims: C-219.
+
+### Wave 10 addendum IX — Every picture, and minds (commissioned 2026-12-15, same evening)
+
+- **SF-089 — Every picture format.** PNG, JPEG, animated GIF, WebP, AVIF, HEIF/HEIC, JPEG XL, TIFF, BMP, ICO, TGA, EXR/HDR beside SVG: read, rendered, converted, produced, real properties known (alpha, animation, depth, metadata); per-format round-trip proof; failures named as gaps. Support means able, not default. Claims: C-220.
+- **SF-090 — Theory of mind.** Models of what others believe, intend, and expect - false beliefs included - for the founder, collaborators, players, and dialogs; every model journaled as inference, revised on evidence, never reported as knowledge of an inner state. Claims: C-221.
+- **SF-091 — Metaphysical theory of mind.** The frameworks of what a mind is: the philosophy-of-mind canon and the Norse many-parted person (hugr, muninn, ond, hamr, fylgja), held as reasoned knowledge including SnowFall's own place among them; frameworks claimed as knowledge, never as settled. Claims: C-222.
