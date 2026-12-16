@@ -294,6 +294,11 @@ address is configuration only. The config keys the build accepts:
 - `kista_address`
 - `kista_timeout_s`
 - `kista_require_gate`
+- `challenges_enabled`
+- `challenges_require_gate`
+- `challenges_max_attempts`
+- `challenges_min_confidence`
+- `challenges_escalate_on_attestation`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -321,6 +326,11 @@ The environment names the build accepts:
 - `SNOWFALL_BUTTONS_SMOOTH_STEP_MS`
 - `SNOWFALL_BUTTONS_WHEEL_STEP_MS`
 - `SNOWFALL_BUTTONS_WHEEL_TICK_PX`
+- `SNOWFALL_CHALLENGES_ENABLED`
+- `SNOWFALL_CHALLENGES_ESCALATE_ON_ATTESTATION`
+- `SNOWFALL_CHALLENGES_MAX_ATTEMPTS`
+- `SNOWFALL_CHALLENGES_MIN_CONFIDENCE`
+- `SNOWFALL_CHALLENGES_REQUIRE_GATE`
 - `SNOWFALL_CLIENT_MIC_CHUNK_MS`
 - `SNOWFALL_CLIENT_MIC_COMMAND`
 - `SNOWFALL_CLIENT_PORTAL_TIMEOUT_S`
