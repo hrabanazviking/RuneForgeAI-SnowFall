@@ -787,3 +787,20 @@ curve_samples = 16
 verify_tolerance = 0.001
 trace_tolerance = 1.5
 default_advance = 10.0
+
+[picture]
+# SF-089 every picture format (C-220): read / rendered / converted /
+# produced for PNG, JPEG, animated GIF, WebP, AVIF, HEIF/HEIC, JPEG XL,
+# TIFF, BMP, ICO, TGA, EXR/HDR beside SVG; real properties known
+# (alpha, animation, depth, metadata); per-format round-trip proof;
+# unavailable codecs are named gaps. Bounds fail closed.
+enabled = true
+require_proof = true
+min_confidence = 0.5
+max_pictures = 64
+max_pixels = 4194304
+max_frames = 64
+max_bytes = 67108864
+lossy_tolerance = 24.0
+jpeg_quality = 90
+webp_quality = 90
