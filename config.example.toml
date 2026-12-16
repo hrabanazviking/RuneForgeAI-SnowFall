@@ -233,6 +233,17 @@ driver_dir = ""
 control_socket = ""
 control_timeout_s = 5.0
 session_timeout_s = 45.0
+# SF-051: VR perception (eye-frame pipeline + pose telemetry).
+# Env: SNOWFALL_VR_PERCEPTION_ENABLED / _TELEMETRY_HZ /
+# _FRAME_BUDGET_MS / _METADATA_RING.
+perception_enabled = false
+# Pose telemetry journal rate (Hz); journaling is throttled to this.
+perception_telemetry_hz = 10.0
+# Per-frame budget override in ms; 0 = derive from the worn
+# profile's display frequency (90 Hz -> 11.11 ms).
+perception_frame_budget_ms = 0.0
+# Bounded frame-metadata / pose-sample ring size.
+perception_metadata_ring = 240
 
 # The headset profile library. A profile is the identity the driver
 # presents: model, manufacturer, serial, tracking system, per-eye

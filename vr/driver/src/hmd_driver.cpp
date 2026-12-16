@@ -92,6 +92,7 @@ void HmdDriver::DebugRequest( const char *request, char *responseBuffer, uint32_
 
 vr::DriverPose_t HmdDriver::GetPose()
 {
+    m_channel.NotePoseServe(); // SF-051: one honest count per serve
     return StandingPose( m_channel.GetPose( "hmd" ) );
 }
 
