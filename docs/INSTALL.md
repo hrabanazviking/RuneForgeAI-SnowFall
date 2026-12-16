@@ -350,6 +350,14 @@ address is configuration only. The config keys the build accepts:
 - `motion_lost_after_s`
 - `motion_min_samples`
 - `motion_max_horizon_s`
+- `paths_enabled`
+- `paths_require_proof`
+- `paths_min_confidence`
+- `paths_max_paths`
+- `paths_max_waypoints`
+- `paths_divergence_distance`
+- `paths_rejoin_distance`
+- `paths_turn_penalty`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -542,6 +550,14 @@ The environment names the build accepts:
 - `SNOWFALL_OVERLAYS_UNKNOWN_POLICY`
 - `SNOWFALL_PACKS_DIRECTORY`
 - `SNOWFALL_PACKS_ENABLED`
+- `SNOWFALL_PATHS_DIVERGENCE_DISTANCE`
+- `SNOWFALL_PATHS_ENABLED`
+- `SNOWFALL_PATHS_MAX_PATHS`
+- `SNOWFALL_PATHS_MAX_WAYPOINTS`
+- `SNOWFALL_PATHS_MIN_CONFIDENCE`
+- `SNOWFALL_PATHS_REJOIN_DISTANCE`
+- `SNOWFALL_PATHS_REQUIRE_PROOF`
+- `SNOWFALL_PATHS_TURN_PENALTY`
 - `SNOWFALL_PAUSE_ORDER`
 - `SNOWFALL_PORT`
 - `SNOWFALL_PRACTICE_ENABLED`

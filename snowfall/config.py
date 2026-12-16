@@ -309,6 +309,14 @@ class Config:
     motion_lost_after_s: float = 2.0
     motion_min_samples: int = 3
     motion_max_horizon_s: float = 10.0
+    paths_enabled: bool = True
+    paths_require_proof: bool = True
+    paths_min_confidence: float = 0.5
+    paths_max_paths: int = 256
+    paths_max_waypoints: int = 10000
+    paths_divergence_distance: float = 10.0
+    paths_rejoin_distance: float = 5.0
+    paths_turn_penalty: float = 1.0
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -603,6 +611,14 @@ _ENV_MAP = {
     "SNOWFALL_MOTION_LOST_AFTER_S": ("motion_lost_after_s", float),
     "SNOWFALL_MOTION_MIN_SAMPLES": ("motion_min_samples", int),
     "SNOWFALL_MOTION_MAX_HORIZON_S": ("motion_max_horizon_s", float),
+    "SNOWFALL_PATHS_ENABLED": ("paths_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_PATHS_REQUIRE_PROOF": ("paths_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_PATHS_MIN_CONFIDENCE": ("paths_min_confidence", float),
+    "SNOWFALL_PATHS_MAX_PATHS": ("paths_max_paths", int),
+    "SNOWFALL_PATHS_MAX_WAYPOINTS": ("paths_max_waypoints", int),
+    "SNOWFALL_PATHS_DIVERGENCE_DISTANCE": ("paths_divergence_distance", float),
+    "SNOWFALL_PATHS_REJOIN_DISTANCE": ("paths_rejoin_distance", float),
+    "SNOWFALL_PATHS_TURN_PENALTY": ("paths_turn_penalty", float),
 }
 
 def _from_file(path: Path) -> dict:
@@ -750,6 +766,10 @@ def _from_file(path: Path) -> dict:
         momap = {"enabled": "motion_enabled", "require_proof": "motion_require_proof", "min_confidence": "motion_min_confidence", "max_tracks": "motion_max_tracks", "max_history": "motion_max_history", "gate_distance": "motion_gate_distance", "lost_after_s": "motion_lost_after_s", "min_samples": "motion_min_samples", "max_horizon_s": "motion_max_horizon_s"}
         for k, v in raw["motion"].items():
             if k in momap: out[momap[k]] = v
+    if isinstance(raw.get("paths"), dict):
+        pmap = {"enabled": "paths_enabled", "require_proof": "paths_require_proof", "min_confidence": "paths_min_confidence", "max_paths": "paths_max_paths", "max_waypoints": "paths_max_waypoints", "divergence_distance": "paths_divergence_distance", "rejoin_distance": "paths_rejoin_distance", "turn_penalty": "paths_turn_penalty"}
+        for k, v in raw["paths"].items():
+            if k in pmap: out[pmap[k]] = v
     if isinstance(raw.get("creative"), dict):
         crmap = {"enabled": "creative_enabled", "require_proof": "creative_require_proof", "min_confidence": "creative_min_confidence", "max_results": "creative_max_results", "max_duration_s": "creative_max_duration_s", "max_frames": "creative_max_frames", "duration_tolerance_s": "creative_duration_tolerance_s"}
         for k, v in raw["creative"].items():
@@ -933,6 +953,13 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 < float(cfg.motion_lost_after_s) <= 86400.0): raise ValueError("motion_lost_after_s out of bounds")
     if not (2 <= int(cfg.motion_min_samples) <= 1000): raise ValueError("motion_min_samples out of bounds")
     if not (0.0 < float(cfg.motion_max_horizon_s) <= 3600.0): raise ValueError("motion_max_horizon_s out of bounds")
+    # SF-085: paths knobs fail closed at load.
+    if not (0.0 <= float(cfg.paths_min_confidence) <= 1.0): raise ValueError("paths_min_confidence out of bounds")
+    if not (1 <= int(cfg.paths_max_paths) <= 100000): raise ValueError("paths_max_paths out of bounds")
+    if not (2 <= int(cfg.paths_max_waypoints) <= 1000000): raise ValueError("paths_max_waypoints out of bounds")
+    if not (0.0 < float(cfg.paths_divergence_distance) <= 1000000.0): raise ValueError("paths_divergence_distance out of bounds")
+    if not (0.0 < float(cfg.paths_rejoin_distance) <= float(cfg.paths_divergence_distance)): raise ValueError("paths_rejoin_distance out of bounds")
+    if not (0.0 <= float(cfg.paths_turn_penalty) <= 10000.0): raise ValueError("paths_turn_penalty out of bounds")
     # SF-081: moving-image knobs fail closed at load.
     if not (0.0 <= float(cfg.moving_image_min_confidence) <= 1.0): raise ValueError("moving_image_min_confidence out of bounds")
     if not (1 <= int(cfg.moving_image_max_results) <= 10000): raise ValueError("moving_image_max_results out of bounds")
