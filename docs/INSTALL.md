@@ -26,6 +26,7 @@ in a reduced mode without one.
 
 ## Commands the build ships
 
+<!-- GENERATED:cli-commands -->
 - `snowfall serve`
 - `snowfall run`
 - `snowfall stop`
@@ -33,6 +34,7 @@ in a reduced mode without one.
 - `snowfall install`
 - `snowfall uninstall`
 - `snowfall doctor`
+<!-- /GENERATED -->
 
 - `snowfall serve` starts the brain on demand (plain process).
 - `snowfall run` adopts a running brain or spawns one, and says which.
@@ -59,6 +61,7 @@ Every setting lives in the TOML config file or its `SNOWFALL_*`
 environment variable — nothing is hardcoded, and the Hugr Gate
 address is configuration only. The config keys the build accepts:
 
+<!-- GENERATED:config-keys -->
 - `host`
 - `port`
 - `mode`
@@ -167,11 +170,13 @@ address is configuration only. The config keys the build accepts:
 - `vr_frame_socket`
 - `vr_frame_max_edge`
 - `vr_frame_rate_hz`
+<!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
 
 The environment names the build accepts:
 
+<!-- GENERATED:env-names -->
 - `SNOWFALL_AX_ELEMENT_CAP`
 - `SNOWFALL_BRAIN_COMMAND`
 - `SNOWFALL_BUDGET_MAX_CONSECUTIVE_FAILURES`
@@ -279,6 +284,7 @@ The environment names the build accepts:
 - `SNOWFALL_VR_PROFILES`
 - `SNOWFALL_VR_SESSION_TIMEOUT_S`
 - `SNOWFALL_VR_STEAMVR_HOME`
+<!-- /GENERATED -->
 
 ## The guided first task
 
