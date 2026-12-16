@@ -199,6 +199,12 @@ class Config:
     movement_max_hold_ms: float = 10000.0
     movement_poll_interval_ms: float = 5.0
     movement_require_release_proof: bool = True
+    gamepad_enabled: bool = True
+    gamepad_deadzone: float = 0.12
+    gamepad_poll_interval_ms: float = 5.0
+    gamepad_require_readback_proof: bool = True
+    gamepad_fast_lane: bool = True
+    gamepad_default_profile: str = "xbox-style"
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -383,6 +389,12 @@ _ENV_MAP = {
     "SNOWFALL_MOVEMENT_MAX_HOLD_MS": ("movement_max_hold_ms", float),
     "SNOWFALL_MOVEMENT_POLL_INTERVAL_MS": ("movement_poll_interval_ms", float),
     "SNOWFALL_MOVEMENT_REQUIRE_RELEASE_PROOF": ("movement_require_release_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_GAMEPAD_ENABLED": ("gamepad_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_GAMEPAD_DEADZONE": ("gamepad_deadzone", float),
+    "SNOWFALL_GAMEPAD_POLL_INTERVAL_MS": ("gamepad_poll_interval_ms", float),
+    "SNOWFALL_GAMEPAD_REQUIRE_READBACK_PROOF": ("gamepad_require_readback_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_GAMEPAD_FAST_LANE": ("gamepad_fast_lane", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_GAMEPAD_DEFAULT_PROFILE": ("gamepad_default_profile", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -471,6 +483,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["movement"].items():
             if k in mvmap:
                 out[mvmap[k]] = v
+    # SF-067: [gamepad] section has its own key space.
+    if isinstance(raw.get("gamepad"), dict):
+        gpmap = {"enabled": "gamepad_enabled", "deadzone": "gamepad_deadzone", "poll_interval_ms": "gamepad_poll_interval_ms", "require_readback_proof": "gamepad_require_readback_proof", "fast_lane": "gamepad_fast_lane", "default_profile": "gamepad_default_profile"}
+        for k, v in raw["gamepad"].items():
+            if k in gpmap:
+                out[gpmap[k]] = v
     # SF-062: [packs] section has its own key space.
     if isinstance(raw.get("packs"), dict):
         pkmap = {"enabled": "packs_enabled", "directory": "packs_directory"}
