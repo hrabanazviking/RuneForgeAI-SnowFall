@@ -715,3 +715,18 @@ min_confidence = 0.5
 max_points = 10000
 tie_margin = 0.05
 max_results = 64
+
+[motion]
+# SF-084 movement awareness and prediction (C-215): objects
+# tracked with identity held, velocity/acceleration estimated,
+# trajectories predicted with stated confidence and measured
+# error, interception graded by hit rate. Bounds fail closed.
+enabled = true
+require_proof = true
+min_confidence = 0.5
+max_tracks = 256
+max_history = 512
+gate_distance = 50.0
+lost_after_s = 2.0
+min_samples = 3
+max_horizon_s = 10.0
