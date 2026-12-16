@@ -1,0 +1,15 @@
+{
+	"alwaysActivate": false,
+	"name": "snowfall_vr",
+	"directory": "",
+	"resourceOnly": false,
+	"resourceDirectories": [
+		"resources"
+	],
+	"settingsDirectories": [
+		"resources/settings"
+	],
+	"hmd_presence": [
+		"*.*"
+	]
+}

@@ -1,0 +1,17 @@
+{
+    "jsonid": "input_profile",
+    "controller_type": "oculus_touch",
+    "input_bindingui_mode": "controller_handed",
+    "input_source": {
+        "/input/system/click": { "type": "button", "order": 1 },
+        "/input/a/click": { "type": "button", "order": 2 },
+        "/input/b/click": { "type": "button", "order": 3 },
+        "/input/grip/click": { "type": "button", "order": 4 },
+        "/input/thumbstick/click": { "type": "button", "order": 5 },
+        "/input/thumbstick": { "type": "joystick", "order": 6 },
+        "/input/trigger/click": { "type": "button", "order": 7 },
+        "/input/trigger/value": { "type": "trigger", "order": 8 },
+        "/output/haptic": { "type": "vibration", "order": 9 }
+    },
+    "default_bindings": []
+}

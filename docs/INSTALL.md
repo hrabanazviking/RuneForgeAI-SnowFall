@@ -151,6 +151,14 @@ address is configuration only. The config keys the build accepts:
 - `game_proof_stop_budget_ms`
 - `game_proof_sustained_actions`
 - `install_desktop_env`
+- `vr_enabled`
+- `vr_profile`
+- `vr_steamvr_home`
+- `vr_driver_dir`
+- `vr_control_socket`
+- `vr_control_timeout_s`
+- `vr_session_timeout_s`
+- `vr_profiles`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -246,6 +254,14 @@ The environment names the build accepts:
 - `SNOWFALL_VOICE_INTERRUPTION_BUDGET_MS`
 - `SNOWFALL_VOICE_LIVE_AUDIO_STREAMING_ENABLED`
 - `SNOWFALL_VOICE_TRANSCRIBER_STACK`
+- `SNOWFALL_VR_CONTROL_SOCKET`
+- `SNOWFALL_VR_CONTROL_TIMEOUT_S`
+- `SNOWFALL_VR_DRIVER_DIR`
+- `SNOWFALL_VR_ENABLED`
+- `SNOWFALL_VR_PROFILE`
+- `SNOWFALL_VR_PROFILES`
+- `SNOWFALL_VR_SESSION_TIMEOUT_S`
+- `SNOWFALL_VR_STEAMVR_HOME`
 <!-- /GENERATED -->
 
 ## The guided first task
