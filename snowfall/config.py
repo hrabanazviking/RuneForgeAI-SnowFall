@@ -183,6 +183,11 @@ class Config:
     clipboard_max_bytes: int = 1048576
     clipboard_history_enabled: bool = True
     clipboard_restore_prior: bool = True
+    keyboard_enabled: bool = True
+    keyboard_chord_hold_ms: float = 30.0
+    keyboard_sequence_delay_ms: float = 40.0
+    keyboard_max_sequence_keys: int = 256
+    keyboard_require_focus_proof: bool = True
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -351,6 +356,11 @@ _ENV_MAP = {
     "SNOWFALL_CLIPBOARD_MAX_BYTES": ("clipboard_max_bytes", int),
     "SNOWFALL_CLIPBOARD_HISTORY_ENABLED": ("clipboard_history_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_CLIPBOARD_RESTORE_PRIOR": ("clipboard_restore_prior", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_KEYBOARD_ENABLED": ("keyboard_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_KEYBOARD_CHORD_HOLD_MS": ("keyboard_chord_hold_ms", float),
+    "SNOWFALL_KEYBOARD_SEQUENCE_DELAY_MS": ("keyboard_sequence_delay_ms", float),
+    "SNOWFALL_KEYBOARD_MAX_SEQUENCE_KEYS": ("keyboard_max_sequence_keys", int),
+    "SNOWFALL_KEYBOARD_REQUIRE_FOCUS_PROOF": ("keyboard_require_focus_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
 }
 
 def _from_file(path: Path) -> dict:
@@ -421,6 +431,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["clipboard"].items():
             if k in cbmap:
                 out[cbmap[k]] = v
+    # SF-064: [keyboard] section has its own key space.
+    if isinstance(raw.get("keyboard"), dict):
+        kbmap = {"enabled": "keyboard_enabled", "chord_hold_ms": "keyboard_chord_hold_ms", "sequence_delay_ms": "keyboard_sequence_delay_ms", "max_sequence_keys": "keyboard_max_sequence_keys", "require_focus_proof": "keyboard_require_focus_proof"}
+        for k, v in raw["keyboard"].items():
+            if k in kbmap:
+                out[kbmap[k]] = v
     # SF-062: [packs] section has its own key space.
     if isinstance(raw.get("packs"), dict):
         pkmap = {"enabled": "packs_enabled", "directory": "packs_directory"}
