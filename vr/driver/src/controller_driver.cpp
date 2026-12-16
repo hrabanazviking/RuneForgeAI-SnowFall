@@ -84,6 +84,7 @@ void ControllerDriver::DebugRequest( const char *, char *responseBuffer, uint32_
 
 vr::DriverPose_t ControllerDriver::GetPose()
 {
+    m_channel.NotePoseServe(); // SF-051: controllers share the channel counter
     vr::DriverPose_t pose {};
     pose.poseTimeOffset = 0.0;
     pose.qWorldFromDriverRotation = { 1.0, 0.0, 0.0, 0.0 };

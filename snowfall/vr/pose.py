@@ -109,3 +109,23 @@ class PoseClient:
             "cmd": "set_pose", "device": device,
             "position": list(pose.position), "rotation": list(pose.rotation),
         })
+
+    # SF-051: read-back + telemetry over the same channel.
+    def get_pose(self, device) -> dict:
+        """Return {device, valid, pose} for the driver's current pose
+        state. An unset device reports valid=False with the driver's
+        zero/identity state; the Pose is still well-formed."""
+        if device not in DEVICES:
+            raise ValueError(f"unknown VR device {device!r} (expected one of {DEVICES})")
+        reply = self._request({"cmd": "get_pose", "device": device})
+        pose = Pose(position=tuple(reply["position"]), rotation=tuple(reply["rotation"]))
+        return {"device": reply.get("device", device), "valid": bool(reply.get("valid")), "pose": pose}
+
+    def get_telemetry(self) -> dict:
+        """Driver telemetry: pose serves counted in the drivers'
+        GetPose (SF-051) and control-channel uptime."""
+        reply = self._request({"cmd": "get_telemetry"})
+        return {"pose_serves": int(reply.get("pose_serves", reply.get("pose_requests", 0))),
+                "pose_requests": int(reply.get("pose_requests", reply.get("pose_serves", 0))),
+                "uptime_s": float(reply.get("uptime_s", 0.0)),
+                "started_mono_s": float(reply.get("started_mono_s", 0.0))}

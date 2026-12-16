@@ -23,9 +23,11 @@ add_library(driver_snowfall_vr SHARED
     src/controller_driver.cpp
     src/driver_settings.cpp
     src/control_channel.cpp
+    src/frame_tap.cpp
+    src/vk_tap.cpp
 )
 target_include_directories(driver_snowfall_vr PRIVATE ${OPENVR_INCLUDE_DIR} src)
-target_link_libraries(driver_snowfall_vr PRIVATE pthread)
+target_link_libraries(driver_snowfall_vr PRIVATE pthread vulkan)
 set_target_properties(driver_snowfall_vr PROPERTIES
     OUTPUT_NAME "driver_snowfall_vr"
     PREFIX ""
@@ -37,6 +39,18 @@ if(DEFINED STEAMVR_HOME AND EXISTS "${STEAMVR_HOME}/bin/linux64/libopenvr_api.so
     target_link_libraries(snowfall_vr_probe PRIVATE
         "${STEAMVR_HOME}/bin/linux64/libopenvr_api.so" pthread dl)
     set_target_properties(snowfall_vr_probe PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+        BUILD_RPATH "${STEAMVR_HOME}/bin/linux64"
+        INSTALL_RPATH "${STEAMVR_HOME}/bin/linux64")
+endif()
+
+# SF-051 test application: submits known frames (see ../testapp).
+if(DEFINED STEAMVR_HOME AND EXISTS "${STEAMVR_HOME}/bin/linux64/libopenvr_api.so")
+    add_executable(snowfall_vr_testapp ${CMAKE_CURRENT_SOURCE_DIR}/../testapp/test_app.cpp)
+    target_include_directories(snowfall_vr_testapp PRIVATE ${OPENVR_INCLUDE_DIR})
+    target_link_libraries(snowfall_vr_testapp PRIVATE
+        "${STEAMVR_HOME}/bin/linux64/libopenvr_api.so" vulkan pthread dl)
+    set_target_properties(snowfall_vr_testapp PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
         BUILD_RPATH "${STEAMVR_HOME}/bin/linux64"
         INSTALL_RPATH "${STEAMVR_HOME}/bin/linux64")

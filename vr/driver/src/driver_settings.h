@@ -28,6 +28,9 @@ struct DriverSettings
     std::string controllerType = "oculus_touch";
     std::string inputProfilePath = "{snowfall_vr}/input/oculus_touch_profile.json";
     std::string controlSocket; // empty = driver default under the driver dir
+    std::string frameSocket;   // SF-051 frame channel; empty = derived from controlSocket
+    int32_t frameMaxEdge = 512;  // SF-051 tap downscale: longest edge of forwarded frames
+    float frameRateHz = 30.0f;   // SF-051 tap forward rate limit per eye
 
     static DriverSettings Load();
 };

@@ -149,4 +149,14 @@ def vrserver_environment(base=None):
                     break
     if "DISPLAY" not in env and Path("/tmp/.X11-unix/X0").exists():
         env["DISPLAY"] = ":0"
+    if "XAUTHORITY" not in env and runtime:
+        # SF-051: a scene application's compositor opens an SDL
+        # window on the desktop session; without the session's X
+        # authority file it cannot connect and every scene app fails
+        # with Compositor_CannotConnectToDisplayServer. KDE/Wayland
+        # sessions keep it as xauth_* in the runtime dir.
+        for candidate in sorted(Path(runtime).glob("xauth_*")):
+            if candidate.is_file():
+                env["XAUTHORITY"] = str(candidate)
+                break
     return env

@@ -142,6 +142,21 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(input_profile["controller_type"], "oculus_touch")
 
 
+def wait_for_vrserver_drain(timeout_s=20.0):
+    """Poll until no vrserver process remains, or the timeout
+    expires. Returns True when drained. A just-stopped session's
+    vrserver can take seconds to finish exiting (it reaps its own
+    children first); an instantaneous pids()==[] assertion races
+    that drain and flakes under load (the audit-fix wave's
+    hand-off, folded into SF-051)."""
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        if not steamvr_mod.vrserver_pids():
+            return True
+        time.sleep(0.25)
+    return not steamvr_mod.vrserver_pids()
+
+
 class PackAbsentTests(unittest.TestCase):
     def test_disabled_pack_has_no_surface(self):
         session = VRSession(Config(vr_enabled=False))
@@ -150,7 +165,8 @@ class PackAbsentTests(unittest.TestCase):
         self.assertIn("disabled", reason)
         with self.assertRaises(VRSessionError):
             session.start()
-        self.assertEqual(steamvr_mod.vrserver_pids(), [])
+        self.assertTrue(wait_for_vrserver_drain(),
+                        "vrserver still running 20 s after a refused start (drain timeout)")
 
     def test_missing_steamvr_has_no_surface(self):
         session = VRSession(Config(vr_enabled=True, vr_steamvr_home="/nonexistent-snowfall-vr"))
@@ -159,7 +175,8 @@ class PackAbsentTests(unittest.TestCase):
         self.assertIn("no SteamVR", reason)
         with self.assertRaises(VRSessionError):
             session.start()
-        self.assertEqual(steamvr_mod.vrserver_pids(), [])
+        self.assertTrue(wait_for_vrserver_drain(),
+                        "vrserver still running 20 s after a refused start (drain timeout)")
 
     def test_default_config_has_pack_off(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -186,7 +203,8 @@ class LiveQuest3Tests(unittest.TestCase):
                                 vr_session_timeout_s=60.0), state_dir=self.state)
 
     def assert_clean_teardown(self, session):
-        self.assertEqual(steamvr_mod.vrserver_pids(), [])
+        self.assertTrue(wait_for_vrserver_drain(),
+                        "vrserver still running 20 s after session stop (drain timeout)")
         self.assertFalse(steamvr_mod.is_driver_registered(session.driver_dir))
 
     def test_identity_pose_lifecycle_restart(self):

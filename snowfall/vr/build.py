@@ -58,7 +58,7 @@ def build_driver(repo_root, build_dir, steamvr_home=None, jobs=4):
     }
 
 
-def assemble_driver_dir(repo_root, library, dest_dir, profile, control_socket=""):
+def assemble_driver_dir(repo_root, library, dest_dir, profile, control_socket="", frame_socket="", frame_max_edge=512, frame_rate_hz=30.0):
     """Assemble (or refresh) the loadable driver directory for a
     profile: manifest, library, rendered settings, input profile."""
     source = driver_source_dir(repo_root)
@@ -69,7 +69,7 @@ def assemble_driver_dir(repo_root, library, dest_dir, profile, control_socket=""
     shutil.copy2(source / "driver.vrdrivermanifest", dest / "driver.vrdrivermanifest")
     shutil.copy2(library, dest / "bin" / "linux64" / "driver_snowfall_vr.so")
     (dest / "resources" / "settings" / "default.vrsettings").write_text(
-        profiles_mod.driver_settings_json(profile, str(control_socket)), encoding="utf-8")
+        profiles_mod.driver_settings_json(profile, str(control_socket), frame_socket=str(frame_socket), frame_max_edge=frame_max_edge, frame_rate_hz=frame_rate_hz), encoding="utf-8")
     (dest / "resources" / "input" / profile.input_profile_filename).write_text(
         profiles_mod.input_profile_json(profile), encoding="utf-8")
     return dest

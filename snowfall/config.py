@@ -118,6 +118,13 @@ class Config:
     vr_control_timeout_s: float = 5.0
     vr_session_timeout_s: float = 45.0
     vr_profiles: dict | None = None
+    vr_perception_enabled: bool = False
+    vr_perception_telemetry_hz: float = 10.0
+    vr_perception_frame_budget_ms: float = 0.0
+    vr_perception_metadata_ring: int = 240
+    vr_frame_socket: str = ""
+    vr_frame_max_edge: int = 512
+    vr_frame_rate_hz: float = 30.0
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -218,6 +225,13 @@ _ENV_MAP = {
     "SNOWFALL_VR_CONTROL_TIMEOUT_S": ("vr_control_timeout_s", float),
     "SNOWFALL_VR_SESSION_TIMEOUT_S": ("vr_session_timeout_s", float),
     "SNOWFALL_VR_PROFILES": ("vr_profiles", lambda v: json.loads(v)),
+    "SNOWFALL_VR_PERCEPTION_ENABLED": ("vr_perception_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_VR_PERCEPTION_TELEMETRY_HZ": ("vr_perception_telemetry_hz", float),
+    "SNOWFALL_VR_PERCEPTION_FRAME_BUDGET_MS": ("vr_perception_frame_budget_ms", float),
+    "SNOWFALL_VR_PERCEPTION_METADATA_RING": ("vr_perception_metadata_ring", int),
+    "SNOWFALL_VR_FRAME_SOCKET": ("vr_frame_socket", str),
+    "SNOWFALL_VR_FRAME_MAX_EDGE": ("vr_frame_max_edge", int),
+    "SNOWFALL_VR_FRAME_RATE_HZ": ("vr_frame_rate_hz", float),
     "SNOWFALL_MATRIX_SNAPSHOT_AGE_GUESS_MS": ("matrix_snapshot_age_guess_ms", float),
     "SNOWFALL_MATRIX_PRIVILEGED_INPUT_READER": ("matrix_privileged_input_reader", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_MATRIX_X11_WARNING_ACKNOWLEDGED": ("matrix_x11_warning_acknowledged", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
@@ -246,7 +260,7 @@ def _from_file(path: Path) -> dict:
     # VR pack's, not the instant lane's), plus the headset profile
     # library as [vr.profiles.<name>] tables.
     if isinstance(raw.get("vr"), dict):
-        vrmap = {"enabled": "vr_enabled", "profile": "vr_profile", "steamvr_home": "vr_steamvr_home", "driver_dir": "vr_driver_dir", "control_socket": "vr_control_socket", "control_timeout_s": "vr_control_timeout_s", "session_timeout_s": "vr_session_timeout_s"}
+        vrmap = {"enabled": "vr_enabled", "profile": "vr_profile", "steamvr_home": "vr_steamvr_home", "driver_dir": "vr_driver_dir", "control_socket": "vr_control_socket", "control_timeout_s": "vr_control_timeout_s", "session_timeout_s": "vr_session_timeout_s", "perception_enabled": "vr_perception_enabled", "perception_telemetry_hz": "vr_perception_telemetry_hz", "perception_frame_budget_ms": "vr_perception_frame_budget_ms", "perception_metadata_ring": "vr_perception_metadata_ring", "frame_socket": "vr_frame_socket", "frame_max_edge": "vr_frame_max_edge", "frame_rate_hz": "vr_frame_rate_hz"}
         for k, v in raw["vr"].items():
             if k in vrmap:
                 out[vrmap[k]] = v
@@ -294,6 +308,12 @@ def load_config(path: Path | None = None) -> Config:
     _get_vr_profile(_vr_library, cfg.vr_profile)
     if not (0.1 <= float(cfg.vr_control_timeout_s) <= 60.0): raise ValueError("vr_control_timeout_s out of bounds")
     if not (1.0 <= float(cfg.vr_session_timeout_s) <= 600.0): raise ValueError("vr_session_timeout_s out of bounds")
+    # SF-051: perception knobs fail closed too, even with the pack off.
+    if not (0.1 <= float(cfg.vr_perception_telemetry_hz) <= 120.0): raise ValueError("vr_perception_telemetry_hz out of bounds")
+    if not (0.0 <= float(cfg.vr_perception_frame_budget_ms) <= 1000.0): raise ValueError("vr_perception_frame_budget_ms out of bounds")
+    if not (8 <= int(cfg.vr_perception_metadata_ring) <= 100000): raise ValueError("vr_perception_metadata_ring out of bounds")
+    if not (0 <= int(cfg.vr_frame_max_edge) <= 8192): raise ValueError("vr_frame_max_edge out of bounds")
+    if not (0.0 <= float(cfg.vr_frame_rate_hz) <= 240.0): raise ValueError("vr_frame_rate_hz out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production

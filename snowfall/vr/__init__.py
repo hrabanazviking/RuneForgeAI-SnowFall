@@ -7,7 +7,10 @@ scope of the headset simulation.
 """
 from snowfall.vr.profiles import (DEFAULT_PROFILES, HeadsetProfile,
                                   get_profile, load_profiles)
+from snowfall.vr.perception import (EyeFrameSource, SyntheticStereoSource,
+                                    VRPerception)
 from snowfall.vr.session import VRSession, VRSessionError
 
-__all__ = ["DEFAULT_PROFILES", "HeadsetProfile", "VRSession",
+__all__ = ["DEFAULT_PROFILES", "EyeFrameSource", "HeadsetProfile",
+           "SyntheticStereoSource", "VRPerception", "VRSession",
            "VRSessionError", "get_profile", "load_profiles"]

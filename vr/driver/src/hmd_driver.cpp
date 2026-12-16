@@ -64,20 +64,24 @@ vr::EVRInitError HmdDriver::Activate( uint32_t objectId )
     vr::VRProperties()->SetFloatProperty( container, vr::Prop_SecondsFromVsyncToPhotons_Float,
                                           m_settings.displayFrequency > 0.0f ? 1.0f / m_settings.displayFrequency : 0.011f );
     vr::VRProperties()->SetBoolProperty( container, vr::Prop_HasDisplayComponent_Bool, true );
+    vr::VRProperties()->SetBoolProperty( container, vr::Prop_HasDriverDirectModeComponent_Bool, true );
     vr::VRProperties()->SetBoolProperty( container, vr::Prop_ContainsProximitySensor_Bool, false );
     vr::VRProperties()->SetBoolProperty( container, vr::Prop_DeviceCanPowerOff_Bool, true );
+    m_tap.Configure( m_settings, [ this ] { return m_channel.GetPose( "hmd" ); } );
     vr::VRProperties()->SetStringProperty( container, vr::Prop_RegisteredDeviceType_String,
                                            ( m_settings.trackingSystemName + "/snowfall_vr_hmd" ).c_str() );
     return vr::VRInitError_None;
 }
 
-void HmdDriver::Deactivate() { m_objectId = vr::k_unTrackedDeviceIndexInvalid; }
+void HmdDriver::Deactivate() { m_tap.Shutdown(); m_objectId = vr::k_unTrackedDeviceIndexInvalid; }
 void HmdDriver::EnterStandby() {}
 
 void *HmdDriver::GetComponent( const char *componentNameAndVersion )
 {
     if ( std::strcmp( componentNameAndVersion, vr::IVRDisplayComponent_Version ) == 0 )
         return static_cast<vr::IVRDisplayComponent *>( this );
+    if ( std::strcmp( componentNameAndVersion, vr::IVRDriverDirectModeComponent_Version ) == 0 )
+        return static_cast<vr::IVRDriverDirectModeComponent *>( this );
     return nullptr;
 }
 
@@ -92,6 +96,7 @@ void HmdDriver::DebugRequest( const char *request, char *responseBuffer, uint32_
 
 vr::DriverPose_t HmdDriver::GetPose()
 {
+    m_channel.NotePoseServe(); // SF-051: one honest count per serve
     return StandingPose( m_channel.GetPose( "hmd" ) );
 }
 
