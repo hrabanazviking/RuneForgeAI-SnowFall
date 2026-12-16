@@ -1173,3 +1173,16 @@ headsets, Meta Quest 3 (PCVR) first. Full design: docs/VR-DESIGN.md.
   modes binding.
 - **SF-054 — VR proof.** A SteamVR sample application driven end-to-end;
   SF-Bench VR family; claims graded. Real VR worlds are a separate commission.
+
+## Wave 10 — Learning, Practice, and Deeper Awareness (SF-055..SF-062)
+
+Design: docs/LEARNING-DESIGN.md (commissioned by Volmarr 2026-12-15 evening). Build order follows Wave 9; desktop slices carry no VR dependency.
+
+- **SF-055 — Text awareness.** OCR over captured frames enters the perception model as elements with text, bounds and language tags; foreign scripts included; coverage measured per language against known-text fixtures (unmeasured = UNKNOWN). Local OCR leg + vision-provider leg, cross-checked where both exist. Claims: C-186.
+- **SF-056 — Icon and visual element awareness.** Visual detection of icons, buttons, menus, fields on tree-blind surfaces; class + confidence under the four-state discipline; fusion with the tree as two witnesses (agreement compounds, disagreement journaled); targeting only via fingerprint discipline. Claims: C-187.
+- **SF-057 — The spatial model.** Persistent layout graph (bounds, containment, relations), region memory across frames and sessions, change computed against the model; VR pose-space extension hook for SF-051's space. Claims: C-188.
+- **SF-058 — Workflow learning.** Trace capture (steps, preconditions, fingerprint targets, outcomes) -> generalisation (parameterised variables, invariant spine) -> the workflow library: provenance, living summary, success/failure history, retrieval by task similarity; revision and demotion by evidence. Claims: C-189.
+- **SF-059 — Practice mode.** Learned workflows rehearsed in Dry-run containment (fixture rig + contained real apps), scored per run (completion, step accuracy, targeting accuracy, time); promotion gate to trusted standing requires named rehearsal evidence including one changed-conditions run. Claims: C-190.
+- **SF-060 — Motor patterns.** A library of named, parameterised movement/manipulation patterns defined by timing shape; locomotion distinct from articulation; practiced under SF-059; graded by outcome against Game-profile budgets. Claims: C-191.
+- **SF-061 — Speed and accuracy.** Baseline ledger first (perception latency, targeting hit-rate, SF-Bench success/step counts on the current tree); improvements aimed at measured bottlenecks; every claimed gain a re-measured delta on the same battery. Claims: C-192.
+- **SF-062 — Workflow packs + Wave 10 gate.** Office pack and gaming pack shipped as data, every workflow carrying its practice record; materially changed targets return workflows to candidate standing. Wave gate grades C-186..C-193. Claims: C-193.
