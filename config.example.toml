@@ -396,6 +396,16 @@ min_targeting_accuracy = 0.9
 max_step_ms = 30000.0
 history_per_workflow = 32
 
+[speed]
+# SF-061 speed and accuracy (C-192): the baseline ledger battery - a gain
+# is claimed only as a re-measured delta on the same battery at or above
+# min_gain_pct; a different battery fingerprint voids the comparison.
+enabled = true
+min_gain_pct = 5.0
+battery_repeats = 5
+snapshot_elements = 600
+store_location = ""
+
 [motor]
 # SF-060 motor patterns (C-191): timing-shaped pattern library, locomotion
 # distinct from articulation, graded by outcome against Game-profile budgets;
