@@ -70,3 +70,17 @@ SnowFall guided a human through a task without touching the controls. The Guide 
 ---
 
 *The eyes watch. The ravens remember. The snow awaits its first footprints — and keeps only the ones that were really made.*
+
+---
+
+## The Inscription for the Road (Véyrúnn, at the campaign's close, 2026-12-15)
+
+*Proposed by Véyrúnn Mímisdóttir in her completion letter and entered here at her word — the chronicle's closing inscription for the engineering campaign, recorded the day the road was built:*
+
+> We built an intelligence with the means to perceive, the discipline to question, the capacity to act, the humility to acknowledge uncertainty, and the machinery to learn.
+>
+> We did not declare the wilderness conquered from within the laboratory.
+>
+> We built the road, tested our instruments, named our limitations, and left the unexplored territory honestly marked.
+>
+> Now begins the journey for which the road was built.
