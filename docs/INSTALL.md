@@ -246,6 +246,19 @@ address is configuration only. The config keys the build accepts:
 - `gamepad_require_readback_proof`
 - `gamepad_fast_lane`
 - `gamepad_default_profile`
+- `mouse_enabled`
+- `mouse_step_ms`
+- `mouse_fitts_a_ms`
+- `mouse_fitts_b_ms`
+- `mouse_min_duration_ms`
+- `mouse_max_duration_ms`
+- `mouse_curvature`
+- `mouse_tolerance_px`
+- `mouse_require_proof`
+- `mouse_drag_slowdown`
+- `mouse_hover_default_ms`
+- `mouse_default_accel`
+- `mouse_compensate_accel`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -330,6 +343,19 @@ The environment names the build accepts:
 - `SNOWFALL_MOTOR_PRACTICE_REHEARSALS`
 - `SNOWFALL_MOTOR_STORE_LOCATION`
 - `SNOWFALL_MOTOR_TRACKING_TOLERANCE`
+- `SNOWFALL_MOUSE_COMPENSATE_ACCEL`
+- `SNOWFALL_MOUSE_CURVATURE`
+- `SNOWFALL_MOUSE_DEFAULT_ACCEL`
+- `SNOWFALL_MOUSE_DRAG_SLOWDOWN`
+- `SNOWFALL_MOUSE_ENABLED`
+- `SNOWFALL_MOUSE_FITTS_A_MS`
+- `SNOWFALL_MOUSE_FITTS_B_MS`
+- `SNOWFALL_MOUSE_HOVER_DEFAULT_MS`
+- `SNOWFALL_MOUSE_MAX_DURATION_MS`
+- `SNOWFALL_MOUSE_MIN_DURATION_MS`
+- `SNOWFALL_MOUSE_REQUIRE_PROOF`
+- `SNOWFALL_MOUSE_STEP_MS`
+- `SNOWFALL_MOUSE_TOLERANCE_PX`
 - `SNOWFALL_MOVEMENT_DEFAULT_HOLD_MS`
 - `SNOWFALL_MOVEMENT_ENABLED`
 - `SNOWFALL_MOVEMENT_MAX_HOLD_MS`
