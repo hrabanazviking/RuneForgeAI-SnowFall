@@ -267,6 +267,9 @@ class Config:
     grain_dwell_jitter: float = 0.4
     grain_typing_jitter: float = 0.45
     grain_scroll_jitter: float = 0.3
+    unicode_enabled: bool = True
+    unicode_require_proof: bool = True
+    unicode_max_text_chars: int = 100000
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -519,6 +522,9 @@ _ENV_MAP = {
     "SNOWFALL_GRAIN_DWELL_JITTER": ("grain_dwell_jitter", float),
     "SNOWFALL_GRAIN_TYPING_JITTER": ("grain_typing_jitter", float),
     "SNOWFALL_GRAIN_SCROLL_JITTER": ("grain_scroll_jitter", float),
+    "SNOWFALL_UNICODE_ENABLED": ("unicode_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_UNICODE_REQUIRE_PROOF": ("unicode_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_UNICODE_MAX_TEXT_CHARS": ("unicode_max_text_chars", int),
 }
 
 def _from_file(path: Path) -> dict:
@@ -650,6 +656,10 @@ def _from_file(path: Path) -> dict:
         cmap = {"enabled": "challenges_enabled", "require_gate": "challenges_require_gate", "max_attempts": "challenges_max_attempts", "min_confidence": "challenges_min_confidence", "escalate_on_attestation": "challenges_escalate_on_attestation"}
         for k, v in raw["challenges"].items():
             if k in cmap: out[cmap[k]] = v
+    if isinstance(raw.get("unicode"), dict):
+        umap = {"enabled": "unicode_enabled", "require_proof": "unicode_require_proof", "max_text_chars": "unicode_max_text_chars"}
+        for k, v in raw["unicode"].items():
+            if k in umap: out[umap[k]] = v
     if isinstance(raw.get("grain"), dict):
         gmap = {"enabled": "grain_enabled", "seed": "grain_seed", "curvature_jitter": "grain_curvature_jitter", "speed_jitter": "grain_speed_jitter", "micro_correction_px": "grain_micro_correction_px", "overshoot_px": "grain_overshoot_px", "dwell_jitter": "grain_dwell_jitter", "typing_jitter": "grain_typing_jitter", "scroll_jitter": "grain_scroll_jitter"}
         for k, v in raw["grain"].items():
@@ -788,6 +798,8 @@ def load_config(path: Path | None = None) -> Config:
         if not (0.0 <= float(getattr(cfg, _f)) <= 0.9): raise ValueError(f"{_f} out of bounds")
     if not (0.0 <= float(cfg.grain_micro_correction_px) <= 10.0): raise ValueError("grain_micro_correction_px out of bounds")
     if not (0.0 <= float(cfg.grain_overshoot_px) <= 20.0): raise ValueError("grain_overshoot_px out of bounds")
+    # SF-077: unicode knobs fail closed at load.
+    if not (1 <= int(cfg.unicode_max_text_chars) <= 10000000): raise ValueError("unicode_max_text_chars out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production
