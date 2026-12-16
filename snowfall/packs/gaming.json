@@ -1,0 +1,828 @@
+{
+ "name": "Gaming pack",
+ "pack_id": "gaming",
+ "pack_version": 1,
+ "target_apps": {
+  "fixture-game": "3.1"
+ },
+ "version": "1.0",
+ "workflows": [
+  {
+   "consecutive_failures": 0,
+   "demonstrations": 2,
+   "failure_count": 0,
+   "history": [
+    {
+     "changed_conditions": false,
+     "note": "practice pr_00ba183eeac0c46b",
+     "outcome": "success",
+     "when": 1700001000.0
+    },
+    {
+     "changed_conditions": true,
+     "note": "practice pr_375e152defdbfee9",
+     "outcome": "success",
+     "when": 1700001001.0
+    },
+    {
+     "changed_conditions": false,
+     "note": "practice pr_8fbe7e1bbb795726",
+     "outcome": "success",
+     "when": 1700001002.0
+    }
+   ],
+   "hypothesis": false,
+   "name": "navigate game lobby to play",
+   "parameters": [
+    {
+     "example": "ranked",
+     "kind": "value",
+     "name": "step0_name_value",
+     "required": true
+    },
+    {
+     "example": "ranked",
+     "kind": "value",
+     "name": "step1_name_value",
+     "required": true
+    }
+   ],
+   "practice_runs": [
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.021,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_00ba183eeac0c46b",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001000.0,
+     "workflow_id": "wf_2bf2bd027db79c01"
+    },
+    {
+     "changed_conditions": true,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.02,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_375e152defdbfee9",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001001.0,
+     "workflow_id": "wf_2bf2bd027db79c01"
+    },
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.019,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_8fbe7e1bbb795726",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001002.0,
+     "workflow_id": "wf_2bf2bd027db79c01"
+    }
+   ],
+   "provenance": {
+    "app_versions": {
+     "fixture-game": "3.1"
+    },
+    "demonstrator": "sf062-pack-forge",
+    "first_when": 1700000000.0,
+    "last_when": 1700000001.0,
+    "trace_ids": [
+     "tr_43487ea2a76de35a",
+     "tr_96352008315c9947"
+    ]
+   },
+   "revisions": [],
+   "standing": "trusted",
+   "steps": [
+    {
+     "action": "select",
+     "arguments": {
+      "name_value": {
+       "param": "step0_name_value"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "fixture-game",
+      "Game Lobby",
+      "button",
+      "Play",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "select",
+     "arguments": {
+      "name_value": {
+       "param": "step1_name_value"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "fixture-game",
+      "Game Lobby",
+      "list",
+      "Mode List",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "confirm",
+     "arguments": {},
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "fixture-game",
+      "Game Lobby",
+      "button",
+      "Start Match",
+      [],
+      0
+     ]
+    }
+   ],
+   "success_count": 3,
+   "summary": "navigate game lobby to play: 3 steps (select, select, confirm); standing trusted; 2 demonstration(s); 3 run success(es), 0 failure(s); 3 practice run(s); 0 revision(s).",
+   "task": "navigate game lobby to play",
+   "workflow_id": "wf_2bf2bd027db79c01"
+  },
+  {
+   "consecutive_failures": 0,
+   "demonstrations": 2,
+   "failure_count": 0,
+   "history": [
+    {
+     "changed_conditions": false,
+     "note": "practice pr_cdcae69182c0c7a5",
+     "outcome": "success",
+     "when": 1700001000.0
+    },
+    {
+     "changed_conditions": true,
+     "note": "practice pr_018be621463bb7b3",
+     "outcome": "success",
+     "when": 1700001001.0
+    },
+    {
+     "changed_conditions": false,
+     "note": "practice pr_dd5eb452639a2012",
+     "outcome": "success",
+     "when": 1700001002.0
+    }
+   ],
+   "hypothesis": false,
+   "name": "traverse game settings to audio",
+   "parameters": [
+    {
+     "example": "70",
+     "kind": "value",
+     "name": "step2_value",
+     "required": true
+    }
+   ],
+   "practice_runs": [
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.024,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_cdcae69182c0c7a5",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "open",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "type",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001000.0,
+     "workflow_id": "wf_2409bbab0b3b5b8f"
+    },
+    {
+     "changed_conditions": true,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.023,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_018be621463bb7b3",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "open",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "type",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001001.0,
+     "workflow_id": "wf_2409bbab0b3b5b8f"
+    },
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.023,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_dd5eb452639a2012",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "open",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "select",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "type",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001002.0,
+     "workflow_id": "wf_2409bbab0b3b5b8f"
+    }
+   ],
+   "provenance": {
+    "app_versions": {
+     "fixture-game": "3.1"
+    },
+    "demonstrator": "sf062-pack-forge",
+    "first_when": 1700000000.0,
+    "last_when": 1700000001.0,
+    "trace_ids": [
+     "tr_9e3a69f64dbb6aed",
+     "tr_43d2fa09051bb51a"
+    ]
+   },
+   "revisions": [],
+   "standing": "trusted",
+   "steps": [
+    {
+     "action": "open",
+     "arguments": {},
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "fixture-game",
+      "Settings",
+      "button",
+      "Settings Gear",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "select",
+     "arguments": {},
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "fixture-game",
+      "Settings",
+      "tab",
+      "Audio Tab",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "type",
+     "arguments": {
+      "value": {
+       "param": "step2_value"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "fixture-game",
+      "Settings",
+      "slider",
+      "Master Volume",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "confirm",
+     "arguments": {},
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "fixture-game",
+      "Settings",
+      "button",
+      "Apply",
+      [],
+      0
+     ]
+    }
+   ],
+   "success_count": 3,
+   "summary": "traverse game settings to audio: 4 steps (open, select, type, confirm); standing trusted; 2 demonstration(s); 3 run success(es), 0 failure(s); 3 practice run(s); 0 revision(s).",
+   "task": "traverse game settings to audio",
+   "workflow_id": "wf_2409bbab0b3b5b8f"
+  },
+  {
+   "consecutive_failures": 0,
+   "demonstrations": 2,
+   "failure_count": 0,
+   "history": [
+    {
+     "changed_conditions": false,
+     "note": "practice pr_a56f3d4d7e9423f2",
+     "outcome": "success",
+     "when": 1700001000.0
+    },
+    {
+     "changed_conditions": true,
+     "note": "practice pr_3bc5b1e202512cca",
+     "outcome": "success",
+     "when": 1700001001.0
+    },
+    {
+     "changed_conditions": false,
+     "note": "practice pr_76a6359b0c53e51c",
+     "outcome": "success",
+     "when": 1700001002.0
+    }
+   ],
+   "hypothesis": false,
+   "name": "movement pattern drill forward strafe",
+   "parameters": [
+    {
+     "example": "hold-500ms",
+     "kind": "value",
+     "name": "step0_value",
+     "required": true
+    },
+    {
+     "example": "hold-500ms",
+     "kind": "value",
+     "name": "step1_value",
+     "required": true
+    },
+    {
+     "example": "hold-500ms",
+     "kind": "value",
+     "name": "step2_value",
+     "required": true
+    }
+   ],
+   "practice_runs": [
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.026,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_a56f3d4d7e9423f2",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "press",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "press",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "press",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001000.0,
+     "workflow_id": "wf_1aca1037c863c8fd"
+    },
+    {
+     "changed_conditions": true,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.024,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_3bc5b1e202512cca",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "press",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "press",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "press",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001001.0,
+     "workflow_id": "wf_1aca1037c863c8fd"
+    },
+    {
+     "changed_conditions": false,
+     "completion": 1.0,
+     "containment": "dry-run",
+     "duration_ms": 0.024,
+     "note": "pack-forge rehearsal",
+     "reasons": [],
+     "rig_name": "fixture",
+     "run_id": "pr_76a6359b0c53e51c",
+     "step_accuracy": 1.0,
+     "steps": [
+      {
+       "action": "press",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 0,
+       "target_hit": true
+      },
+      {
+       "action": "press",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 1,
+       "target_hit": true
+      },
+      {
+       "action": "press",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 2,
+       "target_hit": true
+      },
+      {
+       "action": "confirm",
+       "detail": "",
+       "expected": "success",
+       "observed": "success",
+       "ok": true,
+       "step": 3,
+       "target_hit": true
+      }
+     ],
+     "success": true,
+     "targeting_accuracy": 1.0,
+     "when": 1700001002.0,
+     "workflow_id": "wf_1aca1037c863c8fd"
+    }
+   ],
+   "provenance": {
+    "app_versions": {
+     "fixture-game": "3.1"
+    },
+    "demonstrator": "sf062-pack-forge",
+    "first_when": 1700000000.0,
+    "last_when": 1700000001.0,
+    "trace_ids": [
+     "tr_29c2e2aa100a1f74",
+     "tr_45f4a8233d900df5"
+    ]
+   },
+   "revisions": [],
+   "standing": "trusted",
+   "steps": [
+    {
+     "action": "press",
+     "arguments": {
+      "value": {
+       "param": "step0_value"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "fixture-game",
+      "Training Range",
+      "key",
+      "Move Forward Key",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "press",
+     "arguments": {
+      "value": {
+       "param": "step1_value"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "fixture-game",
+      "Training Range",
+      "key",
+      "Strafe Left Key",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "press",
+     "arguments": {
+      "value": {
+       "param": "step2_value"
+      }
+     },
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "fixture-game",
+      "Training Range",
+      "key",
+      "Move Forward Key",
+      [],
+      0
+     ]
+    },
+    {
+     "action": "confirm",
+     "arguments": {},
+     "expected_outcome": "success",
+     "preconditions": [],
+     "target": [
+      "fixture-game",
+      "Training Range",
+      "label",
+      "Drill Complete Banner",
+      [],
+      0
+     ]
+    }
+   ],
+   "success_count": 3,
+   "summary": "movement pattern drill forward strafe: 4 steps (press, press, press, confirm); standing trusted; 2 demonstration(s); 3 run success(es), 0 failure(s); 3 practice run(s); 0 revision(s).",
+   "task": "movement pattern drill forward strafe",
+   "workflow_id": "wf_1aca1037c863c8fd"
+  }
+ ]
+}

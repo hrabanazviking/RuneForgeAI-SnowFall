@@ -418,3 +418,10 @@ arrival_tolerance = 0.02
 tracking_tolerance = 0.05
 history_per_pattern = 32
 store_location = ""
+
+[packs]
+# SF-062 workflow packs (C-193): packs are data shipped in snowfall/packs/;
+# directory empty = the bundled packs. Every pack workflow carries its
+# practice record; a materially changed target app returns it to candidate.
+enabled = true
+directory = ""

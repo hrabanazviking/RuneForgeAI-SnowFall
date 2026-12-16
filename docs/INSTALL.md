@@ -218,6 +218,8 @@ address is configuration only. The config keys the build accepts:
 - `speed_battery_repeats`
 - `speed_snapshot_elements`
 - `speed_store_location`
+- `packs_enabled`
+- `packs_directory`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -296,6 +298,8 @@ The environment names the build accepts:
 - `SNOWFALL_OCR_VISION_ENDPOINT`
 - `SNOWFALL_OCR_VISION_PROVIDER`
 - `SNOWFALL_ONBOARDING_STOP_BUDGET_MS`
+- `SNOWFALL_PACKS_DIRECTORY`
+- `SNOWFALL_PACKS_ENABLED`
 - `SNOWFALL_PAUSE_ORDER`
 - `SNOWFALL_PORT`
 - `SNOWFALL_PRACTICE_ENABLED`
