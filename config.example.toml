@@ -454,3 +454,14 @@ await_timeout_ms = 30000.0
 poll_interval_ms = 5.0
 max_command_chars = 4096
 require_prompt_proof = true
+
+[movement]
+# SF-066 WASD and directional mastery (C-197): sustained holds with
+# proven releases, diagonal composition as one intention, tap-versus-
+# hold discipline, genre movement shapes, per-game binding discovery.
+enabled = true
+tap_max_ms = 200.0
+default_hold_ms = 500.0
+max_hold_ms = 10000.0
+poll_interval_ms = 5.0
+require_release_proof = true
