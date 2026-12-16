@@ -386,6 +386,16 @@ address is configuration only. The config keys the build accepts:
 - `vector_verify_tolerance`
 - `vector_trace_tolerance`
 - `vector_default_advance`
+- `picture_enabled`
+- `picture_require_proof`
+- `picture_min_confidence`
+- `picture_max_pictures`
+- `picture_max_pixels`
+- `picture_max_frames`
+- `picture_max_bytes`
+- `picture_lossy_tolerance`
+- `picture_jpeg_quality`
+- `picture_webp_quality`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -596,6 +606,16 @@ The environment names the build accepts:
 - `SNOWFALL_PHYSICS_REQUIRE_PROOF`
 - `SNOWFALL_PHYSICS_RESTITUTION`
 - `SNOWFALL_PHYSICS_VETO_TOLERANCE`
+- `SNOWFALL_PICTURE_ENABLED`
+- `SNOWFALL_PICTURE_JPEG_QUALITY`
+- `SNOWFALL_PICTURE_LOSSY_TOLERANCE`
+- `SNOWFALL_PICTURE_MAX_BYTES`
+- `SNOWFALL_PICTURE_MAX_FRAMES`
+- `SNOWFALL_PICTURE_MAX_PICTURES`
+- `SNOWFALL_PICTURE_MAX_PIXELS`
+- `SNOWFALL_PICTURE_MIN_CONFIDENCE`
+- `SNOWFALL_PICTURE_REQUIRE_PROOF`
+- `SNOWFALL_PICTURE_WEBP_QUALITY`
 - `SNOWFALL_PORT`
 - `SNOWFALL_PRACTICE_ENABLED`
 - `SNOWFALL_PRACTICE_HISTORY_PER_WORKFLOW`

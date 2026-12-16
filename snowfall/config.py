@@ -345,6 +345,16 @@ class Config:
     vector_verify_tolerance: float = 0.001
     vector_trace_tolerance: float = 1.5
     vector_default_advance: float = 10.0
+    picture_enabled: bool = True
+    picture_require_proof: bool = True
+    picture_min_confidence: float = 0.5
+    picture_max_pictures: int = 64
+    picture_max_pixels: int = 4194304
+    picture_max_frames: int = 64
+    picture_max_bytes: int = 67108864
+    picture_lossy_tolerance: float = 24.0
+    picture_jpeg_quality: int = 90
+    picture_webp_quality: int = 90
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -675,6 +685,16 @@ _ENV_MAP = {
     "SNOWFALL_VECTOR_VERIFY_TOLERANCE": ("vector_verify_tolerance", float),
     "SNOWFALL_VECTOR_TRACE_TOLERANCE": ("vector_trace_tolerance", float),
     "SNOWFALL_VECTOR_DEFAULT_ADVANCE": ("vector_default_advance", float),
+    "SNOWFALL_PICTURE_ENABLED": ("picture_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_PICTURE_REQUIRE_PROOF": ("picture_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_PICTURE_MIN_CONFIDENCE": ("picture_min_confidence", float),
+    "SNOWFALL_PICTURE_MAX_PICTURES": ("picture_max_pictures", int),
+    "SNOWFALL_PICTURE_MAX_PIXELS": ("picture_max_pixels", int),
+    "SNOWFALL_PICTURE_MAX_FRAMES": ("picture_max_frames", int),
+    "SNOWFALL_PICTURE_MAX_BYTES": ("picture_max_bytes", int),
+    "SNOWFALL_PICTURE_LOSSY_TOLERANCE": ("picture_lossy_tolerance", float),
+    "SNOWFALL_PICTURE_JPEG_QUALITY": ("picture_jpeg_quality", int),
+    "SNOWFALL_PICTURE_WEBP_QUALITY": ("picture_webp_quality", int),
 }
 
 def _from_file(path: Path) -> dict:
@@ -834,6 +854,10 @@ def _from_file(path: Path) -> dict:
         vmap = {"enabled": "vector_enabled", "require_proof": "vector_require_proof", "min_confidence": "vector_min_confidence", "max_documents": "vector_max_documents", "max_elements": "vector_max_elements", "max_points": "vector_max_points", "curve_samples": "vector_curve_samples", "verify_tolerance": "vector_verify_tolerance", "trace_tolerance": "vector_trace_tolerance", "default_advance": "vector_default_advance"}
         for k, v in raw["vector"].items():
             if k in vmap: out[vmap[k]] = v
+    if isinstance(raw.get("picture"), dict):
+        picmap = {"enabled": "picture_enabled", "require_proof": "picture_require_proof", "min_confidence": "picture_min_confidence", "max_pictures": "picture_max_pictures", "max_pixels": "picture_max_pixels", "max_frames": "picture_max_frames", "max_bytes": "picture_max_bytes", "lossy_tolerance": "picture_lossy_tolerance", "jpeg_quality": "picture_jpeg_quality", "webp_quality": "picture_webp_quality"}
+        for k, v in raw["picture"].items():
+            if k in picmap: out[picmap[k]] = v
     if isinstance(raw.get("paths"), dict):
         pmap = {"enabled": "paths_enabled", "require_proof": "paths_require_proof", "min_confidence": "paths_min_confidence", "max_paths": "paths_max_paths", "max_waypoints": "paths_max_waypoints", "divergence_distance": "paths_divergence_distance", "rejoin_distance": "paths_rejoin_distance", "turn_penalty": "paths_turn_penalty"}
         for k, v in raw["paths"].items():
@@ -1053,6 +1077,15 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 < float(cfg.vector_verify_tolerance) <= 100.0): raise ValueError("vector_verify_tolerance out of bounds")
     if not (0.0 <= float(cfg.vector_trace_tolerance) <= 1000.0): raise ValueError("vector_trace_tolerance out of bounds")
     if not (0.0 < float(cfg.vector_default_advance) <= 10000.0): raise ValueError("vector_default_advance out of bounds")
+    # SF-089: picture-format knobs fail closed at load.
+    if not (0.0 <= float(cfg.picture_min_confidence) <= 1.0): raise ValueError("picture_min_confidence out of bounds")
+    if not (1 <= int(cfg.picture_max_pictures) <= 10000): raise ValueError("picture_max_pictures out of bounds")
+    if not (100 <= int(cfg.picture_max_pixels) <= 100000000): raise ValueError("picture_max_pixels out of bounds")
+    if not (1 <= int(cfg.picture_max_frames) <= 10000): raise ValueError("picture_max_frames out of bounds")
+    if not (1024 <= int(cfg.picture_max_bytes) <= 1073741824): raise ValueError("picture_max_bytes out of bounds")
+    if not (0.0 <= float(cfg.picture_lossy_tolerance) <= 255.0): raise ValueError("picture_lossy_tolerance out of bounds")
+    if not (1 <= int(cfg.picture_jpeg_quality) <= 100): raise ValueError("picture_jpeg_quality out of bounds")
+    if not (1 <= int(cfg.picture_webp_quality) <= 100): raise ValueError("picture_webp_quality out of bounds")
     # SF-081: moving-image knobs fail closed at load.
     if not (0.0 <= float(cfg.moving_image_min_confidence) <= 1.0): raise ValueError("moving_image_min_confidence out of bounds")
     if not (1 <= int(cfg.moving_image_max_results) <= 10000): raise ValueError("moving_image_max_results out of bounds")
