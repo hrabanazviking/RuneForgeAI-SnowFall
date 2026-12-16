@@ -47,7 +47,7 @@ from dataclasses import dataclass, field
 from snowfall.brain.targeting import fingerprint_of
 
 STORE_VERSION = 1
-CANDIDATE, DEMOTED = "candidate", "demoted"
+CANDIDATE, DEMOTED, TRUSTED = "candidate", "demoted", "trusted"
 VARIABLE_KEYS = ("text", "value", "path", "file", "filename", "query", "input", "data", "destination", "name_value")
 CREDENTIAL_KEYS = ("password", "credential", "secret", "token", "passphrase")
 REDACTED = {"supplied": True, "kind": "credential"}
@@ -187,6 +187,7 @@ class Workflow:
     standing: str = CANDIDATE; hypothesis: bool = True
     provenance: dict = field(default_factory=dict); summary: str = ""
     history: list = field(default_factory=list); revisions: list = field(default_factory=list)
+    practice_runs: list = field(default_factory=list)
     success_count: int = 0; failure_count: int = 0; consecutive_failures: int = 0
     demonstrations: int = 0
     def spine(self): return spine_of_steps(self.steps)
@@ -196,6 +197,7 @@ class Workflow:
             f"standing {self.standing}; {self.demonstrations} demonstration(s)"
             f"{' - HYPOTHESIS (single-example class)' if self.hypothesis else ''}; "
             f"{self.success_count} run success(es), {self.failure_count} failure(s); "
+            f"{len(self.practice_runs)} practice run(s); "
             f"{len(self.revisions)} revision(s).")
         return self.summary
     def to_dict(self):
@@ -205,6 +207,7 @@ class Workflow:
             "standing": self.standing, "hypothesis": bool(self.hypothesis),
             "provenance": dict(self.provenance), "summary": self.summary,
             "history": [dict(h) for h in self.history], "revisions": [dict(r) for r in self.revisions],
+            "practice_runs": [dict(r) for r in self.practice_runs],
             "success_count": int(self.success_count), "failure_count": int(self.failure_count),
             "consecutive_failures": int(self.consecutive_failures), "demonstrations": int(self.demonstrations)}
     @classmethod
@@ -215,6 +218,7 @@ class Workflow:
             standing=str(d.get("standing", CANDIDATE)), hypothesis=bool(d.get("hypothesis", True)),
             provenance=dict(d.get("provenance", {})), summary=str(d.get("summary", "")),
             history=[dict(h) for h in d.get("history", [])], revisions=[dict(r) for r in d.get("revisions", [])],
+            practice_runs=[dict(r) for r in d.get("practice_runs", [])],
             success_count=int(d.get("success_count", 0)), failure_count=int(d.get("failure_count", 0)),
             consecutive_failures=int(d.get("consecutive_failures", 0)), demonstrations=int(d.get("demonstrations", 0)))
         return w
