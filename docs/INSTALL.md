@@ -286,6 +286,10 @@ address is configuration only. The config keys the build accepts:
 - `atlas_max_entries`
 - `atlas_steam_seed_enabled`
 - `atlas_cross_program_policy`
+- `learning_enabled`
+- `learning_require_evidence`
+- `learning_practice_rehearsals`
+- `learning_cross_program_policy`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -368,6 +372,10 @@ The environment names the build accepts:
 - `SNOWFALL_KILLSWITCH_ESC_WINDOW_S`
 - `SNOWFALL_KILLSWITCH_FALLBACK_CHORD`
 - `SNOWFALL_KILLSWITCH_PREEMPT_THRESHOLD_PX`
+- `SNOWFALL_LEARNING_CROSS_PROGRAM_POLICY`
+- `SNOWFALL_LEARNING_ENABLED`
+- `SNOWFALL_LEARNING_PRACTICE_REHEARSALS`
+- `SNOWFALL_LEARNING_REQUIRE_EVIDENCE`
 - `SNOWFALL_LOCAL_VOICE_SPOKEN_REPLIES_ENABLED`
 - `SNOWFALL_LOCAL_VOICE_WER_THRESHOLD`
 - `SNOWFALL_LOG_LOCATION`
