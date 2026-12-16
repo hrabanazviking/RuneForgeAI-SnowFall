@@ -227,6 +227,12 @@ class Config:
     buttons_wheel_step_ms: float = 16.0
     buttons_smooth_step_ms: float = 16.0
     buttons_require_proof: bool = True
+    overlays_enabled: bool = True
+    overlays_require_proof: bool = True
+    overlays_focus_settle_ms: float = 30.0
+    overlays_dismiss_settle_ms: float = 30.0
+    overlays_pause_on_overlay: bool = True
+    overlays_unknown_policy: str = "escalate"
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -439,6 +445,12 @@ _ENV_MAP = {
     "SNOWFALL_BUTTONS_WHEEL_STEP_MS": ("buttons_wheel_step_ms", float),
     "SNOWFALL_BUTTONS_SMOOTH_STEP_MS": ("buttons_smooth_step_ms", float),
     "SNOWFALL_BUTTONS_REQUIRE_PROOF": ("buttons_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_OVERLAYS_ENABLED": ("overlays_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_OVERLAYS_REQUIRE_PROOF": ("overlays_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_OVERLAYS_FOCUS_SETTLE_MS": ("overlays_focus_settle_ms", float),
+    "SNOWFALL_OVERLAYS_DISMISS_SETTLE_MS": ("overlays_dismiss_settle_ms", float),
+    "SNOWFALL_OVERLAYS_PAUSE_ON_OVERLAY": ("overlays_pause_on_overlay", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_OVERLAYS_UNKNOWN_POLICY": ("overlays_unknown_policy", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -545,6 +557,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["buttons"].items():
             if k in btmap:
                 out[btmap[k]] = v
+    # SF-070: [overlays] section has its own key space.
+    if isinstance(raw.get("overlays"), dict):
+        ovmap = {"enabled": "overlays_enabled", "require_proof": "overlays_require_proof", "focus_settle_ms": "overlays_focus_settle_ms", "dismiss_settle_ms": "overlays_dismiss_settle_ms", "pause_on_overlay": "overlays_pause_on_overlay", "unknown_policy": "overlays_unknown_policy"}
+        for k, v in raw["overlays"].items():
+            if k in ovmap:
+                out[ovmap[k]] = v
     # SF-062: [packs] section has its own key space.
     if isinstance(raw.get("packs"), dict):
         pkmap = {"enabled": "packs_enabled", "directory": "packs_directory"}

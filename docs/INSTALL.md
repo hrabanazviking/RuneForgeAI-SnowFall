@@ -268,6 +268,12 @@ address is configuration only. The config keys the build accepts:
 - `buttons_wheel_step_ms`
 - `buttons_smooth_step_ms`
 - `buttons_require_proof`
+- `overlays_enabled`
+- `overlays_require_proof`
+- `overlays_focus_settle_ms`
+- `overlays_dismiss_settle_ms`
+- `overlays_pause_on_overlay`
+- `overlays_unknown_policy`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -389,6 +395,12 @@ The environment names the build accepts:
 - `SNOWFALL_OCR_VISION_ENDPOINT`
 - `SNOWFALL_OCR_VISION_PROVIDER`
 - `SNOWFALL_ONBOARDING_STOP_BUDGET_MS`
+- `SNOWFALL_OVERLAYS_DISMISS_SETTLE_MS`
+- `SNOWFALL_OVERLAYS_ENABLED`
+- `SNOWFALL_OVERLAYS_FOCUS_SETTLE_MS`
+- `SNOWFALL_OVERLAYS_PAUSE_ON_OVERLAY`
+- `SNOWFALL_OVERLAYS_REQUIRE_PROOF`
+- `SNOWFALL_OVERLAYS_UNKNOWN_POLICY`
 - `SNOWFALL_PACKS_DIRECTORY`
 - `SNOWFALL_PACKS_ENABLED`
 - `SNOWFALL_PAUSE_ORDER`

@@ -515,3 +515,17 @@ wheel_tick_px = 48.0
 wheel_step_ms = 16.0
 smooth_step_ms = 16.0
 require_proof = true
+
+[overlays]
+# SF-070 Overlay fluency (C-201): overlays (Steam, Discord, GPU,
+# recording, SnowFall's own) perceived as their own surfaces -
+# presence, input focus, and stacking order; opened, navigated,
+# and dismissed deliberately; overlay chrome never mistaken for
+# the application; a mid-action overlay is a perception event
+# (pause the intention, address the overlay, return).
+enabled = true
+require_proof = true
+focus_settle_ms = 30.0
+dismiss_settle_ms = 30.0
+pause_on_overlay = true
+unknown_policy = "escalate"
