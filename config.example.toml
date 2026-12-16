@@ -772,3 +772,18 @@ gravity = 9.81
 restitution = 0.8
 friction = 0.1
 veto_tolerance = 0.05
+
+[vector]
+# SF-088 vector graphics (C-219): dual awareness - SVG read as the exact
+# geometry it describes (structural) and as a picture (visual); node
+# editing, path operations, tracing, type on a path. Bounds fail closed.
+enabled = true
+require_proof = true
+min_confidence = 0.5
+max_documents = 64
+max_elements = 4096
+max_points = 200000
+curve_samples = 16
+verify_tolerance = 0.001
+trace_tolerance = 1.5
+default_advance = 10.0
