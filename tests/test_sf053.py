@@ -316,3 +316,21 @@ class ConfigTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestGeminiSandboxAuditFixes(unittest.TestCase):
+    """Gemini's SF-053 sandbox audit (2026-12-15) found two defects:
+    a mode-refusal bypass in vr_profile_for_mode and a silently dropped
+    game_flavoured flag in bind_vr_session. Both are pinned here."""
+
+    def test_profile_refuses_invalid_mode_even_when_game_flavoured(self):
+        for bad in ("dry-run", "guide", "background", "bogus"):
+            with self.assertRaises(ValueError):
+                vr_profile_for_mode(bad, game_flavoured=True)
+
+    def test_bind_forwards_game_flavoured(self):
+        rec = bind_vr_session("drive", game_flavoured=True,
+                                           session_id="audit-fix-1")
+        self.assertTrue(rec["bound"])
+        self.assertTrue(rec["profile"].game_flavoured)
+        self.assertTrue(rec["fast_lane"])

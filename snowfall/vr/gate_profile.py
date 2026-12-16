@@ -270,16 +270,16 @@ class VRProfile:
 
 
 def vr_profile_for_mode(mode, game_flavoured=False):
-    """The VR profile for a SnowFall mode. "game" mode - or any mode
+    """The VR profile for a SnowFall mode. "game" mode - or "drive"
     with game_flavoured=True - yields the Game-flavoured profile
     (fast lane, exits still to the Gate); "drive" yields the standard
     Drive-semantics profile. Other modes hold no VR profile."""
     m = str(mode or "").strip().lower()
+    if m not in ("drive", "game"):
+        raise ValueError(f"mode {mode!r} has no VR profile")
     if m == "game" or game_flavoured:
         return VRProfile(base_mode="game", game_flavoured=bool(game_flavoured))
-    if m == "drive":
-        return VRProfile(base_mode="drive")
-    raise ValueError(f"mode {mode!r} has no VR profile")
+    return VRProfile(base_mode="drive")
 
 
 def from_config(config):
@@ -401,7 +401,7 @@ def bind_vr_session(mode, game_flavoured=False, session_id=""):
         record["session_id"] = sid
         record["token"] = token.to_record()
         return record
-    profile = vr_profile_for_mode(m)
+    profile = vr_profile_for_mode(m, game_flavoured=game_flavoured)
     record.update({"bound": True, "session_id": sid, "profile": profile,
                    "profile_record": profile.to_record(),
                    "fast_lane": profile.fast_lane,
