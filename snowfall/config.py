@@ -258,6 +258,15 @@ class Config:
     challenges_max_attempts: int = 2
     challenges_min_confidence: float = 0.5
     challenges_escalate_on_attestation: bool = True
+    grain_enabled: bool = True
+    grain_seed: int = 0
+    grain_curvature_jitter: float = 0.35
+    grain_speed_jitter: float = 0.15
+    grain_micro_correction_px: float = 2.5
+    grain_overshoot_px: float = 3.0
+    grain_dwell_jitter: float = 0.4
+    grain_typing_jitter: float = 0.45
+    grain_scroll_jitter: float = 0.3
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -501,6 +510,15 @@ _ENV_MAP = {
     "SNOWFALL_CHALLENGES_MAX_ATTEMPTS": ("challenges_max_attempts", int),
     "SNOWFALL_CHALLENGES_MIN_CONFIDENCE": ("challenges_min_confidence", float),
     "SNOWFALL_CHALLENGES_ESCALATE_ON_ATTESTATION": ("challenges_escalate_on_attestation", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_GRAIN_ENABLED": ("grain_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_GRAIN_SEED": ("grain_seed", int),
+    "SNOWFALL_GRAIN_CURVATURE_JITTER": ("grain_curvature_jitter", float),
+    "SNOWFALL_GRAIN_SPEED_JITTER": ("grain_speed_jitter", float),
+    "SNOWFALL_GRAIN_MICRO_CORRECTION_PX": ("grain_micro_correction_px", float),
+    "SNOWFALL_GRAIN_OVERSHOOT_PX": ("grain_overshoot_px", float),
+    "SNOWFALL_GRAIN_DWELL_JITTER": ("grain_dwell_jitter", float),
+    "SNOWFALL_GRAIN_TYPING_JITTER": ("grain_typing_jitter", float),
+    "SNOWFALL_GRAIN_SCROLL_JITTER": ("grain_scroll_jitter", float),
 }
 
 def _from_file(path: Path) -> dict:
@@ -632,6 +650,10 @@ def _from_file(path: Path) -> dict:
         cmap = {"enabled": "challenges_enabled", "require_gate": "challenges_require_gate", "max_attempts": "challenges_max_attempts", "min_confidence": "challenges_min_confidence", "escalate_on_attestation": "challenges_escalate_on_attestation"}
         for k, v in raw["challenges"].items():
             if k in cmap: out[cmap[k]] = v
+    if isinstance(raw.get("grain"), dict):
+        gmap = {"enabled": "grain_enabled", "seed": "grain_seed", "curvature_jitter": "grain_curvature_jitter", "speed_jitter": "grain_speed_jitter", "micro_correction_px": "grain_micro_correction_px", "overshoot_px": "grain_overshoot_px", "dwell_jitter": "grain_dwell_jitter", "typing_jitter": "grain_typing_jitter", "scroll_jitter": "grain_scroll_jitter"}
+        for k, v in raw["grain"].items():
+            if k in gmap: out[gmap[k]] = v
     if isinstance(raw.get("atlas"), dict):
         atmap = {"enabled": "atlas_enabled", "require_proof": "atlas_require_proof", "store_location": "atlas_store_location", "max_entries": "atlas_max_entries", "steam_seed_enabled": "atlas_steam_seed_enabled", "cross_program_policy": "atlas_cross_program_policy"}
         for k, v in raw["atlas"].items():
@@ -761,6 +783,11 @@ def load_config(path: Path | None = None) -> Config:
     if not (1 <= int(cfg.challenges_max_attempts) <= 5): raise ValueError("challenges_max_attempts out of bounds")
     if not (0.0 <= float(cfg.challenges_min_confidence) <= 1.0): raise ValueError("challenges_min_confidence out of bounds")
     if not bool(cfg.challenges_escalate_on_attestation): raise ValueError("challenges_escalate_on_attestation must be true - attestation-demanding challenges escalate to the human, never faked")
+    # SF-076: grain knobs fail closed at load - every bound is a hard bound (the grain varies the road, never the destination).
+    for _f in ("grain_curvature_jitter", "grain_speed_jitter", "grain_dwell_jitter", "grain_typing_jitter", "grain_scroll_jitter"):
+        if not (0.0 <= float(getattr(cfg, _f)) <= 0.9): raise ValueError(f"{_f} out of bounds")
+    if not (0.0 <= float(cfg.grain_micro_correction_px) <= 10.0): raise ValueError("grain_micro_correction_px out of bounds")
+    if not (0.0 <= float(cfg.grain_overshoot_px) <= 20.0): raise ValueError("grain_overshoot_px out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production

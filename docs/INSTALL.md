@@ -299,6 +299,15 @@ address is configuration only. The config keys the build accepts:
 - `challenges_max_attempts`
 - `challenges_min_confidence`
 - `challenges_escalate_on_attestation`
+- `grain_enabled`
+- `grain_seed`
+- `grain_curvature_jitter`
+- `grain_speed_jitter`
+- `grain_micro_correction_px`
+- `grain_overshoot_px`
+- `grain_dwell_jitter`
+- `grain_typing_jitter`
+- `grain_scroll_jitter`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -369,6 +378,15 @@ The environment names the build accepts:
 - `SNOWFALL_GAME_PROOF_SUSTAINED_ACTIONS`
 - `SNOWFALL_GATE_CONFIRM_EXPIRY_S`
 - `SNOWFALL_GATE_TIMEOUT_S`
+- `SNOWFALL_GRAIN_CURVATURE_JITTER`
+- `SNOWFALL_GRAIN_DWELL_JITTER`
+- `SNOWFALL_GRAIN_ENABLED`
+- `SNOWFALL_GRAIN_MICRO_CORRECTION_PX`
+- `SNOWFALL_GRAIN_OVERSHOOT_PX`
+- `SNOWFALL_GRAIN_SCROLL_JITTER`
+- `SNOWFALL_GRAIN_SEED`
+- `SNOWFALL_GRAIN_SPEED_JITTER`
+- `SNOWFALL_GRAIN_TYPING_JITTER`
 - `SNOWFALL_HEARTBEAT_INTERVAL_S`
 - `SNOWFALL_HEARTBEAT_MISSED_LIMIT`
 - `SNOWFALL_HOST`

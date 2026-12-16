@@ -602,3 +602,22 @@ require_gate = true
 max_attempts = 2
 min_confidence = 0.5
 escalate_on_attestation = true
+
+[grain]
+# SF-076 the human grain (C-207): seeded, bounded variation over
+# trajectories and workflow timing - curvature, speed profile,
+# micro-corrections, overshoot-and-correct, dwell, typing rhythm,
+# scroll settle. The seed is journaled with every varied act, so
+# runs are reproducible and auditable. Identity honesty is
+# untouched: naturalness of motion, openly an agent's motion -
+# the grain never claims to be human and never defeats
+# attestation. Bounds fail closed at load.
+enabled = true
+seed = 0
+curvature_jitter = 0.35
+speed_jitter = 0.15
+micro_correction_px = 2.5
+overshoot_px = 3.0
+dwell_jitter = 0.4
+typing_jitter = 0.45
+scroll_jitter = 0.3
