@@ -832,3 +832,15 @@ min_confidence = 0.5
 max_stances = 256
 max_journal = 10000
 max_evidence = 32
+
+[actionjournal]
+# SF-092 movement and action journal (C-225): every movement and
+# action logged with spatial/temporal context and outcome, and
+# actively recalled before acting. A claimed memory must match
+# the journal; the journal governs any difference. Bounds fail
+# closed.
+enabled = true
+require_proof = true
+max_entries = 100000
+max_audit = 10000
+recent_window = 20
