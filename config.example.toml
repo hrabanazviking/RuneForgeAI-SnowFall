@@ -687,3 +687,19 @@ enabled = true
 require_proof = true
 min_confidence = 0.5
 max_results = 64
+
+[creative]
+# SF-082 creative production flows (C-213): a creative pack
+# for the workflow library - edit a video end to end, animate
+# a short sequence, run a stop-motion capture session -
+# practised under SF-059, reviewed by the SF-079 aesthetic
+# faculty, and proven by the exported artefact (exists,
+# plays, carries the intended duration and streams).
+# Bounds fail closed at load.
+enabled = true
+require_proof = true
+min_confidence = 0.5
+max_results = 64
+max_duration_s = 120.0
+max_frames = 4096
+duration_tolerance_s = 0.6
