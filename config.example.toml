@@ -444,3 +444,13 @@ chord_hold_ms = 30.0
 sequence_delay_ms = 40.0
 max_sequence_keys = 256
 require_focus_proof = true
+
+[terminal]
+# SF-065 terminal mastery (C-196): the command/prompt/output loop as a
+# perception-action discipline, exit codes as verdicts, long processes
+# awaited on real signals, tasks proven by output + exit status.
+enabled = true
+await_timeout_ms = 30000.0
+poll_interval_ms = 5.0
+max_command_chars = 4096
+require_prompt_proof = true
