@@ -290,6 +290,10 @@ address is configuration only. The config keys the build accepts:
 - `learning_require_evidence`
 - `learning_practice_rehearsals`
 - `learning_cross_program_policy`
+- `kista_enabled`
+- `kista_address`
+- `kista_timeout_s`
+- `kista_require_gate`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -372,6 +376,10 @@ The environment names the build accepts:
 - `SNOWFALL_KILLSWITCH_ESC_WINDOW_S`
 - `SNOWFALL_KILLSWITCH_FALLBACK_CHORD`
 - `SNOWFALL_KILLSWITCH_PREEMPT_THRESHOLD_PX`
+- `SNOWFALL_KISTA_ADDRESS`
+- `SNOWFALL_KISTA_ENABLED`
+- `SNOWFALL_KISTA_REQUIRE_GATE`
+- `SNOWFALL_KISTA_TIMEOUT_S`
 - `SNOWFALL_LEARNING_CROSS_PROGRAM_POLICY`
 - `SNOWFALL_LEARNING_ENABLED`
 - `SNOWFALL_LEARNING_PRACTICE_REHEARSALS`
