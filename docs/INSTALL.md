@@ -308,6 +308,9 @@ address is configuration only. The config keys the build accepts:
 - `grain_dwell_jitter`
 - `grain_typing_jitter`
 - `grain_scroll_jitter`
+- `unicode_enabled`
+- `unicode_require_proof`
+- `unicode_max_text_chars`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -519,6 +522,9 @@ The environment names the build accepts:
 - `SNOWFALL_TERMINAL_MAX_COMMAND_CHARS`
 - `SNOWFALL_TERMINAL_POLL_INTERVAL_MS`
 - `SNOWFALL_TERMINAL_REQUIRE_PROMPT_PROOF`
+- `SNOWFALL_UNICODE_ENABLED`
+- `SNOWFALL_UNICODE_MAX_TEXT_CHARS`
+- `SNOWFALL_UNICODE_REQUIRE_PROOF`
 - `SNOWFALL_VERIFY_POLL_S`
 - `SNOWFALL_VERIFY_QUIESCENCE_S`
 - `SNOWFALL_VERIFY_SETTLE_TIMEOUT_S`
