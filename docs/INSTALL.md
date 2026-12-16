@@ -259,6 +259,15 @@ address is configuration only. The config keys the build accepts:
 - `mouse_hover_default_ms`
 - `mouse_default_accel`
 - `mouse_compensate_accel`
+- `buttons_enabled`
+- `buttons_double_click_ms`
+- `buttons_click_tolerance_px`
+- `buttons_press_ms`
+- `buttons_click_gap_ms`
+- `buttons_wheel_tick_px`
+- `buttons_wheel_step_ms`
+- `buttons_smooth_step_ms`
+- `buttons_require_proof`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -271,6 +280,15 @@ The environment names the build accepts:
 - `SNOWFALL_BUDGET_MAX_CONSECUTIVE_FAILURES`
 - `SNOWFALL_BUDGET_MAX_REPLANS`
 - `SNOWFALL_BUDGET_MAX_STEPS`
+- `SNOWFALL_BUTTONS_CLICK_GAP_MS`
+- `SNOWFALL_BUTTONS_CLICK_TOLERANCE_PX`
+- `SNOWFALL_BUTTONS_DOUBLE_CLICK_MS`
+- `SNOWFALL_BUTTONS_ENABLED`
+- `SNOWFALL_BUTTONS_PRESS_MS`
+- `SNOWFALL_BUTTONS_REQUIRE_PROOF`
+- `SNOWFALL_BUTTONS_SMOOTH_STEP_MS`
+- `SNOWFALL_BUTTONS_WHEEL_STEP_MS`
+- `SNOWFALL_BUTTONS_WHEEL_TICK_PX`
 - `SNOWFALL_CLIENT_MIC_CHUNK_MS`
 - `SNOWFALL_CLIENT_MIC_COMMAND`
 - `SNOWFALL_CLIENT_PORTAL_TIMEOUT_S`

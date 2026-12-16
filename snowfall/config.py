@@ -218,6 +218,15 @@ class Config:
     mouse_hover_default_ms: float = 600.0
     mouse_default_accel: str = "flat"
     mouse_compensate_accel: bool = True
+    buttons_enabled: bool = True
+    buttons_double_click_ms: float = 400.0
+    buttons_click_tolerance_px: float = 4.0
+    buttons_press_ms: float = 60.0
+    buttons_click_gap_ms: float = 90.0
+    buttons_wheel_tick_px: float = 48.0
+    buttons_wheel_step_ms: float = 16.0
+    buttons_smooth_step_ms: float = 16.0
+    buttons_require_proof: bool = True
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -421,6 +430,15 @@ _ENV_MAP = {
     "SNOWFALL_MOUSE_HOVER_DEFAULT_MS": ("mouse_hover_default_ms", float),
     "SNOWFALL_MOUSE_DEFAULT_ACCEL": ("mouse_default_accel", str),
     "SNOWFALL_MOUSE_COMPENSATE_ACCEL": ("mouse_compensate_accel", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_BUTTONS_ENABLED": ("buttons_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_BUTTONS_DOUBLE_CLICK_MS": ("buttons_double_click_ms", float),
+    "SNOWFALL_BUTTONS_CLICK_TOLERANCE_PX": ("buttons_click_tolerance_px", float),
+    "SNOWFALL_BUTTONS_PRESS_MS": ("buttons_press_ms", float),
+    "SNOWFALL_BUTTONS_CLICK_GAP_MS": ("buttons_click_gap_ms", float),
+    "SNOWFALL_BUTTONS_WHEEL_TICK_PX": ("buttons_wheel_tick_px", float),
+    "SNOWFALL_BUTTONS_WHEEL_STEP_MS": ("buttons_wheel_step_ms", float),
+    "SNOWFALL_BUTTONS_SMOOTH_STEP_MS": ("buttons_smooth_step_ms", float),
+    "SNOWFALL_BUTTONS_REQUIRE_PROOF": ("buttons_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
 }
 
 def _from_file(path: Path) -> dict:
@@ -521,6 +539,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["mouse"].items():
             if k in momap:
                 out[momap[k]] = v
+    # SF-069: [buttons] section has its own key space.
+    if isinstance(raw.get("buttons"), dict):
+        btmap = {"enabled": "buttons_enabled", "double_click_ms": "buttons_double_click_ms", "click_tolerance_px": "buttons_click_tolerance_px", "press_ms": "buttons_press_ms", "click_gap_ms": "buttons_click_gap_ms", "wheel_tick_px": "buttons_wheel_tick_px", "wheel_step_ms": "buttons_wheel_step_ms", "smooth_step_ms": "buttons_smooth_step_ms", "require_proof": "buttons_require_proof"}
+        for k, v in raw["buttons"].items():
+            if k in btmap:
+                out[btmap[k]] = v
     # SF-062: [packs] section has its own key space.
     if isinstance(raw.get("packs"), dict):
         pkmap = {"enabled": "packs_enabled", "directory": "packs_directory"}
