@@ -239,6 +239,12 @@ class Config:
     escapes_settle_ms: float = 20.0
     escapes_max_layers: int = 32
     escapes_miss_policy: str = "record_and_refuse"
+    atlas_enabled: bool = True
+    atlas_require_proof: bool = True
+    atlas_store_location: str = ""
+    atlas_max_entries: int = 4096
+    atlas_steam_seed_enabled: bool = True
+    atlas_cross_program_policy: str = "never_assume"
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -463,6 +469,12 @@ _ENV_MAP = {
     "SNOWFALL_ESCAPES_SETTLE_MS": ("escapes_settle_ms", float),
     "SNOWFALL_ESCAPES_MAX_LAYERS": ("escapes_max_layers", int),
     "SNOWFALL_ESCAPES_MISS_POLICY": ("escapes_miss_policy", str),
+    "SNOWFALL_ATLAS_ENABLED": ("atlas_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_ATLAS_REQUIRE_PROOF": ("atlas_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_ATLAS_STORE_LOCATION": ("atlas_store_location", str),
+    "SNOWFALL_ATLAS_MAX_ENTRIES": ("atlas_max_entries", int),
+    "SNOWFALL_ATLAS_STEAM_SEED_ENABLED": ("atlas_steam_seed_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_ATLAS_CROSS_PROGRAM_POLICY": ("atlas_cross_program_policy", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -581,6 +593,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["escapes"].items():
             if k in esmap:
                 out[esmap[k]] = v
+    # SF-072: [atlas] section has its own key space.
+    if isinstance(raw.get("atlas"), dict):
+        atmap = {"enabled": "atlas_enabled", "require_proof": "atlas_require_proof", "store_location": "atlas_store_location", "max_entries": "atlas_max_entries", "steam_seed_enabled": "atlas_steam_seed_enabled", "cross_program_policy": "atlas_cross_program_policy"}
+        for k, v in raw["atlas"].items():
+            if k in atmap:
+                out[atmap[k]] = v
     # SF-062: [packs] section has its own key space.
     if isinstance(raw.get("packs"), dict):
         pkmap = {"enabled": "packs_enabled", "directory": "packs_directory"}
@@ -692,6 +710,9 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 <= float(cfg.escapes_settle_ms) <= 5000.0): raise ValueError("escapes_settle_ms out of bounds")
     if not (1 <= int(cfg.escapes_max_layers) <= 256): raise ValueError("escapes_max_layers out of bounds")
     if cfg.escapes_miss_policy not in ("record_and_refuse",): raise ValueError(f"unknown escapes_miss_policy: {cfg.escapes_miss_policy!r}")
+    # SF-072: Atlas knobs fail closed at load.
+    if not (1 <= int(cfg.atlas_max_entries) <= 100000): raise ValueError("atlas_max_entries out of bounds")
+    if cfg.atlas_cross_program_policy not in ("never_assume",): raise ValueError(f"unknown atlas_cross_program_policy: {cfg.atlas_cross_program_policy!r}")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production

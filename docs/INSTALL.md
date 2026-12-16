@@ -280,6 +280,12 @@ address is configuration only. The config keys the build accepts:
 - `escapes_settle_ms`
 - `escapes_max_layers`
 - `escapes_miss_policy`
+- `atlas_enabled`
+- `atlas_require_proof`
+- `atlas_store_location`
+- `atlas_max_entries`
+- `atlas_steam_seed_enabled`
+- `atlas_cross_program_policy`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -287,6 +293,12 @@ One note on the list above: `pause_order` is a ruled setting whose pause lattice
 The environment names the build accepts:
 
 <!-- GENERATED:env-names -->
+- `SNOWFALL_ATLAS_CROSS_PROGRAM_POLICY`
+- `SNOWFALL_ATLAS_ENABLED`
+- `SNOWFALL_ATLAS_MAX_ENTRIES`
+- `SNOWFALL_ATLAS_REQUIRE_PROOF`
+- `SNOWFALL_ATLAS_STEAM_SEED_ENABLED`
+- `SNOWFALL_ATLAS_STORE_LOCATION`
 - `SNOWFALL_AX_ELEMENT_CAP`
 - `SNOWFALL_BRAIN_COMMAND`
 - `SNOWFALL_BUDGET_MAX_CONSECUTIVE_FAILURES`

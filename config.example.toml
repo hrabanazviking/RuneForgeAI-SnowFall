@@ -543,3 +543,20 @@ esc_window_ms = 500.0
 settle_ms = 20.0
 max_layers = 32
 miss_policy = "record_and_refuse"
+
+[atlas]
+# SF-072 The Atlas (C-203): SnowFall's own knowledge database of
+# games and programs - genre/kind, bindings, menus, patterns,
+# overlay behaviour, workflows, quirks. Steam first: the founder's
+# installed library seeds it, public knowledge widens it; every
+# entry carries provenance (library/public/learned) and
+# confidence; stale entries are marked when an update overtakes
+# them. Nothing learned in one program is silently assumed of
+# another. store_location empty = in-memory only; a path enables
+# the persistent store (config/env only).
+enabled = true
+require_proof = true
+store_location = ""
+max_entries = 4096
+steam_seed_enabled = true
+cross_program_policy = "never_assume"
