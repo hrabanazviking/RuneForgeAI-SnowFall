@@ -804,3 +804,18 @@ max_bytes = 67108864
 lossy_tolerance = 24.0
 jpeg_quality = 90
 webp_quality = 90
+
+[mind]
+# SF-090 theory of mind (C-221): models of what others believe,
+# intend and expect - false beliefs included - journaled as
+# inference, revised on evidence, never reported as knowledge of
+# an inner state. No evidence, no attribution. Bounds fail closed.
+enabled = true
+require_proof = true
+min_confidence = 0.5
+max_persons = 64
+max_attributions = 4096
+max_journal = 10000
+max_evidence = 32
+hearsay_cap = 0.6
+revision_step = 0.1

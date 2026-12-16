@@ -396,6 +396,15 @@ address is configuration only. The config keys the build accepts:
 - `picture_lossy_tolerance`
 - `picture_jpeg_quality`
 - `picture_webp_quality`
+- `mind_enabled`
+- `mind_require_proof`
+- `mind_min_confidence`
+- `mind_max_persons`
+- `mind_max_attributions`
+- `mind_max_journal`
+- `mind_max_evidence`
+- `mind_hearsay_cap`
+- `mind_revision_step`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -529,6 +538,15 @@ The environment names the build accepts:
 - `SNOWFALL_MCP_TLS_CERT`
 - `SNOWFALL_MCP_TLS_KEY`
 - `SNOWFALL_MCP_TOKEN`
+- `SNOWFALL_MIND_ENABLED`
+- `SNOWFALL_MIND_HEARSAY_CAP`
+- `SNOWFALL_MIND_MAX_ATTRIBUTIONS`
+- `SNOWFALL_MIND_MAX_EVIDENCE`
+- `SNOWFALL_MIND_MAX_JOURNAL`
+- `SNOWFALL_MIND_MAX_PERSONS`
+- `SNOWFALL_MIND_MIN_CONFIDENCE`
+- `SNOWFALL_MIND_REQUIRE_PROOF`
+- `SNOWFALL_MIND_REVISION_STEP`
 - `SNOWFALL_MODE`
 - `SNOWFALL_MODE_PLAN_TTL_S`
 - `SNOWFALL_MOTION_ENABLED`
