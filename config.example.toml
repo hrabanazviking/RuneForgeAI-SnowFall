@@ -730,3 +730,17 @@ gate_distance = 50.0
 lost_after_s = 2.0
 min_samples = 3
 max_horizon_s = 10.0
+
+[paths]
+# SF-085 path understanding (C-216): paths as first-class things
+# with measured shape and cost, named branches and blockages,
+# followed with divergence/rejoin named, re-planned as new paths
+# (never silent edits), and recorded into the Atlas. Bounds fail closed.
+enabled = true
+require_proof = true
+min_confidence = 0.5
+max_paths = 256
+max_waypoints = 10000
+divergence_distance = 10.0
+rejoin_distance = 5.0
+turn_penalty = 1.0
