@@ -253,6 +253,11 @@ class Config:
     kista_address: str = ""
     kista_timeout_s: float = 5.0
     kista_require_gate: bool = True
+    challenges_enabled: bool = True
+    challenges_require_gate: bool = True
+    challenges_max_attempts: int = 2
+    challenges_min_confidence: float = 0.5
+    challenges_escalate_on_attestation: bool = True
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -491,6 +496,11 @@ _ENV_MAP = {
     "SNOWFALL_KISTA_ADDRESS": ("kista_address", str),
     "SNOWFALL_KISTA_TIMEOUT_S": ("kista_timeout_s", float),
     "SNOWFALL_KISTA_REQUIRE_GATE": ("kista_require_gate", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_CHALLENGES_ENABLED": ("challenges_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_CHALLENGES_REQUIRE_GATE": ("challenges_require_gate", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_CHALLENGES_MAX_ATTEMPTS": ("challenges_max_attempts", int),
+    "SNOWFALL_CHALLENGES_MIN_CONFIDENCE": ("challenges_min_confidence", float),
+    "SNOWFALL_CHALLENGES_ESCALATE_ON_ATTESTATION": ("challenges_escalate_on_attestation", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
 }
 
 def _from_file(path: Path) -> dict:
@@ -618,6 +628,10 @@ def _from_file(path: Path) -> dict:
         kmap = {"enabled": "kista_enabled", "address": "kista_address", "timeout_s": "kista_timeout_s", "require_gate": "kista_require_gate"}
         for k, v in raw["kista"].items():
             if k in kmap: out[kmap[k]] = v
+    if isinstance(raw.get("challenges"), dict):
+        cmap = {"enabled": "challenges_enabled", "require_gate": "challenges_require_gate", "max_attempts": "challenges_max_attempts", "min_confidence": "challenges_min_confidence", "escalate_on_attestation": "challenges_escalate_on_attestation"}
+        for k, v in raw["challenges"].items():
+            if k in cmap: out[cmap[k]] = v
     if isinstance(raw.get("atlas"), dict):
         atmap = {"enabled": "atlas_enabled", "require_proof": "atlas_require_proof", "store_location": "atlas_store_location", "max_entries": "atlas_max_entries", "steam_seed_enabled": "atlas_steam_seed_enabled", "cross_program_policy": "atlas_cross_program_policy"}
         for k, v in raw["atlas"].items():
@@ -742,6 +756,11 @@ def load_config(path: Path | None = None) -> Config:
     # SF-074: Kista knobs fail closed at load - the gate is mandatory.
     if not (0.0 < float(cfg.kista_timeout_s) <= 30.0): raise ValueError("kista_timeout_s out of bounds")
     if not bool(cfg.kista_require_gate): raise ValueError("kista_require_gate must be true - credential fills are gate-judged or not at all")
+    # SF-075: challenge knobs fail closed at load - the gate is mandatory and attestation escalation cannot be turned off (attestation is never faked).
+    if not bool(cfg.challenges_require_gate): raise ValueError("challenges_require_gate must be true - challenge solving is gate-judged or not at all")
+    if not (1 <= int(cfg.challenges_max_attempts) <= 5): raise ValueError("challenges_max_attempts out of bounds")
+    if not (0.0 <= float(cfg.challenges_min_confidence) <= 1.0): raise ValueError("challenges_min_confidence out of bounds")
+    if not bool(cfg.challenges_escalate_on_attestation): raise ValueError("challenges_escalate_on_attestation must be true - attestation-demanding challenges escalate to the human, never faked")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production

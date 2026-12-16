@@ -587,3 +587,18 @@ enabled = true
 address = ""
 timeout_s = 5.0
 require_gate = true
+
+[challenges]
+# SF-075 challenges and puzzles (C-206): captchas and kin are
+# classified by kind (image selection, distorted text, slider,
+# checkbox, logic/pattern) and solved with the house eyes and
+# hands, graded only by the door actually opening; per-kind
+# solve rates are kept in the Atlas book. Every solve is judged
+# by Hugr Gate first (require_gate cannot be turned off), and a
+# challenge demanding human attestation escalates to the human
+# - never faked (escalate_on_attestation cannot be turned off).
+enabled = true
+require_gate = true
+max_attempts = 2
+min_confidence = 0.5
+escalate_on_attestation = true
