@@ -240,6 +240,12 @@ address is configuration only. The config keys the build accepts:
 - `movement_max_hold_ms`
 - `movement_poll_interval_ms`
 - `movement_require_release_proof`
+- `gamepad_enabled`
+- `gamepad_deadzone`
+- `gamepad_poll_interval_ms`
+- `gamepad_require_readback_proof`
+- `gamepad_fast_lane`
+- `gamepad_default_profile`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -274,6 +280,12 @@ The environment names the build accepts:
 - `SNOWFALL_FRAME_KEYFRAME_INTERVAL_S`
 - `SNOWFALL_FRAME_LONGEST_EDGE`
 - `SNOWFALL_FRAME_MATERIAL_DIFF`
+- `SNOWFALL_GAMEPAD_DEADZONE`
+- `SNOWFALL_GAMEPAD_DEFAULT_PROFILE`
+- `SNOWFALL_GAMEPAD_ENABLED`
+- `SNOWFALL_GAMEPAD_FAST_LANE`
+- `SNOWFALL_GAMEPAD_POLL_INTERVAL_MS`
+- `SNOWFALL_GAMEPAD_REQUIRE_READBACK_PROOF`
 - `SNOWFALL_GAME_PROOF_STOP_BUDGET_MS`
 - `SNOWFALL_GAME_PROOF_SUSTAINED_ACTIONS`
 - `SNOWFALL_GATE_CONFIRM_EXPIRY_S`

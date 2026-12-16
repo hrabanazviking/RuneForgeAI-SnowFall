@@ -465,3 +465,17 @@ default_hold_ms = 500.0
 max_hold_ms = 10000.0
 poll_interval_ms = 5.0
 require_release_proof = true
+
+[gamepad]
+# SF-067 Virtual game controllers (C-198): software-only virtual
+# gamepads presented as real devices - graded sticks, analogue
+# triggers, D-pad, profiled layouts as data (xbox-style,
+# playstation-style, generic), physical controllers triggered
+# virtually through the same lane, Game fast lane, kill switch
+# centres/releases proven by readback.
+enabled = true
+deadzone = 0.12
+poll_interval_ms = 5.0
+require_readback_proof = true
+fast_lane = true
+default_profile = "xbox-style"
