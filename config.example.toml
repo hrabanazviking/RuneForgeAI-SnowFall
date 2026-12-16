@@ -758,3 +758,17 @@ occlusion_threshold = 0.8
 eye_separation = 0.064
 focal_length = 1.0
 near_plane = 0.01
+
+[physics]
+# SF-087 physics (C-218): gravity, projectiles, momentum, collision,
+# friction and bounce grounding SF-084 prediction, with assumptions
+# stated openly; physics vetoes implausible perception. Bounds fail closed.
+enabled = true
+require_proof = true
+min_confidence = 0.5
+max_bodies = 256
+max_steps = 100000
+gravity = 9.81
+restitution = 0.8
+friction = 0.1
+veto_tolerance = 0.05
