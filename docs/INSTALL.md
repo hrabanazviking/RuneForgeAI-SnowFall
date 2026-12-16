@@ -229,6 +229,11 @@ address is configuration only. The config keys the build accepts:
 - `keyboard_sequence_delay_ms`
 - `keyboard_max_sequence_keys`
 - `keyboard_require_focus_proof`
+- `terminal_enabled`
+- `terminal_await_timeout_ms`
+- `terminal_poll_interval_ms`
+- `terminal_max_command_chars`
+- `terminal_require_prompt_proof`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -361,6 +366,11 @@ The environment names the build accepts:
 - `SNOWFALL_SPEED_MIN_GAIN_PCT`
 - `SNOWFALL_SPEED_SNAPSHOT_ELEMENTS`
 - `SNOWFALL_SPEED_STORE_LOCATION`
+- `SNOWFALL_TERMINAL_AWAIT_TIMEOUT_MS`
+- `SNOWFALL_TERMINAL_ENABLED`
+- `SNOWFALL_TERMINAL_MAX_COMMAND_CHARS`
+- `SNOWFALL_TERMINAL_POLL_INTERVAL_MS`
+- `SNOWFALL_TERMINAL_REQUIRE_PROMPT_PROOF`
 - `SNOWFALL_VERIFY_POLL_S`
 - `SNOWFALL_VERIFY_QUIESCENCE_S`
 - `SNOWFALL_VERIFY_SETTLE_TIMEOUT_S`

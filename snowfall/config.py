@@ -188,6 +188,11 @@ class Config:
     keyboard_sequence_delay_ms: float = 40.0
     keyboard_max_sequence_keys: int = 256
     keyboard_require_focus_proof: bool = True
+    terminal_enabled: bool = True
+    terminal_await_timeout_ms: float = 30000.0
+    terminal_poll_interval_ms: float = 5.0
+    terminal_max_command_chars: int = 4096
+    terminal_require_prompt_proof: bool = True
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -361,6 +366,11 @@ _ENV_MAP = {
     "SNOWFALL_KEYBOARD_SEQUENCE_DELAY_MS": ("keyboard_sequence_delay_ms", float),
     "SNOWFALL_KEYBOARD_MAX_SEQUENCE_KEYS": ("keyboard_max_sequence_keys", int),
     "SNOWFALL_KEYBOARD_REQUIRE_FOCUS_PROOF": ("keyboard_require_focus_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_TERMINAL_ENABLED": ("terminal_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_TERMINAL_AWAIT_TIMEOUT_MS": ("terminal_await_timeout_ms", float),
+    "SNOWFALL_TERMINAL_POLL_INTERVAL_MS": ("terminal_poll_interval_ms", float),
+    "SNOWFALL_TERMINAL_MAX_COMMAND_CHARS": ("terminal_max_command_chars", int),
+    "SNOWFALL_TERMINAL_REQUIRE_PROMPT_PROOF": ("terminal_require_prompt_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
 }
 
 def _from_file(path: Path) -> dict:
@@ -437,6 +447,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["keyboard"].items():
             if k in kbmap:
                 out[kbmap[k]] = v
+    # SF-065: [terminal] section has its own key space.
+    if isinstance(raw.get("terminal"), dict):
+        tmmap = {"enabled": "terminal_enabled", "await_timeout_ms": "terminal_await_timeout_ms", "poll_interval_ms": "terminal_poll_interval_ms", "max_command_chars": "terminal_max_command_chars", "require_prompt_proof": "terminal_require_prompt_proof"}
+        for k, v in raw["terminal"].items():
+            if k in tmmap:
+                out[tmmap[k]] = v
     # SF-062: [packs] section has its own key space.
     if isinstance(raw.get("packs"), dict):
         pkmap = {"enabled": "packs_enabled", "directory": "packs_directory"}
