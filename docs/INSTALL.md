@@ -166,6 +166,7 @@ address is configuration only. The config keys the build accepts:
 - `vr_actuation_enabled`
 - `vr_actuation_stop_budget_ms`
 - `vr_actuation_freshness_window_ms`
+- `vr_game_flavoured`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -268,6 +269,7 @@ The environment names the build accepts:
 - `SNOWFALL_VR_CONTROL_TIMEOUT_S`
 - `SNOWFALL_VR_DRIVER_DIR`
 - `SNOWFALL_VR_ENABLED`
+- `SNOWFALL_VR_GAME_FLAVOURED`
 - `SNOWFALL_VR_PERCEPTION_ENABLED`
 - `SNOWFALL_VR_PERCEPTION_FRAME_BUDGET_MS`
 - `SNOWFALL_VR_PERCEPTION_METADATA_RING`

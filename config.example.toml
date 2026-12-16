@@ -252,6 +252,10 @@ actuation_enabled = false
 actuation_stop_budget_ms = 100.0
 # Command freshness window (ms); 0 = no age window.
 actuation_freshness_window_ms = 0.0
+# SF-053: a game-flavoured VR session runs under the Game profile
+# fast lane (exits and confirm-class actions still go to the Gate).
+# Env: SNOWFALL_VR_GAME_FLAVOURED.
+game_flavoured = false
 
 # The headset profile library. A profile is the identity the driver
 # presents: model, manufacturer, serial, tracking system, per-eye
