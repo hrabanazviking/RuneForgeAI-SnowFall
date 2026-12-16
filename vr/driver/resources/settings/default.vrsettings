@@ -1,0 +1,18 @@
+{
+    "driver_snowfall_vr": {
+        "enable": true,
+        "profileName": "quest3",
+        "modelNumber": "Meta Quest 3",
+        "manufacturerName": "Oculus",
+        "serialNumber": "SFV1-QUEST3-0001",
+        "trackingSystemName": "oculus",
+        "renderWidth": 2064,
+        "renderHeight": 2208,
+        "displayFrequency": 90.0,
+        "fovHorizontalDeg": 110.0,
+        "fovVerticalDeg": 96.0,
+        "controllerType": "oculus_touch",
+        "inputProfilePath": "{snowfall_vr}/input/oculus_touch_profile.json",
+        "controlSocket": ""
+    }
+}

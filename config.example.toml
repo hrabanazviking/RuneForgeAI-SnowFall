@@ -211,3 +211,98 @@ send = ["control-identity"]
 delete = ["control-identity"]
 purchase = ["control-identity", "payee-identity"]
 credentials = ["field-identity"]
+
+[vr]
+# SF-050: the VR pack - a virtual PCVR headset for SteamVR, worn by
+# SnowFall's own OpenVR driver (docs/VR-DESIGN.md). Disabled by
+# default; a machine without SteamVR simply has no VR surface.
+# Env: SNOWFALL_VR_ENABLED / SNOWFALL_VR_PROFILE / SNOWFALL_VR_STEAMVR_HOME
+# / SNOWFALL_VR_DRIVER_DIR / SNOWFALL_VR_CONTROL_SOCKET
+# / SNOWFALL_VR_CONTROL_TIMEOUT_S / SNOWFALL_VR_SESSION_TIMEOUT_S
+# / SNOWFALL_VR_PROFILES (JSON).
+enabled = false
+# Which headset from the library below the driver wears.
+profile = "quest3"
+# SteamVR install root; empty = discover via the OpenVR paths file /
+# the standard Steam library locations.
+steamvr_home = ""
+# Where the loadable driver directory is assembled; empty = the
+# per-user state dir (alongside the SnowFall log).
+driver_dir = ""
+# Unix socket the driver serves head poses on; empty = state dir.
+control_socket = ""
+control_timeout_s = 5.0
+session_timeout_s = 45.0
+
+# The headset profile library. A profile is the identity the driver
+# presents: model, manufacturer, serial, tracking system, per-eye
+# render size, display frequency, FOV, SteamVR controller type.
+# Specs are the manufacturers' published figures; where a maker
+# publishes no H/V FOV split (Index, Vive, Pico 4) the FOV values are
+# the nominal simulation values the driver presents. Simulation
+# presents reported properties + controller profiles to SteamVR; it
+# does not emulate any vendor's proprietary link software.
+[vr.profiles.quest3]
+model = "Meta Quest 3"
+manufacturer = "Oculus"
+serial_number = "SFV1-QUEST3-0001"
+tracking_system = "oculus"
+render_width = 2064
+render_height = 2208
+display_frequency = 90.0
+display_frequencies = [72.0, 90.0, 120.0]
+fov_horizontal_deg = 110.0
+fov_vertical_deg = 96.0
+controller_type = "oculus_touch"
+
+[vr.profiles.quest3s]
+model = "Meta Quest 3S"
+manufacturer = "Oculus"
+serial_number = "SFV1-QUEST3S-0001"
+tracking_system = "oculus"
+render_width = 1832
+render_height = 1920
+display_frequency = 90.0
+display_frequencies = [72.0, 90.0, 120.0]
+fov_horizontal_deg = 96.0
+fov_vertical_deg = 90.0
+controller_type = "oculus_touch"
+
+[vr.profiles.index]
+model = "Valve Index"
+manufacturer = "Valve"
+serial_number = "SFV1-INDEX-0001"
+tracking_system = "lighthouse"
+render_width = 1440
+render_height = 1600
+display_frequency = 120.0
+display_frequencies = [80.0, 90.0, 120.0, 144.0]
+fov_horizontal_deg = 108.0
+fov_vertical_deg = 104.0
+controller_type = "knuckles"
+
+[vr.profiles.vive]
+model = "HTC Vive"
+manufacturer = "HTC"
+serial_number = "SFV1-VIVE-0001"
+tracking_system = "lighthouse"
+render_width = 1080
+render_height = 1200
+display_frequency = 90.0
+display_frequencies = [90.0]
+fov_horizontal_deg = 100.0
+fov_vertical_deg = 110.0
+controller_type = "vive_controller"
+
+[vr.profiles.pico4]
+model = "PICO 4"
+manufacturer = "PICO"
+serial_number = "SFV1-PICO4-0001"
+tracking_system = "pico"
+render_width = 2160
+render_height = 2160
+display_frequency = 90.0
+display_frequencies = [72.0, 90.0]
+fov_horizontal_deg = 105.0
+fov_vertical_deg = 105.0
+controller_type = "pico_controller"

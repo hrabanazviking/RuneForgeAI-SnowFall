@@ -110,6 +110,14 @@ class Config:
     game_proof_stop_budget_ms: float = 50.0
     game_proof_sustained_actions: int = 300
     install_desktop_env: str = "gnome"
+    vr_enabled: bool = False
+    vr_profile: str = "quest3"
+    vr_steamvr_home: str = ""
+    vr_driver_dir: str = ""
+    vr_control_socket: str = ""
+    vr_control_timeout_s: float = 5.0
+    vr_session_timeout_s: float = 45.0
+    vr_profiles: dict | None = None
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -202,6 +210,14 @@ _ENV_MAP = {
     "SNOWFALL_GAME_PROOF_STOP_BUDGET_MS": ("game_proof_stop_budget_ms", float),
     "SNOWFALL_GAME_PROOF_SUSTAINED_ACTIONS": ("game_proof_sustained_actions", int),
     "SNOWFALL_INSTALL_DESKTOP_ENV": ("install_desktop_env", str),
+    "SNOWFALL_VR_ENABLED": ("vr_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_VR_PROFILE": ("vr_profile", str),
+    "SNOWFALL_VR_STEAMVR_HOME": ("vr_steamvr_home", str),
+    "SNOWFALL_VR_DRIVER_DIR": ("vr_driver_dir", str),
+    "SNOWFALL_VR_CONTROL_SOCKET": ("vr_control_socket", str),
+    "SNOWFALL_VR_CONTROL_TIMEOUT_S": ("vr_control_timeout_s", float),
+    "SNOWFALL_VR_SESSION_TIMEOUT_S": ("vr_session_timeout_s", float),
+    "SNOWFALL_VR_PROFILES": ("vr_profiles", lambda v: json.loads(v)),
     "SNOWFALL_MATRIX_SNAPSHOT_AGE_GUESS_MS": ("matrix_snapshot_age_guess_ms", float),
     "SNOWFALL_MATRIX_PRIVILEGED_INPUT_READER": ("matrix_privileged_input_reader", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_MATRIX_X11_WARNING_ACKNOWLEDGED": ("matrix_x11_warning_acknowledged", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
@@ -226,6 +242,16 @@ def _from_file(path: Path) -> dict:
     # the MCP surface's, not the endpoint/install ones).
     if isinstance(raw.get("predicate_requirements"), dict):
         out["predicate_requirements"] = {k: list(v) for k, v in raw["predicate_requirements"].items()}
+    # SF-050: [vr] section has its own key space (its "enabled" is the
+    # VR pack's, not the instant lane's), plus the headset profile
+    # library as [vr.profiles.<name>] tables.
+    if isinstance(raw.get("vr"), dict):
+        vrmap = {"enabled": "vr_enabled", "profile": "vr_profile", "steamvr_home": "vr_steamvr_home", "driver_dir": "vr_driver_dir", "control_socket": "vr_control_socket", "control_timeout_s": "vr_control_timeout_s", "session_timeout_s": "vr_session_timeout_s"}
+        for k, v in raw["vr"].items():
+            if k in vrmap:
+                out[vrmap[k]] = v
+        if isinstance(raw["vr"].get("profiles"), dict):
+            out["vr_profiles"] = {str(k): dict(v) for k, v in raw["vr"]["profiles"].items() if isinstance(v, dict)}
     if isinstance(raw.get("mcp"), dict):
         mcpmap = {"token": "mcp_token", "bearer_token": "mcp_token", "host": "mcp_host", "port": "mcp_port", "allow_nonloopback": "mcp_allow_nonloopback", "tls_cert": "mcp_tls_cert", "tls_key": "mcp_tls_key"}
         for k, v in raw["mcp"].items():
@@ -259,6 +285,15 @@ def load_config(path: Path | None = None) -> Config:
     if not (10.0 <= float(cfg.onboarding_stop_budget_ms) <= 5000.0): raise ValueError("onboarding_stop_budget_ms out of bounds")
     if not (0.0 <= float(cfg.realtime_session_limit_s) <= 86400.0): raise ValueError("realtime_session_limit_s out of bounds")
     if not (0.0 <= float(cfg.realtime_expiry_margin_s) <= 3600.0): raise ValueError("realtime_expiry_margin_s out of bounds")
+    # SF-050: the VR profile named in config must exist in the merged
+    # profile library, and every library entry must be well-formed -
+    # validated even when the pack is disabled, so a broken library
+    # fails at load, not at first VR use.
+    from snowfall.vr.profiles import load_profiles as _load_vr_profiles, get_profile as _get_vr_profile
+    _vr_library = _load_vr_profiles(cfg.vr_profiles)
+    _get_vr_profile(_vr_library, cfg.vr_profile)
+    if not (0.1 <= float(cfg.vr_control_timeout_s) <= 60.0): raise ValueError("vr_control_timeout_s out of bounds")
+    if not (1.0 <= float(cfg.vr_session_timeout_s) <= 600.0): raise ValueError("vr_session_timeout_s out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production

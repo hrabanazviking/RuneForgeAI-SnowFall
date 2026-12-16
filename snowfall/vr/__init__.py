@@ -1,0 +1,13 @@
+"""SnowFall VR pack (SF-050): a virtual PCVR headset for SteamVR.
+
+Optional by design - a machine without SteamVR (or with the pack
+disabled in config) has no VR surface and the desktop product is
+unaffected. See docs/VR-DESIGN.md for the design and the honest
+scope of the headset simulation.
+"""
+from snowfall.vr.profiles import (DEFAULT_PROFILES, HeadsetProfile,
+                                  get_profile, load_profiles)
+from snowfall.vr.session import VRSession, VRSessionError
+
+__all__ = ["DEFAULT_PROFILES", "HeadsetProfile", "VRSession",
+           "VRSessionError", "get_profile", "load_profiles"]
