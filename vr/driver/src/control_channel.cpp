@@ -261,6 +261,11 @@ std::string ControlChannel::HandleLine( const std::string &line )
         if ( kind == "scalar" )
         {
             double v = 0.0; if ( !ExtractNumber( line, "value", v ) ) return "{\"ok\":false,\"error\":\"bad scalar value\"}";
+            double lo = 0.0, hi = 0.0;
+            if ( path == "/input/trigger/value" ) { lo = 0.0; hi = 1.0; }
+            else if ( path == "/input/thumbstick/x" || path == "/input/thumbstick/y" ) { lo = -1.0; hi = 1.0; }
+            else return "{\"ok\":false,\"error\":\"unknown scalar path\"}";
+            if ( !std::isfinite( v ) || v < lo || v > hi ) return "{\"ok\":false,\"error\":\"scalar out of range, refused not clamped\"}";
             SetScalarInput( device, path, v ); return "{\"ok\":true}";
         }
         return "{\"ok\":false,\"error\":\"unknown kind\"}";

@@ -481,6 +481,10 @@ class VRActuator:
                 break
             if not got["valid"] or any(abs(a - b) > 1e-9 for a, b in zip(got["pose"].position, pose.position)):
                 verified_frozen = False
+                continue
+            dot = sum(a * b for a, b in zip(got["pose"].rotation, pose.rotation))
+            if abs(abs(dot) - 1.0) > 1e-6:
+                verified_frozen = False
         latency_ms = (time.perf_counter() - t0) * 1000.0
         report = VRStopReport(latency_ms=latency_ms, budget_ms=self.stop_budget_ms,
                               within_budget=latency_ms <= self.stop_budget_ms,
