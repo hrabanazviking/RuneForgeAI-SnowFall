@@ -16,7 +16,7 @@ def task(tid): return [t for t in CORPUS if t.task_id == tid][0]
 
 class SF039Corpus(unittest.TestCase):
     def test_corpus_shape_and_families(self):
-        self.assertEqual(CORPUS_VERSION, "sf-bench-v1"); self.assertEqual(len(CORPUS), 68)
+        self.assertEqual(CORPUS_VERSION, "sf-bench-v1"); self.assertEqual(len(CORPUS), 76)  # 68 + VR family (SF-054)
         fams = {}
         for t in CORPUS: fams[t.family] = fams.get(t.family, 0) + 1
         self.assertEqual(fams["launch_navigate"], 10); self.assertEqual(fams["files_documents"], 12)
@@ -126,7 +126,7 @@ class SF039GameAndEvening(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             t0 = time.time(); attempts, card, wall = run_full_suite(os.path.join(td, "run"))
             self.assertLess(wall, card["evening_budget_s"]); self.assertTrue(card["within_evening_budget"])
-            self.assertEqual(card["attempts_total"], 68 * 3 + 4)  # 3 per task + voice control runs
+            self.assertEqual(card["attempts_total"], 76 * 3 + 4)  # 3 per task + voice control runs
             paths = write_reports(attempts, card, os.path.join(td, "reports"))
             raw = json.loads(open(paths["json"]).read())
             self.assertEqual(len(raw["attempts"]), card["attempts_total"])

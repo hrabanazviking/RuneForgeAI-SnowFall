@@ -87,6 +87,7 @@ private:
     std::string m_socketPath;
     std::string m_profileName;
     int m_listenFd = -1;
+    bool m_attached = false; // SF-054: a live channel elsewhere owns the socket; this instance listens not at all
     std::atomic<bool> m_running { false };
     std::thread m_thread;
     mutable std::mutex m_mutex;
