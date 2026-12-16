@@ -62,9 +62,9 @@ def build_sample_app(repo_root, build_dir, steamvr_home=None, jobs=4):
     """SF-054: configure + build the VR sample application (the
     hellovr-class proof app). Returns a dict with the build dir and
     the executable path (or None when no SteamVR home is known)."""
-    source = Path(repo_root) / "vr" / "sample_app"
-    if not (source / "CMakeLists.txt").is_file():
-        raise RuntimeError(f"VR sample app sources not found under {source}")
+    source = Path(repo_root) / "vr" / "driver"
+    if not (source / "CMakeLists.txt").is_file() or not (Path(repo_root) / "vr" / "scene_app" / "scene_app.cpp").is_file():
+        raise RuntimeError(f"VR scene app sources not found under {source.parent}")
     build_dir = Path(build_dir)
     build_dir.mkdir(parents=True, exist_ok=True)
     configure = ["cmake", "-S", str(source), "-B", str(build_dir), "-DCMAKE_BUILD_TYPE=Release"]
@@ -76,7 +76,7 @@ def build_sample_app(repo_root, build_dir, steamvr_home=None, jobs=4):
         log.append(result.stdout + result.stderr)
         if result.returncode != 0:
             raise RuntimeError("VR sample app build failed:\n" + "\n".join(log)[-4000:])
-    app = build_dir / "bin" / "snowfall_vr_sample_app"
+    app = build_dir / "bin" / "snowfall_vr_scene_app"
     return {"build_dir": build_dir, "app": app if app.is_file() else None, "log": "\n".join(log)}
 
 

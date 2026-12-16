@@ -44,6 +44,18 @@ if(DEFINED STEAMVR_HOME AND EXISTS "${STEAMVR_HOME}/bin/linux64/libopenvr_api.so
         INSTALL_RPATH "${STEAMVR_HOME}/bin/linux64")
 endif()
 
+# SF-054 proof application: renders a known scene (see ../scene_app).
+if(DEFINED STEAMVR_HOME AND EXISTS "${STEAMVR_HOME}/bin/linux64/libopenvr_api.so")
+    add_executable(snowfall_vr_scene_app ${CMAKE_CURRENT_SOURCE_DIR}/../scene_app/scene_app.cpp)
+    target_include_directories(snowfall_vr_scene_app PRIVATE ${OPENVR_INCLUDE_DIR})
+    target_link_libraries(snowfall_vr_scene_app PRIVATE
+        "${STEAMVR_HOME}/bin/linux64/libopenvr_api.so" vulkan pthread dl)
+    set_target_properties(snowfall_vr_scene_app PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin
+        BUILD_RPATH "${STEAMVR_HOME}/bin/linux64"
+        INSTALL_RPATH "${STEAMVR_HOME}/bin/linux64")
+endif()
+
 # SF-051 test application: submits known frames (see ../testapp).
 if(DEFINED STEAMVR_HOME AND EXISTS "${STEAMVR_HOME}/bin/linux64/libopenvr_api.so")
     add_executable(snowfall_vr_testapp ${CMAKE_CURRENT_SOURCE_DIR}/../testapp/test_app.cpp)
