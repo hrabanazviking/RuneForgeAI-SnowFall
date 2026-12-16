@@ -1,0 +1,72 @@
+# SnowFall — Wave 10 Design: Learning, Practice, and Deeper Awareness
+
+*Commissioned by Volmarr, 2026-12-15 (evening): "add in advanced workflow learning abilities and learning systems, and the ability to practice workflows. Also increase the speed and accuracy, and create greater spatial awareness, and greater awareness of icons, text, foreign types of text, menus, buttons, gaming movement patterns, office workflows, gaming workflows."*
+
+Wave 10 teaches SnowFall to **learn how work is done, rehearse it safely, and perceive the screen more deeply** — on the desktop first, with every system shaped so the VR wave's spatial body can inherit it.
+
+## 1. Perception enrichment — seeing what the tree cannot
+
+The accessibility tree names what applications declare. Much of the real screen — games, canvases, custom-drawn interfaces, images — declares nothing. Wave 10 adds a vision leg to perception, fused with the tree, never replacing it:
+
+- **Text awareness (SF-055).** OCR over captured frames, **including foreign scripts**: every recognised text run enters the perception model as an element with its text, bounds, and a **language tag**. Coverage is *measured per language* against known-text fixtures — a language is claimed only at the accuracy its measurement earns; unmeasured languages report UNKNOWN, never assumed competence. A local OCR engine is the local leg; a vision provider is the second leg; the two are cross-checked where both exist (the house's contradictory-evidence discipline: both readings survive with their conditions).
+- **Icon and visual element awareness (SF-056).** Icons, buttons, menus, and controls detected *visually* on surfaces the tree cannot see — each candidate carries bounds, a class (button / menu / icon / field / unknown-widget), and a confidence under the four-state discipline (PASS / FAIL / UNKNOWN / ABSENT). A visual element becomes targetable only through the same fingerprint discipline as tree elements — a detection is a claim, and claims carry their evidence.
+- **Fusion rule.** Tree and vision are two witnesses. Where they agree, confidence compounds; where they disagree, the disagreement is journaled and the planner sees both. Neither witness silently overwrites the other.
+
+## 2. The spatial model (SF-057)
+
+Perception today is a succession of frames; Véyrúnn's doctrine names the upgrade: **continuity between observations**. The spatial model is SnowFall's persistent sense of place:
+
+- Every element (tree, text, visual) sits in a **layout graph**: bounds, containment, and relations (above, below, inside, beside, occluding).
+- **Region memory:** named regions of a screen or window persist across frames and sessions — the model remembers where things *live*, and notices when they move.
+- Change is computed against the model, not frame-to-frame noise: what appeared, vanished, moved, or changed state.
+- In VR, the same model extends to the pose space SF-051 opened — head and hand positions, spatial relations in three dimensions — under the design's standing distinction: commanded pose is never confused with observed pose.
+
+## 3. Workflow learning (SF-058)
+
+SnowFall learns workflows the way it will one day be taught in the field: by watching work happen and by doing it.
+
+- **Trace capture.** A session's actions and perception states record as a trace — steps with their preconditions, targets (by fingerprint, never raw coordinates alone), and outcomes.
+- **Generalisation.** A trace becomes a **workflow**: the variable parts (text typed, files chosen, values entered) are parameterised; the invariant structure (open, navigate, select, confirm) is the workflow's spine. One demonstration yields a candidate workflow, marked as such — a single example is a hypothesis, and the library says so.
+- **The library.** Workflows are stored as data with provenance (who demonstrated, when, against which application versions), a living summary, success/failure history, and retrieval by task similarity. A workflow is Minni-shaped memory: it can be summarised, searched, and revised.
+- **Revision.** Failed runs annotate the workflow; repeated failures demote it; a corrected demonstration revises it. Nothing in the library is above correction by evidence.
+
+## 4. Practice (SF-059)
+
+*The ability to practice workflows* is a first-class mode, built on the house's calibration discipline:
+
+- A learned workflow is **rehearsed in containment** — against the fixture rig and, where the mode allows, against real applications under Dry-run's guarantee: no irreversible effect leaves the rehearsal.
+- Every practice run is **scored** (completion, step accuracy, targeting accuracy, time) and the score attaches to the workflow's record.
+- **Promotion gate:** a workflow earns *trusted* standing only through practice evidence — a named number of successful rehearsals, including at least one under changed conditions (moved window, renamed file, different data). Trusted workflows may run under the ordinary Gate policy; unpracticed ones always propose step by step.
+- Practice is also how the system improves without risking the world: a workflow that fails rehearsal has failed *safely*, and the failure is data.
+
+## 5. Motor patterns (SF-060)
+
+Gaming movement is a skill of coordinated timing, not a sequence of key events. Wave 10 adds a **motor pattern library**:
+
+- Patterns are named, parameterised units: strafe-and-track, turn-to-heading, camera sweep, path follow, menu flick, drag-with-overshoot-correction — each defined by its timing shape, not just its events.
+- **Locomotion and articulation stay distinct** (VR-DESIGN addendum): moving through a world and manipulating within it are separate faculties with separate patterns and separate budgets.
+- Patterns are learned and **practiced** like workflows (SF-059's mode applies), measured against the Game profile's budgets (Ruling 2), and graded by outcome (did the camera arrive, did the target stay tracked), never by events sent.
+
+## 6. Speed and accuracy (SF-061)
+
+Speed and accuracy are **measured before they are improved**, or the improvement is a story:
+
+- **Baselines first:** perception latency (frame → packet), targeting hit-rate (intended element vs acted element), task success and step counts on SF-Bench families — all measured on the current tree and recorded as the wave's baseline ledger.
+- Improvements then target the measured bottlenecks (perception caching against the spatial model, fingerprint re-resolution shortcuts, fast-lane widening where the Gate allows, motor pattern smoothing).
+- Every claimed gain is a **delta against the baseline ledger**, re-measured on the same battery. A gain that cannot be re-measured is not claimed. The register grades C-192 on deltas only.
+
+## 7. Workflow packs (SF-062)
+
+The wave ships its first **packs** — canonical, practiced workflows as data:
+
+- **Office pack:** document round-trips (open, edit, save-as, export), spreadsheet chores, mail triage shapes, file management — each shipped *practiced*: every pack workflow carries its rehearsal record from the fixture rig.
+- **Gaming pack:** movement and menu workflows for the benchmark game family — lobby navigation, settings traversal, movement-pattern drills — likewise practiced and scored.
+- Packs are data, versioned with the applications they target; a pack workflow whose target application changes materially returns to candidate standing until re-practiced.
+
+## Rails
+
+- **Practice never touches the real world.** Rehearsal containment is the Dry-run guarantee; promotion is earned by evidence, never granted by configuration.
+- **Learned workflows are data with provenance** — never silent code, never self-modifying behaviour. Revision is a recorded event.
+- **Perception claims are measured per capability** — per OCR language, per element class, per surface kind. UNKNOWN is a standing answer, not a failure.
+- **The Gate judges learned behaviour exactly as it judges planned behaviour.** A trusted workflow's steps still pass Hugr Gate; trust changes the proposal granularity, never the judge.
+- Wave 10's build order follows the roadmap (SF-055…SF-062) after Wave 9's slices; the desktop slices do not depend on VR, and the spatial model's VR extension lands when SF-051's evidence is in the tree.
