@@ -1242,3 +1242,7 @@ Design: docs/LEARNING-DESIGN.md (commissioned by Volmarr 2026-12-15 evening). Bu
 - **SF-089 — Every picture format.** PNG, JPEG, animated GIF, WebP, AVIF, HEIF/HEIC, JPEG XL, TIFF, BMP, ICO, TGA, EXR/HDR beside SVG: read, rendered, converted, produced, real properties known (alpha, animation, depth, metadata); per-format round-trip proof; failures named as gaps. Support means able, not default. Claims: C-220.
 - **SF-090 — Theory of mind.** Models of what others believe, intend, and expect - false beliefs included - for the founder, collaborators, players, and dialogs; every model journaled as inference, revised on evidence, never reported as knowledge of an inner state. Claims: C-221.
 - **SF-091 — Metaphysical theory of mind.** The frameworks of what a mind is: the philosophy-of-mind canon and the Norse many-parted person (hugr, muninn, ond, hamr, fylgja), held as reasoned knowledge including SnowFall's own place among them; frameworks claimed as knowledge, never as settled. Claims: C-222.
+
+### Wave 10 addendum X — The remembered body (commissioned 2026-12-15, same evening)
+
+- **SF-092 — The movement and action journal.** The SF-008 journal deepened into a consulted faculty: every movement and action logged with spatial/temporal context and outcome, and actively recalled before acting - the substrate under workflow traces (SF-058), motor refinement (SF-060), and the steady self (SF-091). A claimed memory must match the journal; the journal governs any difference. Claims: C-225.
