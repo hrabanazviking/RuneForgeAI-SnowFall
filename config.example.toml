@@ -395,3 +395,16 @@ min_step_accuracy = 0.9
 min_targeting_accuracy = 0.9
 max_step_ms = 30000.0
 history_per_workflow = 32
+
+[motor]
+# SF-060 motor patterns (C-191): timing-shaped pattern library, locomotion
+# distinct from articulation, graded by outcome against Game-profile budgets;
+# practiced standing earned only through contained rehearsals (SF-059 shape).
+enabled = true
+game_frame_ms = 16.67
+max_pattern_ms = 10000.0
+practice_rehearsals = 3
+arrival_tolerance = 0.02
+tracking_tolerance = 0.05
+history_per_pattern = 32
+store_location = ""

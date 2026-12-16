@@ -205,6 +205,14 @@ address is configuration only. The config keys the build accepts:
 - `practice_min_targeting_accuracy`
 - `practice_max_step_ms`
 - `practice_history_per_workflow`
+- `motor_enabled`
+- `motor_game_frame_ms`
+- `motor_max_pattern_ms`
+- `motor_practice_rehearsals`
+- `motor_arrival_tolerance`
+- `motor_tracking_tolerance`
+- `motor_history_per_pattern`
+- `motor_store_location`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -266,6 +274,14 @@ The environment names the build accepts:
 - `SNOWFALL_MCP_TOKEN`
 - `SNOWFALL_MODE`
 - `SNOWFALL_MODE_PLAN_TTL_S`
+- `SNOWFALL_MOTOR_ARRIVAL_TOLERANCE`
+- `SNOWFALL_MOTOR_ENABLED`
+- `SNOWFALL_MOTOR_GAME_FRAME_MS`
+- `SNOWFALL_MOTOR_HISTORY_PER_PATTERN`
+- `SNOWFALL_MOTOR_MAX_PATTERN_MS`
+- `SNOWFALL_MOTOR_PRACTICE_REHEARSALS`
+- `SNOWFALL_MOTOR_STORE_LOCATION`
+- `SNOWFALL_MOTOR_TRACKING_TOLERANCE`
 - `SNOWFALL_OCR_COVERAGE_THRESHOLD`
 - `SNOWFALL_OCR_ENABLED`
 - `SNOWFALL_OCR_LANGUAGES`

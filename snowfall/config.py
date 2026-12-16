@@ -164,6 +164,14 @@ class Config:
     practice_min_targeting_accuracy: float = 0.9
     practice_max_step_ms: float = 30000.0
     practice_history_per_workflow: int = 32
+    motor_enabled: bool = True
+    motor_game_frame_ms: float = 16.67
+    motor_max_pattern_ms: float = 10000.0
+    motor_practice_rehearsals: int = 3
+    motor_arrival_tolerance: float = 0.02
+    motor_tracking_tolerance: float = 0.05
+    motor_history_per_pattern: int = 32
+    motor_store_location: str = ""
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -313,6 +321,14 @@ _ENV_MAP = {
     "SNOWFALL_PRACTICE_MIN_TARGETING_ACCURACY": ("practice_min_targeting_accuracy", float),
     "SNOWFALL_PRACTICE_MAX_STEP_MS": ("practice_max_step_ms", float),
     "SNOWFALL_PRACTICE_HISTORY_PER_WORKFLOW": ("practice_history_per_workflow", int),
+    "SNOWFALL_MOTOR_ENABLED": ("motor_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_MOTOR_GAME_FRAME_MS": ("motor_game_frame_ms", float),
+    "SNOWFALL_MOTOR_MAX_PATTERN_MS": ("motor_max_pattern_ms", float),
+    "SNOWFALL_MOTOR_PRACTICE_REHEARSALS": ("motor_practice_rehearsals", int),
+    "SNOWFALL_MOTOR_ARRIVAL_TOLERANCE": ("motor_arrival_tolerance", float),
+    "SNOWFALL_MOTOR_TRACKING_TOLERANCE": ("motor_tracking_tolerance", float),
+    "SNOWFALL_MOTOR_HISTORY_PER_PATTERN": ("motor_history_per_pattern", int),
+    "SNOWFALL_MOTOR_STORE_LOCATION": ("motor_store_location", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -371,6 +387,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["practice"].items():
             if k in prmap:
                 out[prmap[k]] = v
+    # SF-060: [motor] section has its own key space.
+    if isinstance(raw.get("motor"), dict):
+        momap = {"enabled": "motor_enabled", "game_frame_ms": "motor_game_frame_ms", "max_pattern_ms": "motor_max_pattern_ms", "practice_rehearsals": "motor_practice_rehearsals", "arrival_tolerance": "motor_arrival_tolerance", "tracking_tolerance": "motor_tracking_tolerance", "history_per_pattern": "motor_history_per_pattern", "store_location": "motor_store_location"}
+        for k, v in raw["motor"].items():
+            if k in momap:
+                out[momap[k]] = v
     if isinstance(raw.get("ocr"), dict):
         ocrmap = {"enabled": "ocr_enabled", "tesseract_binary": "ocr_tesseract_binary", "languages": "ocr_languages", "min_confidence": "ocr_min_confidence", "coverage_threshold": "ocr_coverage_threshold", "timeout_s": "ocr_timeout_s", "vision_provider": "ocr_vision_provider", "vision_endpoint": "ocr_vision_endpoint"}
         for k, v in raw["ocr"].items():
@@ -456,6 +478,12 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 <= float(cfg.practice_min_targeting_accuracy) <= 1.0): raise ValueError("practice_min_targeting_accuracy out of bounds")
     if not (0.0 < float(cfg.practice_max_step_ms) <= 3600000.0): raise ValueError("practice_max_step_ms out of bounds")
     if not (1 <= int(cfg.practice_history_per_workflow) <= 1024): raise ValueError("practice_history_per_workflow out of bounds")
+    if not (1.0 <= float(cfg.motor_game_frame_ms) <= 100.0): raise ValueError("motor_game_frame_ms out of bounds")
+    if not (100.0 <= float(cfg.motor_max_pattern_ms) <= 3600000.0): raise ValueError("motor_max_pattern_ms out of bounds")
+    if not (1 <= int(cfg.motor_practice_rehearsals) <= 1000): raise ValueError("motor_practice_rehearsals out of bounds")
+    if not (0.0 < float(cfg.motor_arrival_tolerance) <= 1.0): raise ValueError("motor_arrival_tolerance out of bounds")
+    if not (0.0 < float(cfg.motor_tracking_tolerance) <= 1.0): raise ValueError("motor_tracking_tolerance out of bounds")
+    if not (1 <= int(cfg.motor_history_per_pattern) <= 1024): raise ValueError("motor_history_per_pattern out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production
