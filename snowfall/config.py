@@ -274,6 +274,11 @@ class Config:
     visual_knowledge_require_proof: bool = True
     visual_knowledge_min_confidence: float = 0.5
     visual_knowledge_max_elements: int = 512
+    aesthetic_enabled: bool = True
+    aesthetic_require_proof: bool = True
+    aesthetic_min_confidence: float = 0.5
+    aesthetic_max_findings: int = 64
+    aesthetic_min_taste_examples: int = 3
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -533,6 +538,11 @@ _ENV_MAP = {
     "SNOWFALL_VISUAL_KNOWLEDGE_REQUIRE_PROOF": ("visual_knowledge_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_VISUAL_KNOWLEDGE_MIN_CONFIDENCE": ("visual_knowledge_min_confidence", float),
     "SNOWFALL_VISUAL_KNOWLEDGE_MAX_ELEMENTS": ("visual_knowledge_max_elements", int),
+    "SNOWFALL_AESTHETIC_ENABLED": ("aesthetic_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_AESTHETIC_REQUIRE_PROOF": ("aesthetic_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_AESTHETIC_MIN_CONFIDENCE": ("aesthetic_min_confidence", float),
+    "SNOWFALL_AESTHETIC_MAX_FINDINGS": ("aesthetic_max_findings", int),
+    "SNOWFALL_AESTHETIC_MIN_TASTE_EXAMPLES": ("aesthetic_min_taste_examples", int),
 }
 
 def _from_file(path: Path) -> dict:
@@ -664,6 +674,10 @@ def _from_file(path: Path) -> dict:
         cmap = {"enabled": "challenges_enabled", "require_gate": "challenges_require_gate", "max_attempts": "challenges_max_attempts", "min_confidence": "challenges_min_confidence", "escalate_on_attestation": "challenges_escalate_on_attestation"}
         for k, v in raw["challenges"].items():
             if k in cmap: out[cmap[k]] = v
+    if isinstance(raw.get("aesthetic"), dict):
+        amap = {"enabled": "aesthetic_enabled", "require_proof": "aesthetic_require_proof", "min_confidence": "aesthetic_min_confidence", "max_findings": "aesthetic_max_findings", "min_taste_examples": "aesthetic_min_taste_examples"}
+        for k, v in raw["aesthetic"].items():
+            if k in amap: out[amap[k]] = v
     if isinstance(raw.get("visual_knowledge"), dict):
         vmap = {"enabled": "visual_knowledge_enabled", "require_proof": "visual_knowledge_require_proof", "min_confidence": "visual_knowledge_min_confidence", "max_elements": "visual_knowledge_max_elements"}
         for k, v in raw["visual_knowledge"].items():
@@ -813,6 +827,10 @@ def load_config(path: Path | None = None) -> Config:
     # SF-078: visual-knowledge knobs fail closed at load.
     if not (0.0 <= float(cfg.visual_knowledge_min_confidence) <= 1.0): raise ValueError("visual_knowledge_min_confidence out of bounds")
     if not (1 <= int(cfg.visual_knowledge_max_elements) <= 100000): raise ValueError("visual_knowledge_max_elements out of bounds")
+    # SF-079: aesthetic knobs fail closed at load.
+    if not (0.0 <= float(cfg.aesthetic_min_confidence) <= 1.0): raise ValueError("aesthetic_min_confidence out of bounds")
+    if not (1 <= int(cfg.aesthetic_max_findings) <= 10000): raise ValueError("aesthetic_max_findings out of bounds")
+    if not (1 <= int(cfg.aesthetic_min_taste_examples) <= 1000): raise ValueError("aesthetic_min_taste_examples out of bounds")
     # SF-077: unicode knobs fail closed at load.
     if not (1 <= int(cfg.unicode_max_text_chars) <= 10000000): raise ValueError("unicode_max_text_chars out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):

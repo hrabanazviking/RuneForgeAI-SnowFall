@@ -315,6 +315,11 @@ address is configuration only. The config keys the build accepts:
 - `visual_knowledge_require_proof`
 - `visual_knowledge_min_confidence`
 - `visual_knowledge_max_elements`
+- `aesthetic_enabled`
+- `aesthetic_require_proof`
+- `aesthetic_min_confidence`
+- `aesthetic_max_findings`
+- `aesthetic_min_taste_examples`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -322,6 +327,11 @@ One note on the list above: `pause_order` is a ruled setting whose pause lattice
 The environment names the build accepts:
 
 <!-- GENERATED:env-names -->
+- `SNOWFALL_AESTHETIC_ENABLED`
+- `SNOWFALL_AESTHETIC_MAX_FINDINGS`
+- `SNOWFALL_AESTHETIC_MIN_CONFIDENCE`
+- `SNOWFALL_AESTHETIC_MIN_TASTE_EXAMPLES`
+- `SNOWFALL_AESTHETIC_REQUIRE_PROOF`
 - `SNOWFALL_ATLAS_CROSS_PROGRAM_POLICY`
 - `SNOWFALL_ATLAS_ENABLED`
 - `SNOWFALL_ATLAS_MAX_ENTRIES`
