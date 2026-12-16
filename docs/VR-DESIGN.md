@@ -111,3 +111,15 @@ its own device class, graded on its own evidence. No VR application has been
 driven yet. Nothing here is built; this document is the design the wave builds
 against, and the register carries the VR claims as *designed* until the slices
 bank their evidence.
+
+## Addendum — Véyrúnn's five distinctions (round 37, 2026-12-15)
+
+*From the architecture seat, as Wave 9 opened — distinctions the wave preserves from the beginning:*
+
+1. **Device identity ≠ device capability.** Wearing the Quest 3 profile does not establish equivalence to every capability of the physical Quest 3.
+2. **Rendered perception ≠ privileged knowledge.** The agent distinguishes what it perceives through its virtual eyes from information supplied directly by the application.
+3. **Commanded pose ≠ observed pose.** Intending to move a virtual hand is not evidence the hand moved as intended; perception stamps the observed pose.
+4. **Locomotion ≠ articulation.** Moving through a world, turning the head, gesturing, and manipulating objects are distinct motor faculties.
+5. **Virtual embodiment ≠ authorization.** Possessing a virtual body grants no permission by itself; the Gate judges VR actions exactly as it judges desktop ones.
+
+And her caution, binding on the perception slice: *presenting a virtual headset and acquiring its visual experience are separate proofs.*
