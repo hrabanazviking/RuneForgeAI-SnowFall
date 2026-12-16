@@ -68,6 +68,38 @@ bool ExtractArray( const std::string &text, const char *key, std::array<double, 
     return true;
 }
 
+// Finds "key" followed by a number (for scalar input values).
+bool ExtractNumber( const std::string &text, const char *key, double &out )
+{
+    std::string needle = std::string( "\"" ) + key + "\"";
+    size_t pos = text.find( needle );
+    if ( pos == std::string::npos ) return false;
+    pos = text.find( ':', pos + needle.size() );
+    if ( pos == std::string::npos ) return false;
+    try { size_t used = 0; double v = std::stod( text.substr( pos + 1 ), &used ); if ( used == 0 || !std::isfinite( v ) ) return false; out = v; return true; }
+    catch ( ... ) { return false; }
+}
+
+// Finds "key" followed by true/false or a number (bool input values).
+bool ExtractBoolValue( const std::string &text, const char *key, bool &out )
+{
+    std::string needle = std::string( "\"" ) + key + "\"";
+    size_t pos = text.find( needle );
+    if ( pos == std::string::npos ) return false;
+    pos = text.find( ':', pos + needle.size() );
+    if ( pos == std::string::npos ) return false;
+    std::string rest = text.substr( pos + 1 );
+    size_t b = rest.find_first_not_of( " \t" );
+    if ( b == std::string::npos ) return false;
+    rest = rest.substr( b );
+    if ( rest.rfind( "true", 0 ) == 0 ) { out = true; return true; }
+    if ( rest.rfind( "false", 0 ) == 0 ) { out = false; return true; }
+    double v = 0.0; if ( ExtractNumber( text, key, v ) ) { out = ( v != 0.0 ); return true; }
+    return false;
+}
+
+std::string JsonEscapePath( const std::string &path ) { return path; } // paths are fixed /input/... tokens
+
 } // namespace
 
 ControlChannel::ControlChannel() = default;
@@ -213,7 +245,67 @@ std::string ControlChannel::HandleLine( const std::string &line )
         SetPose( device, pose );
         return "{\"ok\":true}";
     }
+    if ( cmd == "set_input" )
+    {
+        std::string device, path, kind;
+        if ( !ExtractString( line, "device", device ) ) return "{\"ok\":false,\"error\":\"missing device\"}";
+        if ( device != "left" && device != "right" ) return "{\"ok\":false,\"error\":\"unknown device\"}";
+        if ( !ExtractString( line, "path", path ) ) return "{\"ok\":false,\"error\":\"missing path\"}";
+        if ( path.rfind( "/input/", 0 ) != 0 ) return "{\"ok\":false,\"error\":\"bad path\"}";
+        if ( !ExtractString( line, "kind", kind ) ) return "{\"ok\":false,\"error\":\"missing kind\"}";
+        if ( kind == "bool" )
+        {
+            bool v = false; if ( !ExtractBoolValue( line, "value", v ) ) return "{\"ok\":false,\"error\":\"bad bool value\"}";
+            SetBoolInput( device, path, v ); return "{\"ok\":true}";
+        }
+        if ( kind == "scalar" )
+        {
+            double v = 0.0; if ( !ExtractNumber( line, "value", v ) ) return "{\"ok\":false,\"error\":\"bad scalar value\"}";
+            SetScalarInput( device, path, v ); return "{\"ok\":true}";
+        }
+        return "{\"ok\":false,\"error\":\"unknown kind\"}";
+    }
+    if ( cmd == "get_input" )
+    {
+        std::string device;
+        if ( !ExtractString( line, "device", device ) ) return "{\"ok\":false,\"error\":\"missing device\"}";
+        if ( device != "left" && device != "right" ) return "{\"ok\":false,\"error\":\"unknown device\"}";
+        InputState st = GetInput( device );
+        std::string out = "{\"ok\":true,\"device\":\"" + device + "\",\"updates\":" + std::to_string( st.updates ) + ",\"bools\":{";
+        bool first = true;
+        for ( auto &kv : st.bools ) { if ( !first ) out += ","; first = false; out += "\"" + kv.first + "\":" + ( kv.second ? "true" : "false" ); }
+        out += "},\"scalars\":{"; first = true; char nb[ 64 ];
+        for ( auto &kv : st.scalars ) { if ( !first ) out += ","; first = false; std::snprintf( nb, sizeof( nb ), "%.17g", kv.second ); out += "\"" + kv.first + "\":" + nb; }
+        out += "}}"; return out;
+    }
+    if ( cmd == "release_inputs" )
+    {
+        std::string device;
+        if ( !ExtractString( line, "device", device ) ) return "{\"ok\":false,\"error\":\"missing device\"}";
+        std::vector<std::string> released;
+        if ( device == "all" ) { auto a = ReleaseInputs( "left" ); auto b = ReleaseInputs( "right" ); released.insert( released.end(), a.begin(), a.end() ); released.insert( released.end(), b.begin(), b.end() ); }
+        else if ( device == "left" || device == "right" ) released = ReleaseInputs( device );
+        else return "{\"ok\":false,\"error\":\"unknown device\"}";
+        std::string out = "{\"ok\":true,\"released\":["; bool first = true;
+        for ( auto &r : released ) { if ( !first ) out += ","; first = false; out += "\"" + r + "\""; }
+        out += "]}"; return out;
+    }
     return "{\"ok\":false,\"error\":\"unknown cmd\"}";
+}
+
+void ControlChannel::SetBoolInput( const std::string &device, const std::string &path, bool value )
+{ std::lock_guard<std::mutex> lock( m_mutex ); InputState &st = ( device == "left" ) ? m_leftInput : m_rightInput; st.bools[ path ] = value; st.updates++; }
+void ControlChannel::SetScalarInput( const std::string &device, const std::string &path, double value )
+{ std::lock_guard<std::mutex> lock( m_mutex ); InputState &st = ( device == "left" ) ? m_leftInput : m_rightInput; st.scalars[ path ] = value; st.updates++; }
+InputState ControlChannel::GetInput( const std::string &device ) const
+{ std::lock_guard<std::mutex> lock( m_mutex ); return ( device == "left" ) ? m_leftInput : m_rightInput; }
+std::vector<std::string> ControlChannel::ReleaseInputs( const std::string &device )
+{
+    std::lock_guard<std::mutex> lock( m_mutex ); InputState &st = ( device == "left" ) ? m_leftInput : m_rightInput;
+    std::vector<std::string> released;
+    for ( auto &kv : st.bools ) if ( kv.second ) { released.push_back( device + ":" + kv.first ); kv.second = false; st.updates++; }
+    for ( auto &kv : st.scalars ) if ( kv.second != 0.0 ) { released.push_back( device + ":" + kv.first ); kv.second = 0.0; st.updates++; }
+    return released;
 }
 
 void ControlChannel::SetPose( const std::string &device, const PoseState &pose )

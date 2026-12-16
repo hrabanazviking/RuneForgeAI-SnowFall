@@ -13,6 +13,14 @@ import socket
 from dataclasses import dataclass
 
 DEVICES = ("hmd", "left", "right")
+HANDS = ("left", "right")
+# SF-052: the input sources the driver creates components for - exactly
+# the paths the generated input profile declares (controller_driver.cpp).
+BOOL_INPUTS = ("/input/system/click", "/input/trigger/click", "/input/grip/click",
+               "/input/thumbstick/click", "/input/a/click", "/input/b/click")
+SCALAR_INPUTS = {"/input/trigger/value": (0.0, 1.0),
+                 "/input/thumbstick/x": (-1.0, 1.0),
+                 "/input/thumbstick/y": (-1.0, 1.0)}
 
 
 @dataclass(frozen=True)
@@ -120,6 +128,47 @@ class PoseClient:
         reply = self._request({"cmd": "get_pose", "device": device})
         pose = Pose(position=tuple(reply["position"]), rotation=tuple(reply["rotation"]))
         return {"device": reply.get("device", device), "valid": bool(reply.get("valid")), "pose": pose}
+
+    # SF-052: driven controller inputs over the same channel.
+    def set_input(self, device, path, value) -> dict:
+        """Command one controller input. Bool paths take a bool;
+        scalar paths take a number inside the path's range - out of
+        range is REFUSED here, never silently clamped."""
+        if device not in HANDS:
+            raise ValueError(f"inputs belong to a hand, not {device!r} (expected one of {HANDS})")
+        if path in BOOL_INPUTS:
+            if not isinstance(value, bool):
+                raise ValueError(f"{path} is a boolean input; value must be bool, got {type(value).__name__}")
+            return self._request({"cmd": "set_input", "device": device, "path": path, "kind": "bool", "value": value})
+        if path in SCALAR_INPUTS:
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"{path} is a scalar input; value must be a number")
+            lo, hi = SCALAR_INPUTS[path]
+            v = float(value)
+            if not math.isfinite(v) or v < lo or v > hi:
+                raise ValueError(f"{path} value {v} outside [{lo}, {hi}] - refused, not clamped")
+            return self._request({"cmd": "set_input", "device": device, "path": path, "kind": "scalar", "value": v})
+        raise ValueError(f"unknown VR input path {path!r}")
+
+    def get_input(self, device) -> dict:
+        """Read back the driver's commanded input state for a hand:
+        {device, bools, scalars, updates}. This is the observed side
+        of commanded-vs-observed verification for inputs."""
+        if device not in HANDS:
+            raise ValueError(f"inputs belong to a hand, not {device!r}")
+        reply = self._request({"cmd": "get_input", "device": device})
+        return {"device": reply.get("device", device),
+                "bools": {str(k): bool(v) for k, v in dict(reply.get("bools") or {}).items()},
+                "scalars": {str(k): float(v) for k, v in dict(reply.get("scalars") or {}).items()},
+                "updates": int(reply.get("updates", 0))}
+
+    def release_inputs(self, device="all") -> dict:
+        """Release every driven input (bools false, scalars zero) for
+        one hand or both. Returns the driver's release list."""
+        if device not in HANDS + ("all",):
+            raise ValueError(f"release target must be a hand or 'all', not {device!r}")
+        reply = self._request({"cmd": "release_inputs", "device": device})
+        return {"released": [str(x) for x in (reply.get("released") or [])]}
 
     def get_telemetry(self) -> dict:
         """Driver telemetry: pose serves counted in the drivers'
