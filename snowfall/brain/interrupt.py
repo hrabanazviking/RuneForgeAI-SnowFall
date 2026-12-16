@@ -26,22 +26,21 @@ import json, os, socket, threading, time, uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from snowfall.protocol.core import Journal, State, build_transitions
+from snowfall.protocol.core import PAUSE_ORDERS as CORE_PAUSE_ORDERS
 
 LEVELS = ("pause", "hard_stop")
 SOURCES = ("chord", "pointer", "keyboard", "voice", "interface", "cli")
 PAUSE_ORDERS = ("takeover_first", "fault_first")
 USER_SOURCES = frozenset(SOURCES)
-_LATTICES = {
-    "takeover_first": {State.PAUSED_TAKEOVER: 4, State.PAUSED_FAULT: 3, State.PAUSED_SAFETY: 2, State.PAUSED_USER: 1},
-    "fault_first": {State.PAUSED_FAULT: 4, State.PAUSED_TAKEOVER: 3, State.PAUSED_SAFETY: 2, State.PAUSED_USER: 1},
-}
 _SOURCE_PAUSE_STATE = {"takeover": State.PAUSED_TAKEOVER, "fault": State.PAUSED_FAULT, "safety": State.PAUSED_SAFETY, "user": State.PAUSED_USER}
 CLEANUP_ORDER = ("cancel_current_action", "release_held", "end_drag", "drain_queue", "abort_planner_turn", "close_gate_prompts_denied", "stop_capture", "stop_microphone", "stop_indicators", "remove_annotations", "drop_uncommitted_clipboard", "write_audit_record", "invalidate_resume_token")
 OUTCOMES = ("cancelled", "neutralised", "injected_after_stop", "executed")
 
 def pause_lattice(pause_order):
-    if pause_order not in _LATTICES: raise ValueError(f"unknown pause_order {pause_order!r}; expected one of {PAUSE_ORDERS}")
-    return dict(_LATTICES[pause_order])
+    # Single source of truth: snowfall.protocol.core.PAUSE_ORDERS (audit-fix
+    # wave, defect 1 - the duplicate _LATTICES ladder disagreed with core).
+    if pause_order not in CORE_PAUSE_ORDERS: raise ValueError(f"unknown pause_order {pause_order!r}; expected one of {PAUSE_ORDERS}")
+    return dict(CORE_PAUSE_ORDERS[pause_order])
 
 def runtime_dir():
     xdg = os.environ.get("XDG_RUNTIME_DIR")
@@ -213,7 +212,7 @@ class InterruptController:
         return self.machine.state if self.machine is not None else (State.STOPPED if self.stopped else State.LIVE)
     def actuation_allowed(self):
         if self.stopped: return False
-        if self.machine is not None and self.machine.state not in (State.READY, State.LIVE): return False
+        if self.machine is not None and self.machine.state not in (State.LIVE,): return False
         return True
     def sample_before_execute(self, cmd):
         epoch = cmd.get("stop_epoch", self.stop_epoch)
@@ -237,10 +236,16 @@ class InterruptController:
             if self.lattice[target] <= self.lattice[self.machine.state]:
                 self.journal.log("pause_escalation_noop", f"{self.machine.state.value} holds over {target.value} order={self.pause_order}", self.machine.state.value)
                 return {"honoured": "pause", "noop": "lower_or_equal_priority", "state": self.machine.state.value}
-            self.run_cleanup(interrupt, target_state=target); self.machine.transition(target, f"pause escalation {interrupt.pause_kind}")
+            self.run_cleanup(interrupt, target_state=target)
+            if not self.machine.transition(target, f"pause escalation {interrupt.pause_kind}"):
+                self.journal.log("pause_transition_refused", f"{self.machine.state.value}->{target.value} escalation {interrupt.pause_kind} refused", self.machine.state.value)
+                return {"honoured": "pause", "state": self.machine.state.value, "transition_refused": True, "escalated": False}
             return {"honoured": "pause", "state": target.value, "escalated": True}
         self.run_cleanup(interrupt, target_state=target)
-        if self.machine is not None: self.machine.transition(target, f"pause {interrupt.pause_kind} via {interrupt.source}")
+        if self.machine is not None:
+            if not self.machine.transition(target, f"pause {interrupt.pause_kind} via {interrupt.source}"):
+                self.journal.log("pause_transition_refused", f"{self.machine.state.value}->{target.value} pause {interrupt.pause_kind} refused", self.machine.state.value)
+                return {"honoured": "pause", "state": self.machine.state.value, "transition_refused": True, "escalated": False}
         return {"honoured": "pause", "state": target.value}
     def _hard_stop(self, interrupt):
         if self.stopped:

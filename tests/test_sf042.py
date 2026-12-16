@@ -67,9 +67,15 @@ class SF042Base(unittest.TestCase):
         self.journal = Journal()
     def tearDown(self): self.srv.shutdown()
     def keeper(self, url=None):
+        # Audit-fix wave: Gatekeeper now enforces the session predicate-
+        # requirements table (defect 2). This battery grades the gate
+        # confirmation flow, not the predicate layer (graded in
+        # test_audit_fix / test_sf049), so its fixture session declares
+        # an explicit empty-requirements table as its governing config.
+        empty_reqs = {c: [] for c in ("observe", "navigate", "type", "send", "delete", "purchase", "credentials")}
         return Gatekeeper(HugrGateClient(url if url is not None else self.url,
                                          timeout_s=2.0),
-                          config=Config(), journal=self.journal, health_ok=HEALTHY)
+                          config=Config(predicate_requirements=empty_reqs), journal=self.journal, health_ok=HEALTHY)
     def manager(self, action="do_now"):
         return ConfirmationManager(surface=RecordingSurface(action=action),
                                    audit=AuditLog())

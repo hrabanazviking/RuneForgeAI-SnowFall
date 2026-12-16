@@ -169,6 +169,8 @@ def generate_release_notes(report):
     for c in down:
         lines += [f"### DOWNGRADED: {c['name']}", "", c["measured"]["reason"],
                   f"Evidence: {c['evidence_file']}", ""]
+    lines += ["", "## Known limitations", "",
+              "As shipped in v1.0.0, the non-local endpoint refusal test could not distinguish a refusal from an unreachable endpoint: its empty connection log proved no listener was present, not that a connection was refused, and the listening-double amendment was owed. The amendment (a non-loopback, actively listening endpoint asserting zero received connections) landed in the post-SF-049 audit-fix wave; the v1.0.0 notes keep the original limitation as history.", ""]
     lines += ["", "## Failures and traces", "",
               "All bench attempts - failures and traces alongside passes - are published in the bench evidence file; nothing is trimmed to the best run.",
               "", report["honest_note"], ""]

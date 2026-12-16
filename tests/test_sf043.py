@@ -44,7 +44,10 @@ class SF043Base(unittest.TestCase):
         self.srv, self.ledger, self.url = make_gate_server(); self.journal = Journal()
     def tearDown(self): self.srv.shutdown()
     def keeper(self, url=None):
-        return Gatekeeper(HugrGateClient(url if url is not None else self.url, timeout_s=2.0), config=Config(), journal=self.journal, health_ok=HEALTHY)
+        # Audit-fix wave: see test_sf042 keeper - fixture session declares an
+        # explicit empty-requirements table; the predicate layer is graded elsewhere.
+        empty_reqs = {c: [] for c in ("observe", "navigate", "type", "send", "delete", "purchase", "credentials")}
+        return Gatekeeper(HugrGateClient(url if url is not None else self.url, timeout_s=2.0), config=Config(predicate_requirements=empty_reqs), journal=self.journal, health_ok=HEALTHY)
     def manager(self, action="cancel"):
         return ConfirmationManager(surface=RecordingSurface(action=action), audit=AuditLog())
     def runner(self, url=None, manager=None, calibration=None):

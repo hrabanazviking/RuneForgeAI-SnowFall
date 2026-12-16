@@ -34,6 +34,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 SENSITIVE_CLASSES = ("send", "delete", "purchase", "credentials")
+
+def predicate_requirements_from_config(config, action_class):
+    """Derive a SeatActuator predicate_requirements list from the session's
+    locked Config table (audit-fix wave, defect 2) instead of hand-passing
+    an uncoupled list. Validates via the canonical requirements module."""
+    from snowfall.protocol.requirements import validate_predicate_requirements
+    return list(validate_predicate_requirements(getattr(config, "predicate_requirements", None))[action_class])
 PASS, FAIL, UNKNOWN, ABSENT = "PASS", "FAIL", "UNKNOWN", "ABSENT"
 
 # ---------------------------------------------------------------- displays

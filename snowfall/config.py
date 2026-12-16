@@ -225,7 +225,7 @@ def _from_file(path: Path) -> dict:
     # SF-019: [mcp] section has its own key space (its token/host/port are
     # the MCP surface's, not the endpoint/install ones).
     if isinstance(raw.get("predicate_requirements"), dict):
-        out["predicate_requirements"] = {k: list(v) for k, v in raw["predicate_requirements"].items()}
+        out["predicate_requirements"] = {k: (list(v) if isinstance(v, (list, tuple)) else v) for k, v in raw["predicate_requirements"].items()}
     if isinstance(raw.get("mcp"), dict):
         mcpmap = {"token": "mcp_token", "bearer_token": "mcp_token", "host": "mcp_host", "port": "mcp_port", "allow_nonloopback": "mcp_allow_nonloopback", "tls_cert": "mcp_tls_cert", "tls_key": "mcp_tls_key"}
         for k, v in raw["mcp"].items():
