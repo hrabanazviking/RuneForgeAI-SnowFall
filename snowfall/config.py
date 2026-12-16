@@ -317,6 +317,15 @@ class Config:
     paths_divergence_distance: float = 10.0
     paths_rejoin_distance: float = 5.0
     paths_turn_penalty: float = 1.0
+    threed_enabled: bool = True
+    threed_require_proof: bool = True
+    threed_min_confidence: float = 0.5
+    threed_max_volumes: int = 256
+    threed_max_faces: int = 4096
+    threed_occlusion_threshold: float = 0.8
+    threed_eye_separation: float = 0.064
+    threed_focal_length: float = 1.0
+    threed_near_plane: float = 0.01
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -619,6 +628,15 @@ _ENV_MAP = {
     "SNOWFALL_PATHS_DIVERGENCE_DISTANCE": ("paths_divergence_distance", float),
     "SNOWFALL_PATHS_REJOIN_DISTANCE": ("paths_rejoin_distance", float),
     "SNOWFALL_PATHS_TURN_PENALTY": ("paths_turn_penalty", float),
+    "SNOWFALL_THREED_ENABLED": ("threed_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_THREED_REQUIRE_PROOF": ("threed_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_THREED_MIN_CONFIDENCE": ("threed_min_confidence", float),
+    "SNOWFALL_THREED_MAX_VOLUMES": ("threed_max_volumes", int),
+    "SNOWFALL_THREED_MAX_FACES": ("threed_max_faces", int),
+    "SNOWFALL_THREED_OCCLUSION_THRESHOLD": ("threed_occlusion_threshold", float),
+    "SNOWFALL_THREED_EYE_SEPARATION": ("threed_eye_separation", float),
+    "SNOWFALL_THREED_FOCAL_LENGTH": ("threed_focal_length", float),
+    "SNOWFALL_THREED_NEAR_PLANE": ("threed_near_plane", float),
 }
 
 def _from_file(path: Path) -> dict:
@@ -766,6 +784,10 @@ def _from_file(path: Path) -> dict:
         momap = {"enabled": "motion_enabled", "require_proof": "motion_require_proof", "min_confidence": "motion_min_confidence", "max_tracks": "motion_max_tracks", "max_history": "motion_max_history", "gate_distance": "motion_gate_distance", "lost_after_s": "motion_lost_after_s", "min_samples": "motion_min_samples", "max_horizon_s": "motion_max_horizon_s"}
         for k, v in raw["motion"].items():
             if k in momap: out[momap[k]] = v
+    if isinstance(raw.get("threed"), dict):
+        tmap = {"enabled": "threed_enabled", "require_proof": "threed_require_proof", "min_confidence": "threed_min_confidence", "max_volumes": "threed_max_volumes", "max_faces": "threed_max_faces", "occlusion_threshold": "threed_occlusion_threshold", "eye_separation": "threed_eye_separation", "focal_length": "threed_focal_length", "near_plane": "threed_near_plane"}
+        for k, v in raw["threed"].items():
+            if k in tmap: out[tmap[k]] = v
     if isinstance(raw.get("paths"), dict):
         pmap = {"enabled": "paths_enabled", "require_proof": "paths_require_proof", "min_confidence": "paths_min_confidence", "max_paths": "paths_max_paths", "max_waypoints": "paths_max_waypoints", "divergence_distance": "paths_divergence_distance", "rejoin_distance": "paths_rejoin_distance", "turn_penalty": "paths_turn_penalty"}
         for k, v in raw["paths"].items():
@@ -960,6 +982,14 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 < float(cfg.paths_divergence_distance) <= 1000000.0): raise ValueError("paths_divergence_distance out of bounds")
     if not (0.0 < float(cfg.paths_rejoin_distance) <= float(cfg.paths_divergence_distance)): raise ValueError("paths_rejoin_distance out of bounds")
     if not (0.0 <= float(cfg.paths_turn_penalty) <= 10000.0): raise ValueError("paths_turn_penalty out of bounds")
+    # SF-086: threed knobs fail closed at load.
+    if not (0.0 <= float(cfg.threed_min_confidence) <= 1.0): raise ValueError("threed_min_confidence out of bounds")
+    if not (1 <= int(cfg.threed_max_volumes) <= 100000): raise ValueError("threed_max_volumes out of bounds")
+    if not (4 <= int(cfg.threed_max_faces) <= 1000000): raise ValueError("threed_max_faces out of bounds")
+    if not (0.0 < float(cfg.threed_occlusion_threshold) <= 1.0): raise ValueError("threed_occlusion_threshold out of bounds")
+    if not (0.0 < float(cfg.threed_eye_separation) <= 1.0): raise ValueError("threed_eye_separation out of bounds")
+    if not (0.0 < float(cfg.threed_focal_length) <= 10000.0): raise ValueError("threed_focal_length out of bounds")
+    if not (0.0 < float(cfg.threed_near_plane) <= 1000.0): raise ValueError("threed_near_plane out of bounds")
     # SF-081: moving-image knobs fail closed at load.
     if not (0.0 <= float(cfg.moving_image_min_confidence) <= 1.0): raise ValueError("moving_image_min_confidence out of bounds")
     if not (1 <= int(cfg.moving_image_max_results) <= 10000): raise ValueError("moving_image_max_results out of bounds")

@@ -744,3 +744,17 @@ max_waypoints = 10000
 divergence_distance = 10.0
 rejoin_distance = 5.0
 turn_penalty = 1.0
+
+[threed]
+# SF-086 3D understanding (C-217): objects as volumes with faces,
+# orientation and occlusion, scenes in three axes, graded in 3D
+# terms (never flattened); serves flat-screen 3D and VR. Bounds fail closed.
+enabled = true
+require_proof = true
+min_confidence = 0.5
+max_volumes = 256
+max_faces = 4096
+occlusion_threshold = 0.8
+eye_separation = 0.064
+focal_length = 1.0
+near_plane = 0.01
