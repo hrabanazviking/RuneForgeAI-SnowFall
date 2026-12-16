@@ -355,6 +355,15 @@ class Config:
     picture_lossy_tolerance: float = 24.0
     picture_jpeg_quality: int = 90
     picture_webp_quality: int = 90
+    mind_enabled: bool = True
+    mind_require_proof: bool = True
+    mind_min_confidence: float = 0.5
+    mind_max_persons: int = 64
+    mind_max_attributions: int = 4096
+    mind_max_journal: int = 10000
+    mind_max_evidence: int = 32
+    mind_hearsay_cap: float = 0.6
+    mind_revision_step: float = 0.1
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -695,6 +704,15 @@ _ENV_MAP = {
     "SNOWFALL_PICTURE_LOSSY_TOLERANCE": ("picture_lossy_tolerance", float),
     "SNOWFALL_PICTURE_JPEG_QUALITY": ("picture_jpeg_quality", int),
     "SNOWFALL_PICTURE_WEBP_QUALITY": ("picture_webp_quality", int),
+    "SNOWFALL_MIND_ENABLED": ("mind_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_MIND_REQUIRE_PROOF": ("mind_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_MIND_MIN_CONFIDENCE": ("mind_min_confidence", float),
+    "SNOWFALL_MIND_MAX_PERSONS": ("mind_max_persons", int),
+    "SNOWFALL_MIND_MAX_ATTRIBUTIONS": ("mind_max_attributions", int),
+    "SNOWFALL_MIND_MAX_JOURNAL": ("mind_max_journal", int),
+    "SNOWFALL_MIND_MAX_EVIDENCE": ("mind_max_evidence", int),
+    "SNOWFALL_MIND_HEARSAY_CAP": ("mind_hearsay_cap", float),
+    "SNOWFALL_MIND_REVISION_STEP": ("mind_revision_step", float),
 }
 
 def _from_file(path: Path) -> dict:
@@ -858,6 +876,10 @@ def _from_file(path: Path) -> dict:
         picmap = {"enabled": "picture_enabled", "require_proof": "picture_require_proof", "min_confidence": "picture_min_confidence", "max_pictures": "picture_max_pictures", "max_pixels": "picture_max_pixels", "max_frames": "picture_max_frames", "max_bytes": "picture_max_bytes", "lossy_tolerance": "picture_lossy_tolerance", "jpeg_quality": "picture_jpeg_quality", "webp_quality": "picture_webp_quality"}
         for k, v in raw["picture"].items():
             if k in picmap: out[picmap[k]] = v
+    if isinstance(raw.get("mind"), dict):
+        mmap2 = {"enabled": "mind_enabled", "require_proof": "mind_require_proof", "min_confidence": "mind_min_confidence", "max_persons": "mind_max_persons", "max_attributions": "mind_max_attributions", "max_journal": "mind_max_journal", "max_evidence": "mind_max_evidence", "hearsay_cap": "mind_hearsay_cap", "revision_step": "mind_revision_step"}
+        for k, v in raw["mind"].items():
+            if k in mmap2: out[mmap2[k]] = v
     if isinstance(raw.get("paths"), dict):
         pmap = {"enabled": "paths_enabled", "require_proof": "paths_require_proof", "min_confidence": "paths_min_confidence", "max_paths": "paths_max_paths", "max_waypoints": "paths_max_waypoints", "divergence_distance": "paths_divergence_distance", "rejoin_distance": "paths_rejoin_distance", "turn_penalty": "paths_turn_penalty"}
         for k, v in raw["paths"].items():
@@ -1086,6 +1108,14 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 <= float(cfg.picture_lossy_tolerance) <= 255.0): raise ValueError("picture_lossy_tolerance out of bounds")
     if not (1 <= int(cfg.picture_jpeg_quality) <= 100): raise ValueError("picture_jpeg_quality out of bounds")
     if not (1 <= int(cfg.picture_webp_quality) <= 100): raise ValueError("picture_webp_quality out of bounds")
+    # SF-090: theory-of-mind knobs fail closed at load.
+    if not (0.0 <= float(cfg.mind_min_confidence) <= 1.0): raise ValueError("mind_min_confidence out of bounds")
+    if not (1 <= int(cfg.mind_max_persons) <= 10000): raise ValueError("mind_max_persons out of bounds")
+    if not (1 <= int(cfg.mind_max_attributions) <= 1000000): raise ValueError("mind_max_attributions out of bounds")
+    if not (1 <= int(cfg.mind_max_journal) <= 10000000): raise ValueError("mind_max_journal out of bounds")
+    if not (1 <= int(cfg.mind_max_evidence) <= 1000): raise ValueError("mind_max_evidence out of bounds")
+    if not (0.0 < float(cfg.mind_hearsay_cap) <= 1.0): raise ValueError("mind_hearsay_cap out of bounds")
+    if not (0.0 < float(cfg.mind_revision_step) <= 0.5): raise ValueError("mind_revision_step out of bounds")
     # SF-081: moving-image knobs fail closed at load.
     if not (0.0 <= float(cfg.moving_image_min_confidence) <= 1.0): raise ValueError("moving_image_min_confidence out of bounds")
     if not (1 <= int(cfg.moving_image_max_results) <= 10000): raise ValueError("moving_image_max_results out of bounds")
