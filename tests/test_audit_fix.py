@@ -3,7 +3,7 @@ Defect 1: one canonical pause lattice. Defect 2: predicate_requirements
 wired into the runtime gate. Minors: LIVE-only controller actuation,
 config string preservation. C-102: listening-double non-local refusal.
 """
-import http.client, os, socket, sys, tempfile, threading, unittest
+import http.client, os, re, socket, sys, tempfile, threading, unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -122,6 +122,36 @@ class ReleaseNotesKnownLimitations(unittest.TestCase):
         self.assertIn("listening", notes)
         self.assertLess(notes.index("## Downgraded baselines"), notes.index("## Known limitations"))
         self.assertLess(notes.index("## Known limitations"), notes.index("## Failures and traces"))
+
+class SingleDeclarationSite(unittest.TestCase):
+    """Round-37 steering (Vince, conformance seat): behavioural parity
+    tests cannot see a duplicate PAUSED priority lattice hiding inside
+    one module; a grep can. The dict-literal priority assignments
+    State.PAUSED_<X>: <digit> must be declared at exactly one site in
+    the snowfall/ package: snowfall/protocol/core.py."""
+    PATTERN = re.compile(r"PAUSED_(USER|FAULT|TAKEOVER|SAFETY)\s*:\s*\d")
+    def test_paused_priorities_declared_only_in_core(self):
+        root = Path(__file__).resolve().parent.parent / "snowfall"
+        hits = {}
+        for path in sorted(root.rglob("*.py")):
+            if "__pycache__" in path.parts or path.suffix == ".pyc": continue
+            found = self.PATTERN.findall(path.read_text())
+            if found: hits[path.relative_to(root.parent).as_posix()] = found
+        self.assertEqual(list(hits), ["snowfall/protocol/core.py"], hits)
+        self.assertGreaterEqual(len(hits["snowfall/protocol/core.py"]), 8,
+                                "positive control: core.py must carry 4 states x 2 orders")
+
+class ReleaseNotesCorrections(unittest.TestCase):
+    def test_corrections_section_present_ordered_and_substantive(self):
+        report = {"gate_version": "test", "date": "2026-12-15", "machine": "m", "profile": {"name": "p"}, "live_proven": False, "verdict": "pass", "criteria": [], "honest_note": "note"}
+        notes = generate_release_notes(report)
+        self.assertIn("## Corrections", notes)
+        self.assertIn("### CORRECTION:", notes)
+        self.assertIn("C-077", notes); self.assertIn("C-041", notes); self.assertIn("C-185", notes)
+        self.assertIn("b24cc8c", notes)
+        self.assertLess(notes.index("## Named misses"), notes.index("## Corrections"))
+        self.assertLess(notes.index("## Corrections"), notes.index("## Downgraded baselines"))
+
 
 def _non_loopback_ipv4():
     # Candidates: UDP-socket trick first (TEST-NET target, no packets sent),
