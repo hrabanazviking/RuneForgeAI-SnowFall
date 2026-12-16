@@ -661,3 +661,17 @@ require_proof = true
 min_confidence = 0.5
 max_findings = 64
 min_taste_examples = 3
+
+[art_library]
+# SF-080 colour and art theory, visual art knowledge (C-211):
+# the deep library under SF-079 - colour theory whole
+# (harmonies, interaction, culture, contrast as craft), art
+# theory (composition, perspective, light and shadow, visual
+# narrative), and visual art knowledge across media and
+# movements, so perception recognises how an image was made
+# and in what tradition. Unknowns are named, never guessed.
+# Bounds fail closed at load.
+enabled = true
+require_proof = true
+min_confidence = 0.5
+max_results = 64
