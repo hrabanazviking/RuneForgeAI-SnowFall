@@ -193,6 +193,12 @@ class Config:
     terminal_poll_interval_ms: float = 5.0
     terminal_max_command_chars: int = 4096
     terminal_require_prompt_proof: bool = True
+    movement_enabled: bool = True
+    movement_tap_max_ms: float = 200.0
+    movement_default_hold_ms: float = 500.0
+    movement_max_hold_ms: float = 10000.0
+    movement_poll_interval_ms: float = 5.0
+    movement_require_release_proof: bool = True
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -371,6 +377,12 @@ _ENV_MAP = {
     "SNOWFALL_TERMINAL_POLL_INTERVAL_MS": ("terminal_poll_interval_ms", float),
     "SNOWFALL_TERMINAL_MAX_COMMAND_CHARS": ("terminal_max_command_chars", int),
     "SNOWFALL_TERMINAL_REQUIRE_PROMPT_PROOF": ("terminal_require_prompt_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_MOVEMENT_ENABLED": ("movement_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_MOVEMENT_TAP_MAX_MS": ("movement_tap_max_ms", float),
+    "SNOWFALL_MOVEMENT_DEFAULT_HOLD_MS": ("movement_default_hold_ms", float),
+    "SNOWFALL_MOVEMENT_MAX_HOLD_MS": ("movement_max_hold_ms", float),
+    "SNOWFALL_MOVEMENT_POLL_INTERVAL_MS": ("movement_poll_interval_ms", float),
+    "SNOWFALL_MOVEMENT_REQUIRE_RELEASE_PROOF": ("movement_require_release_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
 }
 
 def _from_file(path: Path) -> dict:
@@ -453,6 +465,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["terminal"].items():
             if k in tmmap:
                 out[tmmap[k]] = v
+    # SF-066: [movement] section has its own key space.
+    if isinstance(raw.get("movement"), dict):
+        mvmap = {"enabled": "movement_enabled", "tap_max_ms": "movement_tap_max_ms", "default_hold_ms": "movement_default_hold_ms", "max_hold_ms": "movement_max_hold_ms", "poll_interval_ms": "movement_poll_interval_ms", "require_release_proof": "movement_require_release_proof"}
+        for k, v in raw["movement"].items():
+            if k in mvmap:
+                out[mvmap[k]] = v
     # SF-062: [packs] section has its own key space.
     if isinstance(raw.get("packs"), dict):
         pkmap = {"enabled": "packs_enabled", "directory": "packs_directory"}

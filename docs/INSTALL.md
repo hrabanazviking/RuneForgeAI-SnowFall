@@ -234,6 +234,12 @@ address is configuration only. The config keys the build accepts:
 - `terminal_poll_interval_ms`
 - `terminal_max_command_chars`
 - `terminal_require_prompt_proof`
+- `movement_enabled`
+- `movement_tap_max_ms`
+- `movement_default_hold_ms`
+- `movement_max_hold_ms`
+- `movement_poll_interval_ms`
+- `movement_require_release_proof`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -312,6 +318,12 @@ The environment names the build accepts:
 - `SNOWFALL_MOTOR_PRACTICE_REHEARSALS`
 - `SNOWFALL_MOTOR_STORE_LOCATION`
 - `SNOWFALL_MOTOR_TRACKING_TOLERANCE`
+- `SNOWFALL_MOVEMENT_DEFAULT_HOLD_MS`
+- `SNOWFALL_MOVEMENT_ENABLED`
+- `SNOWFALL_MOVEMENT_MAX_HOLD_MS`
+- `SNOWFALL_MOVEMENT_POLL_INTERVAL_MS`
+- `SNOWFALL_MOVEMENT_REQUIRE_RELEASE_PROOF`
+- `SNOWFALL_MOVEMENT_TAP_MAX_MS`
 - `SNOWFALL_OCR_COVERAGE_THRESHOLD`
 - `SNOWFALL_OCR_ENABLED`
 - `SNOWFALL_OCR_LANGUAGES`
