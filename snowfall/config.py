@@ -233,6 +233,12 @@ class Config:
     overlays_dismiss_settle_ms: float = 30.0
     overlays_pause_on_overlay: bool = True
     overlays_unknown_policy: str = "escalate"
+    escapes_enabled: bool = True
+    escapes_require_proof: bool = True
+    escapes_esc_window_ms: float = 500.0
+    escapes_settle_ms: float = 20.0
+    escapes_max_layers: int = 32
+    escapes_miss_policy: str = "record_and_refuse"
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -451,6 +457,12 @@ _ENV_MAP = {
     "SNOWFALL_OVERLAYS_DISMISS_SETTLE_MS": ("overlays_dismiss_settle_ms", float),
     "SNOWFALL_OVERLAYS_PAUSE_ON_OVERLAY": ("overlays_pause_on_overlay", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_OVERLAYS_UNKNOWN_POLICY": ("overlays_unknown_policy", str),
+    "SNOWFALL_ESCAPES_ENABLED": ("escapes_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_ESCAPES_REQUIRE_PROOF": ("escapes_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_ESCAPES_ESC_WINDOW_MS": ("escapes_esc_window_ms", float),
+    "SNOWFALL_ESCAPES_SETTLE_MS": ("escapes_settle_ms", float),
+    "SNOWFALL_ESCAPES_MAX_LAYERS": ("escapes_max_layers", int),
+    "SNOWFALL_ESCAPES_MISS_POLICY": ("escapes_miss_policy", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -563,6 +575,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["overlays"].items():
             if k in ovmap:
                 out[ovmap[k]] = v
+    # SF-071: [escapes] section has its own key space.
+    if isinstance(raw.get("escapes"), dict):
+        esmap = {"enabled": "escapes_enabled", "require_proof": "escapes_require_proof", "esc_window_ms": "escapes_esc_window_ms", "settle_ms": "escapes_settle_ms", "max_layers": "escapes_max_layers", "miss_policy": "escapes_miss_policy"}
+        for k, v in raw["escapes"].items():
+            if k in esmap:
+                out[esmap[k]] = v
     # SF-062: [packs] section has its own key space.
     if isinstance(raw.get("packs"), dict):
         pkmap = {"enabled": "packs_enabled", "directory": "packs_directory"}
@@ -669,6 +687,11 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 <= float(cfg.speed_min_gain_pct) <= 100.0): raise ValueError("speed_min_gain_pct out of bounds")
     if not (1 <= int(cfg.speed_battery_repeats) <= 101): raise ValueError("speed_battery_repeats out of bounds")
     if not (10 <= int(cfg.speed_snapshot_elements) <= 100000): raise ValueError("speed_snapshot_elements out of bounds")
+    # SF-071: escape/combination knobs fail closed at load.
+    if not (50.0 <= float(cfg.escapes_esc_window_ms) <= 5000.0): raise ValueError("escapes_esc_window_ms out of bounds")
+    if not (0.0 <= float(cfg.escapes_settle_ms) <= 5000.0): raise ValueError("escapes_settle_ms out of bounds")
+    if not (1 <= int(cfg.escapes_max_layers) <= 256): raise ValueError("escapes_max_layers out of bounds")
+    if cfg.escapes_miss_policy not in ("record_and_refuse",): raise ValueError(f"unknown escapes_miss_policy: {cfg.escapes_miss_policy!r}")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production

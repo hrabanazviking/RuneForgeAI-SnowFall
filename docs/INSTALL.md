@@ -274,6 +274,12 @@ address is configuration only. The config keys the build accepts:
 - `overlays_dismiss_settle_ms`
 - `overlays_pause_on_overlay`
 - `overlays_unknown_policy`
+- `escapes_enabled`
+- `escapes_require_proof`
+- `escapes_esc_window_ms`
+- `escapes_settle_ms`
+- `escapes_max_layers`
+- `escapes_miss_policy`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -311,6 +317,12 @@ The environment names the build accepts:
 - `SNOWFALL_E2E_FIXTURE_HOST`
 - `SNOWFALL_E2E_FIXTURE_PORT`
 - `SNOWFALL_E2E_FIXTURE_ROOT`
+- `SNOWFALL_ESCAPES_ENABLED`
+- `SNOWFALL_ESCAPES_ESC_WINDOW_MS`
+- `SNOWFALL_ESCAPES_MAX_LAYERS`
+- `SNOWFALL_ESCAPES_MISS_POLICY`
+- `SNOWFALL_ESCAPES_REQUIRE_PROOF`
+- `SNOWFALL_ESCAPES_SETTLE_MS`
 - `SNOWFALL_FRAME_FPS_DESKTOP`
 - `SNOWFALL_FRAME_FPS_GAME`
 - `SNOWFALL_FRAME_FPS_LIVE`

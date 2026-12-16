@@ -529,3 +529,17 @@ focus_settle_ms = 30.0
 dismiss_settle_ms = 30.0
 pause_on_overlay = true
 unknown_policy = "escalate"
+
+[escapes]
+# SF-071 Combination and escape mastery (C-202): escape as the
+# layered universal unwind - one press closes one layer, its
+# effect known before pressing (preview first); double-Esc at
+# the base is SnowFall's own stop (house law). Per-program
+# combination catalogs are discovered and kept, never guessed
+# where an entry exists; a catalog miss is recorded as a miss.
+enabled = true
+require_proof = true
+esc_window_ms = 500.0
+settle_ms = 20.0
+max_layers = 32
+miss_policy = "record_and_refuse"
