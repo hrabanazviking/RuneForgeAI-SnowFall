@@ -335,6 +335,16 @@ class Config:
     physics_restitution: float = 0.8
     physics_friction: float = 0.1
     physics_veto_tolerance: float = 0.05
+    vector_enabled: bool = True
+    vector_require_proof: bool = True
+    vector_min_confidence: float = 0.5
+    vector_max_documents: int = 64
+    vector_max_elements: int = 4096
+    vector_max_points: int = 200000
+    vector_curve_samples: int = 16
+    vector_verify_tolerance: float = 0.001
+    vector_trace_tolerance: float = 1.5
+    vector_default_advance: float = 10.0
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -655,6 +665,16 @@ _ENV_MAP = {
     "SNOWFALL_PHYSICS_RESTITUTION": ("physics_restitution", float),
     "SNOWFALL_PHYSICS_FRICTION": ("physics_friction", float),
     "SNOWFALL_PHYSICS_VETO_TOLERANCE": ("physics_veto_tolerance", float),
+    "SNOWFALL_VECTOR_ENABLED": ("vector_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_VECTOR_REQUIRE_PROOF": ("vector_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_VECTOR_MIN_CONFIDENCE": ("vector_min_confidence", float),
+    "SNOWFALL_VECTOR_MAX_DOCUMENTS": ("vector_max_documents", int),
+    "SNOWFALL_VECTOR_MAX_ELEMENTS": ("vector_max_elements", int),
+    "SNOWFALL_VECTOR_MAX_POINTS": ("vector_max_points", int),
+    "SNOWFALL_VECTOR_CURVE_SAMPLES": ("vector_curve_samples", int),
+    "SNOWFALL_VECTOR_VERIFY_TOLERANCE": ("vector_verify_tolerance", float),
+    "SNOWFALL_VECTOR_TRACE_TOLERANCE": ("vector_trace_tolerance", float),
+    "SNOWFALL_VECTOR_DEFAULT_ADVANCE": ("vector_default_advance", float),
 }
 
 def _from_file(path: Path) -> dict:
@@ -810,6 +830,10 @@ def _from_file(path: Path) -> dict:
         phmap = {"enabled": "physics_enabled", "require_proof": "physics_require_proof", "min_confidence": "physics_min_confidence", "max_bodies": "physics_max_bodies", "max_steps": "physics_max_steps", "gravity": "physics_gravity", "restitution": "physics_restitution", "friction": "physics_friction", "veto_tolerance": "physics_veto_tolerance"}
         for k, v in raw["physics"].items():
             if k in phmap: out[phmap[k]] = v
+    if isinstance(raw.get("vector"), dict):
+        vmap = {"enabled": "vector_enabled", "require_proof": "vector_require_proof", "min_confidence": "vector_min_confidence", "max_documents": "vector_max_documents", "max_elements": "vector_max_elements", "max_points": "vector_max_points", "curve_samples": "vector_curve_samples", "verify_tolerance": "vector_verify_tolerance", "trace_tolerance": "vector_trace_tolerance", "default_advance": "vector_default_advance"}
+        for k, v in raw["vector"].items():
+            if k in vmap: out[vmap[k]] = v
     if isinstance(raw.get("paths"), dict):
         pmap = {"enabled": "paths_enabled", "require_proof": "paths_require_proof", "min_confidence": "paths_min_confidence", "max_paths": "paths_max_paths", "max_waypoints": "paths_max_waypoints", "divergence_distance": "paths_divergence_distance", "rejoin_distance": "paths_rejoin_distance", "turn_penalty": "paths_turn_penalty"}
         for k, v in raw["paths"].items():
@@ -1020,6 +1044,15 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 <= float(cfg.physics_restitution) <= 1.0): raise ValueError("physics_restitution out of bounds")
     if not (0.0 <= float(cfg.physics_friction) <= 10.0): raise ValueError("physics_friction out of bounds")
     if not (0.0 < float(cfg.physics_veto_tolerance) <= 10.0): raise ValueError("physics_veto_tolerance out of bounds")
+    # SF-088: vector knobs fail closed at load.
+    if not (0.0 <= float(cfg.vector_min_confidence) <= 1.0): raise ValueError("vector_min_confidence out of bounds")
+    if not (1 <= int(cfg.vector_max_documents) <= 10000): raise ValueError("vector_max_documents out of bounds")
+    if not (1 <= int(cfg.vector_max_elements) <= 1000000): raise ValueError("vector_max_elements out of bounds")
+    if not (100 <= int(cfg.vector_max_points) <= 100000000): raise ValueError("vector_max_points out of bounds")
+    if not (2 <= int(cfg.vector_curve_samples) <= 512): raise ValueError("vector_curve_samples out of bounds")
+    if not (0.0 < float(cfg.vector_verify_tolerance) <= 100.0): raise ValueError("vector_verify_tolerance out of bounds")
+    if not (0.0 <= float(cfg.vector_trace_tolerance) <= 1000.0): raise ValueError("vector_trace_tolerance out of bounds")
+    if not (0.0 < float(cfg.vector_default_advance) <= 10000.0): raise ValueError("vector_default_advance out of bounds")
     # SF-081: moving-image knobs fail closed at load.
     if not (0.0 <= float(cfg.moving_image_min_confidence) <= 1.0): raise ValueError("moving_image_min_confidence out of bounds")
     if not (1 <= int(cfg.moving_image_max_results) <= 10000): raise ValueError("moving_image_max_results out of bounds")

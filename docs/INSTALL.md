@@ -376,6 +376,16 @@ address is configuration only. The config keys the build accepts:
 - `physics_restitution`
 - `physics_friction`
 - `physics_veto_tolerance`
+- `vector_enabled`
+- `vector_require_proof`
+- `vector_min_confidence`
+- `vector_max_documents`
+- `vector_max_elements`
+- `vector_max_points`
+- `vector_curve_samples`
+- `vector_verify_tolerance`
+- `vector_trace_tolerance`
+- `vector_default_advance`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -651,6 +661,16 @@ The environment names the build accepts:
 - `SNOWFALL_UNICODE_ENABLED`
 - `SNOWFALL_UNICODE_MAX_TEXT_CHARS`
 - `SNOWFALL_UNICODE_REQUIRE_PROOF`
+- `SNOWFALL_VECTOR_CURVE_SAMPLES`
+- `SNOWFALL_VECTOR_DEFAULT_ADVANCE`
+- `SNOWFALL_VECTOR_ENABLED`
+- `SNOWFALL_VECTOR_MAX_DOCUMENTS`
+- `SNOWFALL_VECTOR_MAX_ELEMENTS`
+- `SNOWFALL_VECTOR_MAX_POINTS`
+- `SNOWFALL_VECTOR_MIN_CONFIDENCE`
+- `SNOWFALL_VECTOR_REQUIRE_PROOF`
+- `SNOWFALL_VECTOR_TRACE_TOLERANCE`
+- `SNOWFALL_VECTOR_VERIFY_TOLERANCE`
 - `SNOWFALL_VERIFY_POLL_S`
 - `SNOWFALL_VERIFY_QUIESCENCE_S`
 - `SNOWFALL_VERIFY_SETTLE_TIMEOUT_S`
