@@ -646,3 +646,18 @@ max_elements = 512
 enabled = true
 require_proof = true
 max_text_chars = 100000
+
+[aesthetic]
+# SF-079 design knowledge and the aesthetic faculty (C-210):
+# composition, colour, typography and spacing as working
+# knowledge; aesthetic assessment of screens/layouts/images
+# with reasons in the craft's vocabulary, applied in creative
+# work. Assessments are recorded as assessments, never as
+# measurements. The founder's taste is learned from labelled
+# examples as a governing profile - none is hardcoded.
+# Bounds fail closed at load.
+enabled = true
+require_proof = true
+min_confidence = 0.5
+max_findings = 64
+min_taste_examples = 3
