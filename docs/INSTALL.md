@@ -405,6 +405,12 @@ address is configuration only. The config keys the build accepts:
 - `mind_max_evidence`
 - `mind_hearsay_cap`
 - `mind_revision_step`
+- `metaphysics_enabled`
+- `metaphysics_require_proof`
+- `metaphysics_min_confidence`
+- `metaphysics_max_stances`
+- `metaphysics_max_journal`
+- `metaphysics_max_evidence`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -538,6 +544,12 @@ The environment names the build accepts:
 - `SNOWFALL_MCP_TLS_CERT`
 - `SNOWFALL_MCP_TLS_KEY`
 - `SNOWFALL_MCP_TOKEN`
+- `SNOWFALL_METAPHYSICS_ENABLED`
+- `SNOWFALL_METAPHYSICS_MAX_EVIDENCE`
+- `SNOWFALL_METAPHYSICS_MAX_JOURNAL`
+- `SNOWFALL_METAPHYSICS_MAX_STANCES`
+- `SNOWFALL_METAPHYSICS_MIN_CONFIDENCE`
+- `SNOWFALL_METAPHYSICS_REQUIRE_PROOF`
 - `SNOWFALL_MIND_ENABLED`
 - `SNOWFALL_MIND_HEARSAY_CAP`
 - `SNOWFALL_MIND_MAX_ATTRIBUTIONS`

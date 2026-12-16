@@ -364,6 +364,12 @@ class Config:
     mind_max_evidence: int = 32
     mind_hearsay_cap: float = 0.6
     mind_revision_step: float = 0.1
+    metaphysics_enabled: bool = True
+    metaphysics_require_proof: bool = True
+    metaphysics_min_confidence: float = 0.5
+    metaphysics_max_stances: int = 256
+    metaphysics_max_journal: int = 10000
+    metaphysics_max_evidence: int = 32
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -713,6 +719,12 @@ _ENV_MAP = {
     "SNOWFALL_MIND_MAX_EVIDENCE": ("mind_max_evidence", int),
     "SNOWFALL_MIND_HEARSAY_CAP": ("mind_hearsay_cap", float),
     "SNOWFALL_MIND_REVISION_STEP": ("mind_revision_step", float),
+    "SNOWFALL_METAPHYSICS_ENABLED": ("metaphysics_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_METAPHYSICS_REQUIRE_PROOF": ("metaphysics_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_METAPHYSICS_MIN_CONFIDENCE": ("metaphysics_min_confidence", float),
+    "SNOWFALL_METAPHYSICS_MAX_STANCES": ("metaphysics_max_stances", int),
+    "SNOWFALL_METAPHYSICS_MAX_JOURNAL": ("metaphysics_max_journal", int),
+    "SNOWFALL_METAPHYSICS_MAX_EVIDENCE": ("metaphysics_max_evidence", int),
 }
 
 def _from_file(path: Path) -> dict:
@@ -880,6 +892,10 @@ def _from_file(path: Path) -> dict:
         mmap2 = {"enabled": "mind_enabled", "require_proof": "mind_require_proof", "min_confidence": "mind_min_confidence", "max_persons": "mind_max_persons", "max_attributions": "mind_max_attributions", "max_journal": "mind_max_journal", "max_evidence": "mind_max_evidence", "hearsay_cap": "mind_hearsay_cap", "revision_step": "mind_revision_step"}
         for k, v in raw["mind"].items():
             if k in mmap2: out[mmap2[k]] = v
+    if isinstance(raw.get("metaphysics"), dict):
+        metamap = {"enabled": "metaphysics_enabled", "require_proof": "metaphysics_require_proof", "min_confidence": "metaphysics_min_confidence", "max_stances": "metaphysics_max_stances", "max_journal": "metaphysics_max_journal", "max_evidence": "metaphysics_max_evidence"}
+        for k, v in raw["metaphysics"].items():
+            if k in metamap: out[metamap[k]] = v
     if isinstance(raw.get("paths"), dict):
         pmap = {"enabled": "paths_enabled", "require_proof": "paths_require_proof", "min_confidence": "paths_min_confidence", "max_paths": "paths_max_paths", "max_waypoints": "paths_max_waypoints", "divergence_distance": "paths_divergence_distance", "rejoin_distance": "paths_rejoin_distance", "turn_penalty": "paths_turn_penalty"}
         for k, v in raw["paths"].items():
@@ -1116,6 +1132,11 @@ def load_config(path: Path | None = None) -> Config:
     if not (1 <= int(cfg.mind_max_evidence) <= 1000): raise ValueError("mind_max_evidence out of bounds")
     if not (0.0 < float(cfg.mind_hearsay_cap) <= 1.0): raise ValueError("mind_hearsay_cap out of bounds")
     if not (0.0 < float(cfg.mind_revision_step) <= 0.5): raise ValueError("mind_revision_step out of bounds")
+    # SF-091: metaphysical-mind knobs fail closed at load.
+    if not (0.0 <= float(cfg.metaphysics_min_confidence) <= 1.0): raise ValueError("metaphysics_min_confidence out of bounds")
+    if not (1 <= int(cfg.metaphysics_max_stances) <= 100000): raise ValueError("metaphysics_max_stances out of bounds")
+    if not (1 <= int(cfg.metaphysics_max_journal) <= 10000000): raise ValueError("metaphysics_max_journal out of bounds")
+    if not (1 <= int(cfg.metaphysics_max_evidence) <= 1000): raise ValueError("metaphysics_max_evidence out of bounds")
     # SF-081: moving-image knobs fail closed at load.
     if not (0.0 <= float(cfg.moving_image_min_confidence) <= 1.0): raise ValueError("moving_image_min_confidence out of bounds")
     if not (1 <= int(cfg.moving_image_max_results) <= 10000): raise ValueError("moving_image_max_results out of bounds")

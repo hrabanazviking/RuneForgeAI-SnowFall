@@ -819,3 +819,16 @@ max_journal = 10000
 max_evidence = 32
 hearsay_cap = 0.6
 revision_step = 0.1
+
+[metaphysics]
+# SF-091 metaphysical theory of mind (C-222): the frameworks of
+# what a mind is - the philosophy-of-mind canon and the Norse
+# many-parted person - held as reasoned knowledge, never as
+# settled. A working stance is a journaled choice. Bounds fail
+# closed.
+enabled = true
+require_proof = true
+min_confidence = 0.5
+max_stances = 256
+max_journal = 10000
+max_evidence = 32
