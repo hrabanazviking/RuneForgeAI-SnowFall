@@ -144,6 +144,12 @@ class Config:
     visual_provider: str = ""
     visual_endpoint: str = ""
     visual_contrast: int = 40
+    spatial_enabled: bool = True
+    spatial_store_location: str = ""
+    spatial_max_regions: int = 512
+    spatial_miss_tolerance: int = 2
+    spatial_move_threshold_px: int = 1
+    spatial_history_per_region: int = 8
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -273,6 +279,12 @@ _ENV_MAP = {
     "SNOWFALL_VISUAL_PROVIDER": ("visual_provider", str),
     "SNOWFALL_VISUAL_ENDPOINT": ("visual_endpoint", str),
     "SNOWFALL_VISUAL_CONTRAST": ("visual_contrast", int),
+    "SNOWFALL_SPATIAL_ENABLED": ("spatial_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_SPATIAL_STORE_LOCATION": ("spatial_store_location", str),
+    "SNOWFALL_SPATIAL_MAX_REGIONS": ("spatial_max_regions", int),
+    "SNOWFALL_SPATIAL_MISS_TOLERANCE": ("spatial_miss_tolerance", int),
+    "SNOWFALL_SPATIAL_MOVE_THRESHOLD_PX": ("spatial_move_threshold_px", int),
+    "SNOWFALL_SPATIAL_HISTORY_PER_REGION": ("spatial_history_per_region", int),
 }
 
 def _from_file(path: Path) -> dict:
@@ -313,6 +325,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["visual"].items():
             if k in vismap:
                 out[vismap[k]] = v
+    # SF-057: [spatial] section has its own key space.
+    if isinstance(raw.get("spatial"), dict):
+        spmap = {"enabled": "spatial_enabled", "store_location": "spatial_store_location", "max_regions": "spatial_max_regions", "miss_tolerance": "spatial_miss_tolerance", "move_threshold_px": "spatial_move_threshold_px", "history_per_region": "spatial_history_per_region"}
+        for k, v in raw["spatial"].items():
+            if k in spmap:
+                out[spmap[k]] = v
     if isinstance(raw.get("ocr"), dict):
         ocrmap = {"enabled": "ocr_enabled", "tesseract_binary": "ocr_tesseract_binary", "languages": "ocr_languages", "min_confidence": "ocr_min_confidence", "coverage_threshold": "ocr_coverage_threshold", "timeout_s": "ocr_timeout_s", "vision_provider": "ocr_vision_provider", "vision_endpoint": "ocr_vision_endpoint"}
         for k, v in raw["ocr"].items():
@@ -380,6 +398,11 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 <= float(cfg.visual_coverage_threshold) <= 1.0): raise ValueError("visual_coverage_threshold out of bounds")
     if not (0.1 <= float(cfg.visual_timeout_s) <= 300.0): raise ValueError("visual_timeout_s out of bounds")
     if not (8 <= int(cfg.visual_contrast) <= 200): raise ValueError("visual_contrast out of bounds")
+    # SF-057: spatial knobs fail closed at load.
+    if not (1 <= int(cfg.spatial_max_regions) <= 100000): raise ValueError("spatial_max_regions out of bounds")
+    if not (0 <= int(cfg.spatial_miss_tolerance) <= 1000): raise ValueError("spatial_miss_tolerance out of bounds")
+    if not (0 <= int(cfg.spatial_move_threshold_px) <= 10000): raise ValueError("spatial_move_threshold_px out of bounds")
+    if not (1 <= int(cfg.spatial_history_per_region) <= 128): raise ValueError("spatial_history_per_region out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production

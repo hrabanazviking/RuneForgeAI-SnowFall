@@ -363,3 +363,13 @@ contrast = 40
 # Vision leg: provider + endpoint come ONLY from here or SNOWFALL_VISUAL_*; empty = leg unavailable.
 provider = ""
 endpoint = ""
+
+[spatial]
+# SF-057 spatial model (C-188): persistent layout graph + region memory.
+# store_location empty = in-memory only; a path enables cross-session memory (config/env only).
+enabled = true
+store_location = ""
+max_regions = 512
+miss_tolerance = 2
+move_threshold_px = 1
+history_per_region = 8
