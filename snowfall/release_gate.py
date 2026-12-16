@@ -58,6 +58,21 @@ REPRO_TOLERANCE = 0.02            # headline success-rate tolerance (absolute)
 PROFILE_NAME = "reference"
 CONTAINERS_USED = False
 
+# Standing corrections to already-shipped release notes. Rendered
+# unconditionally by generate_release_notes(): a register edit alone
+# does not reach anyone who read the shipped notes, so the correction
+# ships in the notes themselves, in every set generated from now on.
+CORRECTIONS = [
+    {"heading": "C-077 was not built in v1.0.0 (tracked as register row C-185)",
+     "body": ("The v1.0.0 release notes stated that claim C-077 was built. "
+              "Gemini's post-release audit of the SF-049 fix wave (commit b24cc8c) "
+              "showed that grading false: C-077 has reverted to red and C-041 to "
+              "designed. The remedy is the post-SF-049 audit-fix wave. The frozen "
+              "v1.0.0 notes are not regenerated and keep the original statement as "
+              "history; this correction is the standing record against them. "
+              "Register row C-185 tracks this correction.")},
+]
+
 def reference_profile():
     """The reference profile the baselines are frozen against:
     shipped Config defaults + the SF-039 bench screen, named."""
@@ -163,12 +178,19 @@ def generate_release_notes(report):
                   f"Measured: {json.dumps(c['measured'], sort_keys=True)}",
                   f"Evidence: {c['evidence_file']}",
                   "This miss is named, not footnoted. The release may ship with it only by Volmarr's explicit word; the miss stays named.", ""]
+    lines += ["", "## Corrections", ""]
+    if not CORRECTIONS:
+        lines.append("None.")
+    for entry in CORRECTIONS:
+        lines += [f"### CORRECTION: {entry['heading']}", "", entry["body"], ""]
     down = [c for c in report["criteria"] if c["status"] == "downgraded"]
     lines += ["", "## Downgraded baselines", ""]
     if not down: lines.append("None.")
     for c in down:
         lines += [f"### DOWNGRADED: {c['name']}", "", c["measured"]["reason"],
                   f"Evidence: {c['evidence_file']}", ""]
+    lines += ["", "## Known limitations", "",
+              "As shipped in v1.0.0, the non-local endpoint refusal test could not distinguish a refusal from an unreachable endpoint: its empty connection log proved no listener was present, not that a connection was refused, and the listening-double amendment was owed. The amendment (a non-loopback, actively listening endpoint asserting zero received connections) landed in the post-SF-049 audit-fix wave; the v1.0.0 notes keep the original limitation as history.", ""]
     lines += ["", "## Failures and traces", "",
               "All bench attempts - failures and traces alongside passes - are published in the bench evidence file; nothing is trimmed to the best run.",
               "", report["honest_note"], ""]

@@ -99,6 +99,14 @@ class VRSession:
             return False, "no SteamVR install found (vr surface absent)"
         return True, f"SteamVR at {self.steamvr_home}, profile {self.profile.key}"
 
+    def wearing_line(self):
+        """SF-053: the posture line naming the worn headset, present
+        exactly when this session is live (vrserver process held and
+        session started); otherwise None."""
+        from snowfall.vr.gate_profile import wearing_line as _wearing_line
+        live = self._process is not None and self.info is not None
+        return _wearing_line(self.profile, live=live)
+
     # -- install ------------------------------------------------------
     def install(self):
         usable, reason = self.available()

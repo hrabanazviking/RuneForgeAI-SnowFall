@@ -244,6 +244,18 @@ perception_telemetry_hz = 10.0
 perception_frame_budget_ms = 0.0
 # Bounded frame-metadata / pose-sample ring size.
 perception_metadata_ring = 240
+# SF-052: VR actuation (pose/button injection via the ten-gate lane).
+# Env: SNOWFALL_VR_ACTUATION_ENABLED / _STOP_BUDGET_MS / _FRESHNESS_WINDOW_MS.
+actuation_enabled = false
+# Stop budget: chord -> frozen pose + released controllers ceiling (ms),
+# fixed here BEFORE measurement (SPEC 5.4 chord class).
+actuation_stop_budget_ms = 100.0
+# Command freshness window (ms); 0 = no age window.
+actuation_freshness_window_ms = 0.0
+# SF-053: a game-flavoured VR session runs under the Game profile
+# fast lane (exits and confirm-class actions still go to the Gate).
+# Env: SNOWFALL_VR_GAME_FLAVOURED.
+game_flavoured = false
 # SF-051 frame tap: Unix socket the driver forwards captured eye
 # frames on; "" = derived beside the control socket.
 # Env: SNOWFALL_VR_FRAME_SOCKET / _FRAME_MAX_EDGE / _FRAME_RATE_HZ.

@@ -56,6 +56,7 @@ class SF018(unittest.TestCase):
         self.assertFalse(any(e["kind"] == "executed" for e in a.events))
         bad = ctl.resume(explicit_user=False, fresh_frame={"seq": 9}, capability_spot_check=lambda: True); self.assertFalse(bad["resumed"])
         ok = ctl.resume(explicit_user=True, source="interface", fresh_frame={"seq": 9}, capability_spot_check=lambda: {"capture": True, "input": True}); self.assertTrue(ok["resumed"])
+        machine.transition(State.LIVE, "enter live after resume")
         res3 = ctl.submit_message({"cmd_id": "post-1", "verb": "type", "text": "y", "stop_epoch": ctl.stop_epoch}); self.assertTrue(res3["executed"])
     def test_pause_resume_discards_queue_and_requires_fresh(self):
         ctl, machine, _ = make_controller(); a = ctl.actuator; a.start_session_surfaces()
@@ -79,13 +80,14 @@ class SF018(unittest.TestCase):
         ctl.pause(pause_kind="fault"); self.assertEqual(machine.state, State.PAUSED_FAULT)
         ctl.pause(pause_kind="user"); self.assertEqual(machine.state, State.PAUSED_FAULT)
         ctl.pause(pause_kind="takeover"); self.assertEqual(machine.state, State.PAUSED_TAKEOVER)
-        ctl.pause(pause_kind="safety"); self.assertEqual(machine.state, State.PAUSED_TAKEOVER)
+        ctl.pause(pause_kind="safety"); self.assertEqual(machine.state, State.PAUSED_SAFETY)
     def test_pause_lattice_fault_first(self):
         ctl, machine, _ = make_controller("fault_first")
         ctl.pause(pause_kind="takeover"); self.assertEqual(machine.state, State.PAUSED_TAKEOVER)
         ctl.pause(pause_kind="fault"); self.assertEqual(machine.state, State.PAUSED_FAULT)
         ctl.pause(pause_kind="takeover"); self.assertEqual(machine.state, State.PAUSED_FAULT)
-        self.assertEqual(pause_lattice("fault_first")[State.PAUSED_FAULT], 4)
+        self.assertEqual(pause_lattice("fault_first")[State.PAUSED_FAULT], 3)
+        self.assertEqual(pause_lattice("fault_first")[State.PAUSED_SAFETY], 4)
     def test_pause_order_config_only(self):
         self.assertEqual(load_config().pause_order, "takeover_first")
         os.environ["SNOWFALL_PAUSE_ORDER"] = "fault_first"

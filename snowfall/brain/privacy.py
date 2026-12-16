@@ -179,15 +179,19 @@ class SessionPosture:
     the same registry + account machinery as the document, over the
     session's live config, so view and document cannot disagree."""
 
-    def __init__(self, config, registry=None):
+    def __init__(self, config, registry=None, vr_wearing_line=None):
         self.account = build_account(config, registry=registry)
+        self.vr_wearing_line = vr_wearing_line
 
     @classmethod
-    def from_session(cls, session):
+    def from_session(cls, session, vr_session=None):
         cfg = getattr(session, "config", None)
         if cfg is None:
             raise ValueError("session carries no config to read posture from")
-        return cls(cfg)
+        line = None
+        if vr_session is not None:
+            line = vr_session.wearing_line()
+        return cls(cfg, vr_wearing_line=line)
 
     def to_dict(self):
         return dict(self.account)
@@ -205,4 +209,6 @@ class SessionPosture:
                            f"receives {', '.join(p['receives'])}")
             else:
                 out.append(f"  {p['name']}: not configured")
+        if self.vr_wearing_line:
+            out.append(self.vr_wearing_line)
         return "\n".join(out)

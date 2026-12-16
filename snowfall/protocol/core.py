@@ -39,6 +39,7 @@ from enum import Enum
 from pathlib import Path
 
 PROTOCOL_VERSION = 1
+from snowfall.protocol.requirements import requirements_rev as _requirements_rev
 
 def path_for_version(version: int = PROTOCOL_VERSION) -> str:
     return f"/v{version}/session"
@@ -251,11 +252,12 @@ class SessionPeer:
     """One protocol end (brain or client). Both ends use this same class,
     the same codec, and the same StateMachine, so their journals walk the
     identical state sequence. Actuation gate: commands are accepted only
-    in READY or LIVE; anything earlier is refused and logged, in order."""
+    in LIVE only; anything earlier is refused and logged, in order."""
     def __init__(self, role: str, config=None, journal: Journal | None = None, session_id: str = ""):
         self.role = role; self.journal = journal or Journal()
         self.pause_order = getattr(config, "pause_order", DEFAULT_PAUSE_ORDER) if config else DEFAULT_PAUSE_ORDER
         self.machine = StateMachine(self.journal, pause_order=self.pause_order)
+        self.journal.log("session_start", f"predicate_requirements_rev={_requirements_rev(getattr(config, 'predicate_requirements', None) if config else None)}", self.machine.state.value)
         self.prev_session_summary = None
         self.session_id = session_id or ("sess_" + uuid.uuid4().hex[:12])
         self._send_seq = 0; self._tracker = SeqTracker()

@@ -47,18 +47,18 @@ vr::EVRInitError ControllerDriver::Activate( uint32_t objectId )
     {
         vr::VRInputComponentHandle_t handle = vr::k_ulInvalidInputComponentHandle;
         if ( vr::VRDriverInput()->CreateBooleanComponent( container, path, &handle ) == vr::VRInputError_None )
-            m_components.push_back( handle );
+            { m_components.push_back( handle ); m_boolComponents[ path ] = handle; }
     }
     vr::VRInputComponentHandle_t trigger = vr::k_ulInvalidInputComponentHandle;
     if ( vr::VRDriverInput()->CreateScalarComponent( container, "/input/trigger/value", &trigger,
                                                       vr::VRScalarType_Absolute, vr::VRScalarUnits_NormalizedOneSided ) == vr::VRInputError_None )
-        m_components.push_back( trigger );
+        { m_components.push_back( trigger ); m_scalarComponents[ "/input/trigger/value" ] = trigger; }
     for ( const char *axis : { "/input/thumbstick/x", "/input/thumbstick/y" } )
     {
         vr::VRInputComponentHandle_t stick = vr::k_ulInvalidInputComponentHandle;
         if ( vr::VRDriverInput()->CreateScalarComponent( container, axis, &stick,
                                                           vr::VRScalarType_Absolute, vr::VRScalarUnits_NormalizedTwoSided ) == vr::VRInputError_None )
-            m_components.push_back( stick );
+            { m_components.push_back( stick ); m_scalarComponents[ axis ] = stick; }
     }
     vr::VRInputComponentHandle_t haptic = vr::k_ulInvalidInputComponentHandle;
     if ( vr::VRDriverInput()->CreateHapticComponent( container, "/output/haptic", &haptic ) == vr::VRInputError_None )
@@ -69,7 +69,30 @@ vr::EVRInitError ControllerDriver::Activate( uint32_t objectId )
 void ControllerDriver::Deactivate()
 {
     m_objectId = vr::k_unTrackedDeviceIndexInvalid;
-    m_components.clear();
+    m_components.clear(); m_boolComponents.clear(); m_scalarComponents.clear();
+    m_lastBools.clear(); m_lastScalars.clear();
+}
+
+void ControllerDriver::PushInputs()
+{
+    if ( m_objectId == vr::k_unTrackedDeviceIndexInvalid ) return;
+    InputState state = m_channel.GetInput( ChannelName() );
+    for ( auto &kv : state.bools )
+    {
+        auto it = m_boolComponents.find( kv.first ); if ( it == m_boolComponents.end() ) continue;
+        auto last = m_lastBools.find( kv.first );
+        if ( last != m_lastBools.end() && last->second == kv.second ) continue;
+        vr::VRDriverInput()->UpdateBooleanComponent( it->second, kv.second, 0.0 );
+        m_lastBools[ kv.first ] = kv.second;
+    }
+    for ( auto &kv : state.scalars )
+    {
+        auto it = m_scalarComponents.find( kv.first ); if ( it == m_scalarComponents.end() ) continue;
+        auto last = m_lastScalars.find( kv.first );
+        if ( last != m_lastScalars.end() && last->second == kv.second ) continue;
+        vr::VRDriverInput()->UpdateScalarComponent( it->second, static_cast<float>( kv.second ), 0.0 );
+        m_lastScalars[ kv.first ] = kv.second;
+    }
 }
 
 void ControllerDriver::EnterStandby() {}

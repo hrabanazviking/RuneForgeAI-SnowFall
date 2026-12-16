@@ -57,6 +57,7 @@ void Provider::RunFrame()
         {
             vr::DriverPose_t pose = controller->GetPose();
             vr::VRServerDriverHost()->TrackedDevicePoseUpdated( controller->ObjectId(), pose, sizeof( vr::DriverPose_t ) );
+            controller->PushInputs(); // SF-052: driven inputs ride the same frame
         }
     }
 }

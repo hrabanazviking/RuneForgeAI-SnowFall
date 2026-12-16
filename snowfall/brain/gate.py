@@ -51,6 +51,7 @@ from __future__ import annotations
 import hashlib, json, time, urllib.error, urllib.request
 from dataclasses import dataclass, field
 from snowfall.brain.rulebook import CLASS_RANK as _RB_RANK, Rulebook, RulebookSettings, classify_action as _rb_classify
+from snowfall.protocol.requirements import decide as _req_decide, requirements_rev as _req_rev, validate_predicate_requirements as _req_validate
 
 VERDICTS = ("allow", "confirm", "deny", "escalate")
 CLASSES = ("observe", "navigate", "type", "send", "delete", "purchase", "credentials")
@@ -99,7 +100,7 @@ class Proposal:
     command_id: str; verb: str; task_id: str = ""; session_id: str = ""
     source: str = "planner"; target: object = None; payload: dict = field(default_factory=dict)
     class_hint: str = ""; frame_seq: object = None; geometry_version: object = None
-    speculative: bool = False
+    speculative: bool = False; predicate_results: dict = field(default_factory=dict)
     intent_verb: str = ""; intent_payload: dict = field(default_factory=dict); target_window_identified: bool = True
     @property
     def final_class(self): return final_class_for(self.verb, self.payload, self.class_hint)
@@ -183,6 +184,12 @@ class Gatekeeper:
         self.client = client if client is not None else HugrGateClient.from_config(config)
         self.config = config
         self.journal = journal
+        # Audit-fix wave, defect 2: lock the session predicate-requirements
+        # table at construction and journal its revision (mirrors the
+        # StateMachine pause_order journaling). Config-less keepers keep
+        # the layer inactive (None) - no silent table substitution.
+        self.predicate_requirements = _req_validate(getattr(config, "predicate_requirements", None)) if config is not None else None
+        if self.predicate_requirements is not None: self._log("session_start", f"predicate_requirements_rev={_req_rev(self.predicate_requirements)}")
         self.health_ok = health_ok
         if confirm_expiry_s is None and config is not None: confirm_expiry_s = getattr(config, "gate_confirm_expiry_s", 60.0)
         self.confirm_expiry_s = float(confirm_expiry_s) if confirm_expiry_s else 60.0
@@ -235,6 +242,14 @@ class Gatekeeper:
     # -- judging --
     def propose(self, proposal) -> GateDecision:
         rb_dec = self.rulebook.evaluate(proposal.verb, proposal.payload, intent_verb=(proposal.intent_verb or None), intent_payload=(proposal.intent_payload or None), class_hint=proposal.class_hint, target_window_identified=getattr(proposal, "target_window_identified", True))
+        if self.predicate_requirements is not None:
+            req = _req_decide(rb_dec.final_class, proposal.predicate_results, self.predicate_requirements)
+            if req["refused"]:
+                self._log("predicate_requirements_refusal", f"cmd_id={proposal.command_id} reason={req['reason']}")
+                dec = GateDecision("denied", proposal, None, req["reason"], rb_dec.final_class)
+                self._ledger({"command_id": proposal.command_id, "verdict": "deny", "reason": req["reason"], "final_class": rb_dec.final_class, "outcome": "denied_predicate_requirements", "source": proposal.source})
+                self.verdict_cache[proposal.command_id] = dec
+                return dec
         if rb_dec.hard_refusal:
             shown = rb_dec.announcements[0][0] if rb_dec.announcements else rb_dec.reason
             self.announcements.append({"command_id": proposal.command_id, "displayed": shown, "spoken": shown, "reason": rb_dec.reason})

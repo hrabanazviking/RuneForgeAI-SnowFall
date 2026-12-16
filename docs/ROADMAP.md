@@ -1173,3 +1173,76 @@ headsets, Meta Quest 3 (PCVR) first. Full design: docs/VR-DESIGN.md.
   modes binding.
 - **SF-054 — VR proof.** A SteamVR sample application driven end-to-end;
   SF-Bench VR family; claims graded. Real VR worlds are a separate commission.
+
+## Wave 10 — Learning, Practice, and Deeper Awareness (SF-055..SF-062)
+
+Design: docs/LEARNING-DESIGN.md (commissioned by Volmarr 2026-12-15 evening). Build order follows Wave 9; desktop slices carry no VR dependency.
+
+- **SF-055 — Text awareness.** OCR over captured frames enters the perception model as elements with text, bounds and language tags; foreign scripts included; coverage measured per language against known-text fixtures (unmeasured = UNKNOWN). Local OCR leg + vision-provider leg, cross-checked where both exist. Claims: C-186.
+- **SF-056 — Icon and visual element awareness.** Visual detection of icons, buttons, menus, fields on tree-blind surfaces; class + confidence under the four-state discipline; fusion with the tree as two witnesses (agreement compounds, disagreement journaled); targeting only via fingerprint discipline. Claims: C-187.
+- **SF-057 — The spatial model.** Persistent layout graph (bounds, containment, relations), region memory across frames and sessions, change computed against the model; VR pose-space extension hook for SF-051's space. Claims: C-188.
+- **SF-058 — Workflow learning.** Trace capture (steps, preconditions, fingerprint targets, outcomes) -> generalisation (parameterised variables, invariant spine) -> the workflow library: provenance, living summary, success/failure history, retrieval by task similarity; revision and demotion by evidence. Claims: C-189.
+- **SF-059 — Practice mode.** Learned workflows rehearsed in Dry-run containment (fixture rig + contained real apps), scored per run (completion, step accuracy, targeting accuracy, time); promotion gate to trusted standing requires named rehearsal evidence including one changed-conditions run. Claims: C-190.
+- **SF-060 — Motor patterns.** A library of named, parameterised movement/manipulation patterns defined by timing shape; locomotion distinct from articulation; practiced under SF-059; graded by outcome against Game-profile budgets. Claims: C-191.
+- **SF-061 — Speed and accuracy.** Baseline ledger first (perception latency, targeting hit-rate, SF-Bench success/step counts on the current tree); improvements aimed at measured bottlenecks; every claimed gain a re-measured delta on the same battery. Claims: C-192.
+- **SF-062 — Workflow packs + Wave 10 gate.** Office pack and gaming pack shipped as data, every workflow carrying its practice record; materially changed targets return workflows to candidate standing. Wave gate grades C-186..C-193. Claims: C-193.
+
+### Wave 10 addendum — Hands (commissioned 2026-12-15, later the same evening)
+
+- **SF-063 — Clipboard mastery.** Multi-format clipboard read/write (text, HTML, image, file lists); round-trip verification (set, read back, compare) before any paste is trusted; contents as provenance-carrying untrusted data; credential pastes judged as the credentials class; history perceived (Klipper under the KDE pack), never silently used; the sentinel discipline stands. Claims: C-194.
+- **SF-064 — Keyboard fluency.** Chords and sequences with correct timing; per-application shortcut discovery from exposed binding maps; keyboard-only navigation of menus, dialogs, desktops; focus proven before action; foreign-text composition (dead keys, compose sequences, input methods). Claims: C-195.
+- **SF-065 — Terminal mastery.** The command/prompt/output loop as a perception-action discipline; exit codes as verdicts; long processes awaited on real signals; TUI navigation by text grid; terminal tasks proven by their own output and exit status. Claims: C-196.
+
+### Wave 10 addendum II — Hands, deeper (commissioned 2026-12-15, same evening)
+
+- **SF-066 — WASD and directional mastery.** Sustained holds with proven releases (stuck key = named defect class), diagonal composition as one intention, tap-versus-hold discipline, genre movement shapes, per-game binding discovery; graded by the path travelled. Claims: C-197.
+- **SF-067 — Virtual game controllers.** Software-only virtual gamepads presented as real devices (graded sticks, analogue triggers, D-pad, profiled layouts as data - Xbox-style, PlayStation-style, generic), physical controllers triggered virtually through the same lane; Game-profile fast lane; kill switch centres/releases, proven by readback. Claims: C-198.
+- **SF-068 — Mouse mastery.** Plausible trajectories with acceleration and settling, precision landing graded by first-touch hit rate, deliberate hover, drag paths that hold their object, honesty across DPI/acceleration/mixed scaling; speed only against SF-061 baselines. Claims: C-199.
+- **SF-069 — Mouse buttons and wheel.** Left/right/middle/side buttons as individual skills, click timing (single/double/triple as distinct intentions), chords, click-during-drag, wheel in discrete ticks and smooth scroll plus horizontal; graded by produced movement. Claims: C-200.
+
+### Wave 10 addendum III — Overlays, combinations, and the Atlas (commissioned 2026-12-15, same evening)
+
+- **SF-070 — Overlay fluency.** Overlays (Steam, Discord, GPU, recording, SnowFall's own) perceived as their own surfaces: presence, input focus, stacking order; opened/navigated/dismissed deliberately; overlay chrome never mistaken for the application; a mid-action overlay is a perception event (pause the intention, address the overlay, return). Claims: C-201.
+- **SF-071 — Combination and escape mastery.** Combination semantics on SF-064's fluency: escape as the layered universal unwind, each press's effect known before pressing (double-Esc stop stands as house law); per-program combination catalogs discovered and recorded in the Atlas, never guessed where an entry exists. Claims: C-202.
+- **SF-072 — The Atlas.** SnowFall's own knowledge database of games and programs: genre/kind, bindings, menu structures, movement patterns, overlay behaviour, workflows, quirks. Steam first - the founder's installed library seeds it, public Steam knowledge widens it; every entry carries provenance and confidence; stale entries marked when updates overtake them. Claims: C-203.
+- **SF-073 — The learning Atlas.** Every session writes back: bindings confirmed/corrected, menus mapped, patterns observed, and new flows generalised, practised (SF-059) and shelved beside their program. Learned entries are claims with evidence; cross-program assumptions are never silent. Claims: C-204.
+
+### Wave 10 addendum IV — Kista, challenges, and the human grain (commissioned 2026-12-15, same evening)
+
+- **SF-074 — Kista integration.** Kista is the single store for passwords and needed data; SnowFall is a client. Retrieval by target identity (browser/app/field, field-identity predicate), Gate-judged under the credentials class, injected via the injection lane; the secret never touches journal, perception packets, workflow traces, or the Atlas. Address in config only. Claims: C-205.
+- **SF-075 — Challenges and puzzles.** A solving faculty for captchas and kin: classify the kind (image selection, distorted text, slider, checkbox, logic/pattern), solve with the house eyes and hands (C-186/C-187/C-199), journal attempts, grade by the door opening; per-kind solve rates kept in the Atlas; attestation-demanding challenges escalate to the human, never faked. Claims: C-206.
+- **SF-076 — The human grain.** A seeded, bounded variation engine over trajectories and workflow timing (curvature, speed profile, micro-corrections, dwell, typing rhythm, scroll settle), its seed journaled; natural motion for software tuned to human rhythms, identity honesty untouched. Claims: C-207.
+
+### Wave 10 addendum V — Unicode, and the seeing eye (commissioned 2026-12-15, same evening)
+
+- **SF-077 — Full Unicode.** All planes and blocks in perception and production: emoji grammar (ZWJ, modifiers, flags, keycaps), combining marks, RTL, CJK, symbols read as meaning; written via codepoint/compose/input methods; per-block round-trip proof, gaps named in the Atlas, no silent mojibake. Claims: C-208.
+- **SF-078 — Visual and UI knowledge.** Iconography semantics, platform design languages (Material, Fluent, Apple, KDE, GNOME, web patterns), layout archetypes as Atlas knowledge feeding perception and navigation; an unfamiliar app is read through its design language first. Claims: C-209.
+- **SF-079 — Design knowledge and the aesthetic faculty.** Composition, colour, typography, spacing as working knowledge; aesthetic assessment of screens/layouts/images with reasons in the craft's vocabulary, applied in creative work; assessments recorded as assessments; the founder's taste learned as a governing profile. Claims: C-210.
+
+### Wave 10 addendum VI — Colour, art, and the moving image (commissioned 2026-12-15, same evening)
+
+- **SF-080 — Colour and art theory, visual art knowledge.** The deep library under SF-079: colour theory whole (harmonies, interaction, culture, contrast as craft), art theory (composition, perspective, light and shadow, visual narrative), visual art knowledge across media and movements - perception recognises how an image was made and in what tradition. Claims: C-211.
+- **SF-081 — The moving image.** Video editing grammar, video making (shots, framing, coverage), the classic animation principles as practical keyframe knowledge, cartooning workflows (frame-by-frame, onion skinning, cycles), stop-motion discipline (incremental movement, capture hygiene, light consistency) - aimed at the creative applications SnowFall drives. Claims: C-212.
+- **SF-082 — Creative production flows.** A creative pack for the workflow library: edit a video end to end, animate a short sequence, run a stop-motion capture session - practised under SF-059, reviewed by the aesthetic faculty (SF-079), and proven by the exported artefact (exists, plays, carries the intended duration and streams). Claims: C-213.
+
+### Wave 10 addendum VII — Shape, motion, path, depth, and physics (commissioned 2026-12-15, same evening)
+
+- **SF-083 — Shapes awareness.** Geometry as a perception primitive: named kinds (circles, polygons, curves, silhouettes and parts) recognised by structure; feeds targeting, icon semantics (SF-078), and drawing (SF-081). Claims: C-214.
+- **SF-084 — Movement awareness and prediction.** Objects tracked with identity held; velocity/acceleration estimated; trajectories predicted with stated confidence and measured error; interception graded by hit rate. Claims: C-215.
+- **SF-085 — Path understanding.** Paths as first-class things (shape, cost, branches, blockages): followed, rejoined after divergence, re-planned, recorded into the Atlas. Claims: C-216.
+- **SF-086 — 3D understanding.** Objects as volumes (faces, orientation, occlusion), scenes in three axes; serves flat-screen 3D and VR (Wave 9); graded in 3D terms, never flattened. Claims: C-217.
+- **SF-087 — Physics.** A working physics engine + knowledge (gravity, projectiles, momentum, collision, friction, bounce) grounding SF-084's predictions with assumptions stated openly; physics vetoes implausible perception. Claims: C-218.
+
+### Wave 10 addendum VIII — Vector graphics (commissioned 2026-12-15, same evening)
+
+- **SF-088 — Vector graphics.** Dual awareness: visual (paths, nodes, Beziers, strokes, fills, gradients, path operations through SF-083's shapes) and structural (a vector file - SVG above all - read as the exact geometry it describes, as data). Skills: creating/editing in vector editors (node editing, path operations, tracing, type on a path); structural edits verified structurally, visual results verified visually. Claims: C-219.
+
+### Wave 10 addendum IX — Every picture, and minds (commissioned 2026-12-15, same evening)
+
+- **SF-089 — Every picture format.** PNG, JPEG, animated GIF, WebP, AVIF, HEIF/HEIC, JPEG XL, TIFF, BMP, ICO, TGA, EXR/HDR beside SVG: read, rendered, converted, produced, real properties known (alpha, animation, depth, metadata); per-format round-trip proof; failures named as gaps. Support means able, not default. Claims: C-220.
+- **SF-090 — Theory of mind.** Models of what others believe, intend, and expect - false beliefs included - for the founder, collaborators, players, and dialogs; every model journaled as inference, revised on evidence, never reported as knowledge of an inner state. Claims: C-221.
+- **SF-091 — Metaphysical theory of mind.** The frameworks of what a mind is: the philosophy-of-mind canon and the Norse many-parted person (hugr, muninn, ond, hamr, fylgja), held as reasoned knowledge including SnowFall's own place among them; frameworks claimed as knowledge, never as settled. Claims: C-222.
+
+### Wave 10 addendum X — The remembered body (commissioned 2026-12-15, same evening)
+
+- **SF-092 — The movement and action journal.** The SF-008 journal deepened into a consulted faculty: every movement and action logged with spatial/temporal context and outcome, and actively recalled before acting - the substrate under workflow traces (SF-058), motor refinement (SF-060), and the steady self (SF-091). A claimed memory must match the journal; the journal governs any difference. Claims: C-225.
