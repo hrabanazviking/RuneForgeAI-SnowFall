@@ -9,8 +9,10 @@ from snowfall.vr.profiles import (DEFAULT_PROFILES, HeadsetProfile,
                                   get_profile, load_profiles)
 from snowfall.vr.perception import (EyeFrameSource, SyntheticStereoSource,
                                     VRPerception)
+from snowfall.vr.actuation import VRActuator, VRStopReport, expand_vr_actions
 from snowfall.vr.session import VRSession, VRSessionError
 
 __all__ = ["DEFAULT_PROFILES", "EyeFrameSource", "HeadsetProfile",
-           "SyntheticStereoSource", "VRPerception", "VRSession",
-           "VRSessionError", "get_profile", "load_profiles"]
+           "SyntheticStereoSource", "VRActuator", "VRPerception", "VRSession",
+           "VRSessionError", "VRStopReport", "expand_vr_actions",
+           "get_profile", "load_profiles"]

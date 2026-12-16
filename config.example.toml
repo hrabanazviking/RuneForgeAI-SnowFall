@@ -244,6 +244,14 @@ perception_telemetry_hz = 10.0
 perception_frame_budget_ms = 0.0
 # Bounded frame-metadata / pose-sample ring size.
 perception_metadata_ring = 240
+# SF-052: VR actuation (pose/button injection via the ten-gate lane).
+# Env: SNOWFALL_VR_ACTUATION_ENABLED / _STOP_BUDGET_MS / _FRESHNESS_WINDOW_MS.
+actuation_enabled = false
+# Stop budget: chord -> frozen pose + released controllers ceiling (ms),
+# fixed here BEFORE measurement (SPEC 5.4 chord class).
+actuation_stop_budget_ms = 100.0
+# Command freshness window (ms); 0 = no age window.
+actuation_freshness_window_ms = 0.0
 
 # The headset profile library. A profile is the identity the driver
 # presents: model, manufacturer, serial, tracking system, per-eye
