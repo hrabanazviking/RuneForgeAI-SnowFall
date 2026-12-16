@@ -185,6 +185,12 @@ address is configuration only. The config keys the build accepts:
 - `visual_provider`
 - `visual_endpoint`
 - `visual_contrast`
+- `spatial_enabled`
+- `spatial_store_location`
+- `spatial_max_regions`
+- `spatial_miss_tolerance`
+- `spatial_move_threshold_px`
+- `spatial_history_per_region`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -280,6 +286,12 @@ The environment names the build accepts:
 - `SNOWFALL_REALTIME_SESSION_LIMIT_S`
 - `SNOWFALL_RULEBOOK_SEND_COUNTDOWN_S`
 - `SNOWFALL_RUN_LOG_LOCATION`
+- `SNOWFALL_SPATIAL_ENABLED`
+- `SNOWFALL_SPATIAL_HISTORY_PER_REGION`
+- `SNOWFALL_SPATIAL_MAX_REGIONS`
+- `SNOWFALL_SPATIAL_MISS_TOLERANCE`
+- `SNOWFALL_SPATIAL_MOVE_THRESHOLD_PX`
+- `SNOWFALL_SPATIAL_STORE_LOCATION`
 - `SNOWFALL_VERIFY_POLL_S`
 - `SNOWFALL_VERIFY_QUIESCENCE_S`
 - `SNOWFALL_VERIFY_SETTLE_TIMEOUT_S`
