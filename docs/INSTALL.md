@@ -320,6 +320,10 @@ address is configuration only. The config keys the build accepts:
 - `aesthetic_min_confidence`
 - `aesthetic_max_findings`
 - `aesthetic_min_taste_examples`
+- `art_library_enabled`
+- `art_library_require_proof`
+- `art_library_min_confidence`
+- `art_library_max_results`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -332,6 +336,10 @@ The environment names the build accepts:
 - `SNOWFALL_AESTHETIC_MIN_CONFIDENCE`
 - `SNOWFALL_AESTHETIC_MIN_TASTE_EXAMPLES`
 - `SNOWFALL_AESTHETIC_REQUIRE_PROOF`
+- `SNOWFALL_ART_LIBRARY_ENABLED`
+- `SNOWFALL_ART_LIBRARY_MAX_RESULTS`
+- `SNOWFALL_ART_LIBRARY_MIN_CONFIDENCE`
+- `SNOWFALL_ART_LIBRARY_REQUIRE_PROOF`
 - `SNOWFALL_ATLAS_CROSS_PROGRAM_POLICY`
 - `SNOWFALL_ATLAS_ENABLED`
 - `SNOWFALL_ATLAS_MAX_ENTRIES`
