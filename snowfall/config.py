@@ -245,6 +245,10 @@ class Config:
     atlas_max_entries: int = 4096
     atlas_steam_seed_enabled: bool = True
     atlas_cross_program_policy: str = "never_assume"
+    learning_enabled: bool = True
+    learning_require_evidence: bool = True
+    learning_practice_rehearsals: int = 1
+    learning_cross_program_policy: str = "explicit_only"
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -475,6 +479,10 @@ _ENV_MAP = {
     "SNOWFALL_ATLAS_MAX_ENTRIES": ("atlas_max_entries", int),
     "SNOWFALL_ATLAS_STEAM_SEED_ENABLED": ("atlas_steam_seed_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_ATLAS_CROSS_PROGRAM_POLICY": ("atlas_cross_program_policy", str),
+    "SNOWFALL_LEARNING_ENABLED": ("learning_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_LEARNING_REQUIRE_EVIDENCE": ("learning_require_evidence", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_LEARNING_PRACTICE_REHEARSALS": ("learning_practice_rehearsals", int),
+    "SNOWFALL_LEARNING_CROSS_PROGRAM_POLICY": ("learning_cross_program_policy", str),
 }
 
 def _from_file(path: Path) -> dict:
@@ -594,6 +602,10 @@ def _from_file(path: Path) -> dict:
             if k in esmap:
                 out[esmap[k]] = v
     # SF-072: [atlas] section has its own key space.
+    if isinstance(raw.get("learning"), dict):
+        lmap = {"enabled": "learning_enabled", "require_evidence": "learning_require_evidence", "practice_rehearsals": "learning_practice_rehearsals", "cross_program_policy": "learning_cross_program_policy"}
+        for k, v in raw["learning"].items():
+            if k in lmap: out[lmap[k]] = v
     if isinstance(raw.get("atlas"), dict):
         atmap = {"enabled": "atlas_enabled", "require_proof": "atlas_require_proof", "store_location": "atlas_store_location", "max_entries": "atlas_max_entries", "steam_seed_enabled": "atlas_steam_seed_enabled", "cross_program_policy": "atlas_cross_program_policy"}
         for k, v in raw["atlas"].items():
@@ -713,6 +725,8 @@ def load_config(path: Path | None = None) -> Config:
     # SF-072: Atlas knobs fail closed at load.
     if not (1 <= int(cfg.atlas_max_entries) <= 100000): raise ValueError("atlas_max_entries out of bounds")
     if cfg.atlas_cross_program_policy not in ("never_assume",): raise ValueError(f"unknown atlas_cross_program_policy: {cfg.atlas_cross_program_policy!r}")
+    if not (1 <= int(cfg.learning_practice_rehearsals) <= 10): raise ValueError("learning_practice_rehearsals out of bounds")
+    if cfg.learning_cross_program_policy not in ("explicit_only",): raise ValueError(f"unknown learning_cross_program_policy: {cfg.learning_cross_program_policy!r}")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production

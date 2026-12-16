@@ -560,3 +560,15 @@ store_location = ""
 max_entries = 4096
 steam_seed_enabled = true
 cross_program_policy = "never_assume"
+
+[learning]
+# SF-073 The learning Atlas (C-204): every session writes back
+# confirmed/corrected bindings, mapped menus, observed patterns
+# and new flows - generalised (SF-058), practised in containment
+# (SF-059), shelved beside their own program. Learned entries are
+# claims with evidence; cross-program transfer is explicit_only:
+# a proposal changes nothing until it is accepted on the record.
+enabled = true
+require_evidence = true
+practice_rehearsals = 1
+cross_program_policy = "explicit_only"
