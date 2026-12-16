@@ -358,6 +358,15 @@ address is configuration only. The config keys the build accepts:
 - `paths_divergence_distance`
 - `paths_rejoin_distance`
 - `paths_turn_penalty`
+- `threed_enabled`
+- `threed_require_proof`
+- `threed_min_confidence`
+- `threed_max_volumes`
+- `threed_max_faces`
+- `threed_occlusion_threshold`
+- `threed_eye_separation`
+- `threed_focal_length`
+- `threed_near_plane`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -612,6 +621,15 @@ The environment names the build accepts:
 - `SNOWFALL_TERMINAL_MAX_COMMAND_CHARS`
 - `SNOWFALL_TERMINAL_POLL_INTERVAL_MS`
 - `SNOWFALL_TERMINAL_REQUIRE_PROMPT_PROOF`
+- `SNOWFALL_THREED_ENABLED`
+- `SNOWFALL_THREED_EYE_SEPARATION`
+- `SNOWFALL_THREED_FOCAL_LENGTH`
+- `SNOWFALL_THREED_MAX_FACES`
+- `SNOWFALL_THREED_MAX_VOLUMES`
+- `SNOWFALL_THREED_MIN_CONFIDENCE`
+- `SNOWFALL_THREED_NEAR_PLANE`
+- `SNOWFALL_THREED_OCCLUSION_THRESHOLD`
+- `SNOWFALL_THREED_REQUIRE_PROOF`
 - `SNOWFALL_UNICODE_ENABLED`
 - `SNOWFALL_UNICODE_MAX_TEXT_CHARS`
 - `SNOWFALL_UNICODE_REQUIRE_PROOF`
