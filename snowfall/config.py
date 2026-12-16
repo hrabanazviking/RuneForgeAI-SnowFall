@@ -125,6 +125,7 @@ class Config:
     vr_actuation_enabled: bool = False
     vr_actuation_stop_budget_ms: float = 100.0
     vr_actuation_freshness_window_ms: float = 0.0
+    vr_game_flavoured: bool = False
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -232,6 +233,7 @@ _ENV_MAP = {
     "SNOWFALL_VR_ACTUATION_ENABLED": ("vr_actuation_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_VR_ACTUATION_STOP_BUDGET_MS": ("vr_actuation_stop_budget_ms", float),
     "SNOWFALL_VR_ACTUATION_FRESHNESS_WINDOW_MS": ("vr_actuation_freshness_window_ms", float),
+    "SNOWFALL_VR_GAME_FLAVOURED": ("vr_game_flavoured", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_MATRIX_SNAPSHOT_AGE_GUESS_MS": ("matrix_snapshot_age_guess_ms", float),
     "SNOWFALL_MATRIX_PRIVILEGED_INPUT_READER": ("matrix_privileged_input_reader", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_MATRIX_X11_WARNING_ACKNOWLEDGED": ("matrix_x11_warning_acknowledged", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
@@ -260,7 +262,7 @@ def _from_file(path: Path) -> dict:
     # VR pack's, not the instant lane's), plus the headset profile
     # library as [vr.profiles.<name>] tables.
     if isinstance(raw.get("vr"), dict):
-        vrmap = {"enabled": "vr_enabled", "profile": "vr_profile", "steamvr_home": "vr_steamvr_home", "driver_dir": "vr_driver_dir", "control_socket": "vr_control_socket", "control_timeout_s": "vr_control_timeout_s", "session_timeout_s": "vr_session_timeout_s", "perception_enabled": "vr_perception_enabled", "perception_telemetry_hz": "vr_perception_telemetry_hz", "perception_frame_budget_ms": "vr_perception_frame_budget_ms", "perception_metadata_ring": "vr_perception_metadata_ring", "actuation_enabled": "vr_actuation_enabled", "actuation_stop_budget_ms": "vr_actuation_stop_budget_ms", "actuation_freshness_window_ms": "vr_actuation_freshness_window_ms"}
+        vrmap = {"enabled": "vr_enabled", "profile": "vr_profile", "steamvr_home": "vr_steamvr_home", "driver_dir": "vr_driver_dir", "control_socket": "vr_control_socket", "control_timeout_s": "vr_control_timeout_s", "session_timeout_s": "vr_session_timeout_s", "perception_enabled": "vr_perception_enabled", "perception_telemetry_hz": "vr_perception_telemetry_hz", "perception_frame_budget_ms": "vr_perception_frame_budget_ms", "perception_metadata_ring": "vr_perception_metadata_ring", "actuation_enabled": "vr_actuation_enabled", "actuation_stop_budget_ms": "vr_actuation_stop_budget_ms", "actuation_freshness_window_ms": "vr_actuation_freshness_window_ms", "game_flavoured": "vr_game_flavoured"}
         for k, v in raw["vr"].items():
             if k in vrmap:
                 out[vrmap[k]] = v
