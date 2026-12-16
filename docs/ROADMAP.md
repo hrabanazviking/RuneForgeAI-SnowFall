@@ -1186,3 +1186,9 @@ Design: docs/LEARNING-DESIGN.md (commissioned by Volmarr 2026-12-15 evening). Bu
 - **SF-060 — Motor patterns.** A library of named, parameterised movement/manipulation patterns defined by timing shape; locomotion distinct from articulation; practiced under SF-059; graded by outcome against Game-profile budgets. Claims: C-191.
 - **SF-061 — Speed and accuracy.** Baseline ledger first (perception latency, targeting hit-rate, SF-Bench success/step counts on the current tree); improvements aimed at measured bottlenecks; every claimed gain a re-measured delta on the same battery. Claims: C-192.
 - **SF-062 — Workflow packs + Wave 10 gate.** Office pack and gaming pack shipped as data, every workflow carrying its practice record; materially changed targets return workflows to candidate standing. Wave gate grades C-186..C-193. Claims: C-193.
+
+### Wave 10 addendum — Hands (commissioned 2026-12-15, later the same evening)
+
+- **SF-063 — Clipboard mastery.** Multi-format clipboard read/write (text, HTML, image, file lists); round-trip verification (set, read back, compare) before any paste is trusted; contents as provenance-carrying untrusted data; credential pastes judged as the credentials class; history perceived (Klipper under the KDE pack), never silently used; the sentinel discipline stands. Claims: C-194.
+- **SF-064 — Keyboard fluency.** Chords and sequences with correct timing; per-application shortcut discovery from exposed binding maps; keyboard-only navigation of menus, dialogs, desktops; focus proven before action; foreign-text composition (dead keys, compose sequences, input methods). Claims: C-195.
+- **SF-065 — Terminal mastery.** The command/prompt/output loop as a perception-action discipline; exit codes as verdicts; long processes awaited on real signals; TUI navigation by text grid; terminal tasks proven by their own output and exit status. Claims: C-196.
