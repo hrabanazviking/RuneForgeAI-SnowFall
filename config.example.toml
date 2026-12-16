@@ -384,3 +384,14 @@ demote_after_failures = 3
 hypothesis_demos = 2
 history_per_workflow = 32
 min_similarity = 0.05
+
+[practice]
+# SF-059 practice mode (C-190): rehearsal in Dry-run containment, scored per run;
+# trusted standing is earned only through the promotion gate - never by configuration.
+enabled = true
+required_rehearsals = 3
+min_completion = 1.0
+min_step_accuracy = 0.9
+min_targeting_accuracy = 0.9
+max_step_ms = 30000.0
+history_per_workflow = 32

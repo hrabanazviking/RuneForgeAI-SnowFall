@@ -198,6 +198,13 @@ address is configuration only. The config keys the build accepts:
 - `workflow_hypothesis_demos`
 - `workflow_history_per_workflow`
 - `workflow_min_similarity`
+- `practice_enabled`
+- `practice_required_rehearsals`
+- `practice_min_completion`
+- `practice_min_step_accuracy`
+- `practice_min_targeting_accuracy`
+- `practice_max_step_ms`
+- `practice_history_per_workflow`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -270,6 +277,13 @@ The environment names the build accepts:
 - `SNOWFALL_ONBOARDING_STOP_BUDGET_MS`
 - `SNOWFALL_PAUSE_ORDER`
 - `SNOWFALL_PORT`
+- `SNOWFALL_PRACTICE_ENABLED`
+- `SNOWFALL_PRACTICE_HISTORY_PER_WORKFLOW`
+- `SNOWFALL_PRACTICE_MAX_STEP_MS`
+- `SNOWFALL_PRACTICE_MIN_COMPLETION`
+- `SNOWFALL_PRACTICE_MIN_STEP_ACCURACY`
+- `SNOWFALL_PRACTICE_MIN_TARGETING_ACCURACY`
+- `SNOWFALL_PRACTICE_REQUIRED_REHEARSALS`
 - `SNOWFALL_PREDICATE_REQUIREMENTS`
 - `SNOWFALL_PROBE_BUDGET_S`
 - `SNOWFALL_PROVIDER_BUDGET_DECIDER_MS`

@@ -157,6 +157,13 @@ class Config:
     workflow_hypothesis_demos: int = 2
     workflow_history_per_workflow: int = 32
     workflow_min_similarity: float = 0.05
+    practice_enabled: bool = True
+    practice_required_rehearsals: int = 3
+    practice_min_completion: float = 1.0
+    practice_min_step_accuracy: float = 0.9
+    practice_min_targeting_accuracy: float = 0.9
+    practice_max_step_ms: float = 30000.0
+    practice_history_per_workflow: int = 32
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -299,6 +306,13 @@ _ENV_MAP = {
     "SNOWFALL_WORKFLOW_HYPOTHESIS_DEMOS": ("workflow_hypothesis_demos", int),
     "SNOWFALL_WORKFLOW_HISTORY_PER_WORKFLOW": ("workflow_history_per_workflow", int),
     "SNOWFALL_WORKFLOW_MIN_SIMILARITY": ("workflow_min_similarity", float),
+    "SNOWFALL_PRACTICE_ENABLED": ("practice_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_PRACTICE_REQUIRED_REHEARSALS": ("practice_required_rehearsals", int),
+    "SNOWFALL_PRACTICE_MIN_COMPLETION": ("practice_min_completion", float),
+    "SNOWFALL_PRACTICE_MIN_STEP_ACCURACY": ("practice_min_step_accuracy", float),
+    "SNOWFALL_PRACTICE_MIN_TARGETING_ACCURACY": ("practice_min_targeting_accuracy", float),
+    "SNOWFALL_PRACTICE_MAX_STEP_MS": ("practice_max_step_ms", float),
+    "SNOWFALL_PRACTICE_HISTORY_PER_WORKFLOW": ("practice_history_per_workflow", int),
 }
 
 def _from_file(path: Path) -> dict:
@@ -351,6 +365,12 @@ def _from_file(path: Path) -> dict:
         for k, v in raw["workflow"].items():
             if k in wfmap:
                 out[wfmap[k]] = v
+    # SF-059: [practice] section has its own key space.
+    if isinstance(raw.get("practice"), dict):
+        prmap = {"enabled": "practice_enabled", "required_rehearsals": "practice_required_rehearsals", "min_completion": "practice_min_completion", "min_step_accuracy": "practice_min_step_accuracy", "min_targeting_accuracy": "practice_min_targeting_accuracy", "max_step_ms": "practice_max_step_ms", "history_per_workflow": "practice_history_per_workflow"}
+        for k, v in raw["practice"].items():
+            if k in prmap:
+                out[prmap[k]] = v
     if isinstance(raw.get("ocr"), dict):
         ocrmap = {"enabled": "ocr_enabled", "tesseract_binary": "ocr_tesseract_binary", "languages": "ocr_languages", "min_confidence": "ocr_min_confidence", "coverage_threshold": "ocr_coverage_threshold", "timeout_s": "ocr_timeout_s", "vision_provider": "ocr_vision_provider", "vision_endpoint": "ocr_vision_endpoint"}
         for k, v in raw["ocr"].items():
@@ -429,6 +449,13 @@ def load_config(path: Path | None = None) -> Config:
     if not (1 <= int(cfg.workflow_hypothesis_demos) <= 100): raise ValueError("workflow_hypothesis_demos out of bounds")
     if not (1 <= int(cfg.workflow_history_per_workflow) <= 1024): raise ValueError("workflow_history_per_workflow out of bounds")
     if not (0.0 <= float(cfg.workflow_min_similarity) <= 1.0): raise ValueError("workflow_min_similarity out of bounds")
+    # SF-059: practice-gate knobs fail closed at load.
+    if not (1 <= int(cfg.practice_required_rehearsals) <= 1000): raise ValueError("practice_required_rehearsals out of bounds")
+    if not (0.0 < float(cfg.practice_min_completion) <= 1.0): raise ValueError("practice_min_completion out of bounds")
+    if not (0.0 <= float(cfg.practice_min_step_accuracy) <= 1.0): raise ValueError("practice_min_step_accuracy out of bounds")
+    if not (0.0 <= float(cfg.practice_min_targeting_accuracy) <= 1.0): raise ValueError("practice_min_targeting_accuracy out of bounds")
+    if not (0.0 < float(cfg.practice_max_step_ms) <= 3600000.0): raise ValueError("practice_max_step_ms out of bounds")
+    if not (1 <= int(cfg.practice_history_per_workflow) <= 1024): raise ValueError("practice_history_per_workflow out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production
