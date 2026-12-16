@@ -300,6 +300,15 @@ class Config:
     shapes_max_points: int = 10000
     shapes_tie_margin: float = 0.05
     shapes_max_results: int = 64
+    motion_enabled: bool = True
+    motion_require_proof: bool = True
+    motion_min_confidence: float = 0.5
+    motion_max_tracks: int = 256
+    motion_max_history: int = 512
+    motion_gate_distance: float = 50.0
+    motion_lost_after_s: float = 2.0
+    motion_min_samples: int = 3
+    motion_max_horizon_s: float = 10.0
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -585,6 +594,15 @@ _ENV_MAP = {
     "SNOWFALL_SHAPES_MAX_POINTS": ("shapes_max_points", int),
     "SNOWFALL_SHAPES_TIE_MARGIN": ("shapes_tie_margin", float),
     "SNOWFALL_SHAPES_MAX_RESULTS": ("shapes_max_results", int),
+    "SNOWFALL_MOTION_ENABLED": ("motion_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_MOTION_REQUIRE_PROOF": ("motion_require_proof", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_MOTION_MIN_CONFIDENCE": ("motion_min_confidence", float),
+    "SNOWFALL_MOTION_MAX_TRACKS": ("motion_max_tracks", int),
+    "SNOWFALL_MOTION_MAX_HISTORY": ("motion_max_history", int),
+    "SNOWFALL_MOTION_GATE_DISTANCE": ("motion_gate_distance", float),
+    "SNOWFALL_MOTION_LOST_AFTER_S": ("motion_lost_after_s", float),
+    "SNOWFALL_MOTION_MIN_SAMPLES": ("motion_min_samples", int),
+    "SNOWFALL_MOTION_MAX_HORIZON_S": ("motion_max_horizon_s", float),
 }
 
 def _from_file(path: Path) -> dict:
@@ -728,6 +746,10 @@ def _from_file(path: Path) -> dict:
         smap = {"enabled": "shapes_enabled", "require_proof": "shapes_require_proof", "min_confidence": "shapes_min_confidence", "max_points": "shapes_max_points", "tie_margin": "shapes_tie_margin", "max_results": "shapes_max_results"}
         for k, v in raw["shapes"].items():
             if k in smap: out[smap[k]] = v
+    if isinstance(raw.get("motion"), dict):
+        momap = {"enabled": "motion_enabled", "require_proof": "motion_require_proof", "min_confidence": "motion_min_confidence", "max_tracks": "motion_max_tracks", "max_history": "motion_max_history", "gate_distance": "motion_gate_distance", "lost_after_s": "motion_lost_after_s", "min_samples": "motion_min_samples", "max_horizon_s": "motion_max_horizon_s"}
+        for k, v in raw["motion"].items():
+            if k in momap: out[momap[k]] = v
     if isinstance(raw.get("creative"), dict):
         crmap = {"enabled": "creative_enabled", "require_proof": "creative_require_proof", "min_confidence": "creative_min_confidence", "max_results": "creative_max_results", "max_duration_s": "creative_max_duration_s", "max_frames": "creative_max_frames", "duration_tolerance_s": "creative_duration_tolerance_s"}
         for k, v in raw["creative"].items():
@@ -903,6 +925,14 @@ def load_config(path: Path | None = None) -> Config:
     if not (1 <= int(cfg.shapes_max_points) <= 1000000): raise ValueError("shapes_max_points out of bounds")
     if not (0.0 <= float(cfg.shapes_tie_margin) <= 0.5): raise ValueError("shapes_tie_margin out of bounds")
     if not (1 <= int(cfg.shapes_max_results) <= 10000): raise ValueError("shapes_max_results out of bounds")
+    # SF-084: motion knobs fail closed at load.
+    if not (0.0 <= float(cfg.motion_min_confidence) <= 1.0): raise ValueError("motion_min_confidence out of bounds")
+    if not (1 <= int(cfg.motion_max_tracks) <= 100000): raise ValueError("motion_max_tracks out of bounds")
+    if not (2 <= int(cfg.motion_max_history) <= 1000000): raise ValueError("motion_max_history out of bounds")
+    if not (0.0 < float(cfg.motion_gate_distance) <= 1000000.0): raise ValueError("motion_gate_distance out of bounds")
+    if not (0.0 < float(cfg.motion_lost_after_s) <= 86400.0): raise ValueError("motion_lost_after_s out of bounds")
+    if not (2 <= int(cfg.motion_min_samples) <= 1000): raise ValueError("motion_min_samples out of bounds")
+    if not (0.0 < float(cfg.motion_max_horizon_s) <= 3600.0): raise ValueError("motion_max_horizon_s out of bounds")
     # SF-081: moving-image knobs fail closed at load.
     if not (0.0 <= float(cfg.moving_image_min_confidence) <= 1.0): raise ValueError("moving_image_min_confidence out of bounds")
     if not (1 <= int(cfg.moving_image_max_results) <= 10000): raise ValueError("moving_image_max_results out of bounds")

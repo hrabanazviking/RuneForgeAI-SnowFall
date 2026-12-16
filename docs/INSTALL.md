@@ -341,6 +341,15 @@ address is configuration only. The config keys the build accepts:
 - `shapes_max_points`
 - `shapes_tie_margin`
 - `shapes_max_results`
+- `motion_enabled`
+- `motion_require_proof`
+- `motion_min_confidence`
+- `motion_max_tracks`
+- `motion_max_history`
+- `motion_gate_distance`
+- `motion_lost_after_s`
+- `motion_min_samples`
+- `motion_max_horizon_s`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -476,6 +485,15 @@ The environment names the build accepts:
 - `SNOWFALL_MCP_TOKEN`
 - `SNOWFALL_MODE`
 - `SNOWFALL_MODE_PLAN_TTL_S`
+- `SNOWFALL_MOTION_ENABLED`
+- `SNOWFALL_MOTION_GATE_DISTANCE`
+- `SNOWFALL_MOTION_LOST_AFTER_S`
+- `SNOWFALL_MOTION_MAX_HISTORY`
+- `SNOWFALL_MOTION_MAX_HORIZON_S`
+- `SNOWFALL_MOTION_MAX_TRACKS`
+- `SNOWFALL_MOTION_MIN_CONFIDENCE`
+- `SNOWFALL_MOTION_MIN_SAMPLES`
+- `SNOWFALL_MOTION_REQUIRE_PROOF`
 - `SNOWFALL_MOTOR_ARRIVAL_TOLERANCE`
 - `SNOWFALL_MOTOR_ENABLED`
 - `SNOWFALL_MOTOR_GAME_FRAME_MS`
