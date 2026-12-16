@@ -311,6 +311,10 @@ address is configuration only. The config keys the build accepts:
 - `unicode_enabled`
 - `unicode_require_proof`
 - `unicode_max_text_chars`
+- `visual_knowledge_enabled`
+- `visual_knowledge_require_proof`
+- `visual_knowledge_min_confidence`
+- `visual_knowledge_max_elements`
 <!-- /GENERATED -->
 
 One note on the list above: `pause_order` is a ruled setting whose pause lattice is generated from the setting itself by `build_transitions` in the shipped protocol core — the SF-002 fix wave that rebuilt it to the ruled design banked with SF-049 (see CLAIMS C-040 and C-012), and the conformance corpus under `tests/conformance/` grades the table under both orders.
@@ -532,6 +536,10 @@ The environment names the build accepts:
 - `SNOWFALL_VISUAL_COVERAGE_THRESHOLD`
 - `SNOWFALL_VISUAL_ENABLED`
 - `SNOWFALL_VISUAL_ENDPOINT`
+- `SNOWFALL_VISUAL_KNOWLEDGE_ENABLED`
+- `SNOWFALL_VISUAL_KNOWLEDGE_MAX_ELEMENTS`
+- `SNOWFALL_VISUAL_KNOWLEDGE_MIN_CONFIDENCE`
+- `SNOWFALL_VISUAL_KNOWLEDGE_REQUIRE_PROOF`
 - `SNOWFALL_VISUAL_MIN_CONFIDENCE`
 - `SNOWFALL_VISUAL_PROVIDER`
 - `SNOWFALL_VISUAL_TIMEOUT_S`
