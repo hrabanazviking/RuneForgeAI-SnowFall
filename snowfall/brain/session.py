@@ -30,6 +30,7 @@ import hashlib, json, re, uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 from snowfall.protocol.core import Journal, State, StateMachine
+from snowfall.protocol.requirements import requirements_rev
 
 TEARDOWN_ORDER = ("input", "capture", "microphone", "socket")
 ACTING_MODES = ("background", "drive", "game")
@@ -128,6 +129,7 @@ class BrainSessionManager:
         self.previous_session_id = previous_session_id or self.previous_session_id
         self.session_id = "sess_" + uuid.uuid4().hex[:12]
         self.journal.log("session_start", f"session={self.session_id} client={self.client_id} provider={self.provider} prev={self.previous_session_id or 'none'}", self.machine.state.value)
+        self.journal.log("session_start", f"predicate_requirements_rev={requirements_rev(getattr(self.config, 'predicate_requirements', None))}", self.machine.state.value)
         self.journal.log("capabilities", f"fingerprint={self.cap_fingerprint}", self.machine.state.value)
         self.machine.transition(State.PROBING, "connect")
         self.machine.transition(State.PERMISSION_CHECK, "probe ok")

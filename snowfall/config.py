@@ -241,7 +241,7 @@ def _from_file(path: Path) -> dict:
     # SF-019: [mcp] section has its own key space (its token/host/port are
     # the MCP surface's, not the endpoint/install ones).
     if isinstance(raw.get("predicate_requirements"), dict):
-        out["predicate_requirements"] = {k: list(v) for k, v in raw["predicate_requirements"].items()}
+        out["predicate_requirements"] = {k: (list(v) if isinstance(v, (list, tuple)) else v) for k, v in raw["predicate_requirements"].items()}
     # SF-050: [vr] section has its own key space (its "enabled" is the
     # VR pack's, not the instant lane's), plus the headset profile
     # library as [vr.profiles.<name>] tables.
