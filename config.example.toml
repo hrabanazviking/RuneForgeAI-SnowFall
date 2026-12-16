@@ -351,3 +351,15 @@ timeout_s = 30.0
 # Vision leg: provider + endpoint come ONLY from here or SNOWFALL_OCR_VISION_*; empty = leg unavailable.
 vision_provider = ""
 vision_endpoint = ""
+
+[visual]
+# SF-056 icon/visual awareness (C-187): local geometry leg + optional vision-provider leg.
+# Detections carry class + confidence under the four-state discipline; targeting only via SF-016 fingerprints.
+enabled = true
+min_confidence = 0.0
+coverage_threshold = 0.8
+timeout_s = 30.0
+contrast = 40
+# Vision leg: provider + endpoint come ONLY from here or SNOWFALL_VISUAL_*; empty = leg unavailable.
+provider = ""
+endpoint = ""

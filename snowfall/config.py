@@ -137,6 +137,13 @@ class Config:
     ocr_timeout_s: float = 30.0
     ocr_vision_provider: str = ""
     ocr_vision_endpoint: str = ""
+    visual_enabled: bool = True
+    visual_min_confidence: float = 0.0
+    visual_coverage_threshold: float = 0.8
+    visual_timeout_s: float = 30.0
+    visual_provider: str = ""
+    visual_endpoint: str = ""
+    visual_contrast: int = 40
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -259,6 +266,13 @@ _ENV_MAP = {
     "SNOWFALL_OCR_TIMEOUT_S": ("ocr_timeout_s", float),
     "SNOWFALL_OCR_VISION_PROVIDER": ("ocr_vision_provider", str),
     "SNOWFALL_OCR_VISION_ENDPOINT": ("ocr_vision_endpoint", str),
+    "SNOWFALL_VISUAL_ENABLED": ("visual_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_VISUAL_MIN_CONFIDENCE": ("visual_min_confidence", float),
+    "SNOWFALL_VISUAL_COVERAGE_THRESHOLD": ("visual_coverage_threshold", float),
+    "SNOWFALL_VISUAL_TIMEOUT_S": ("visual_timeout_s", float),
+    "SNOWFALL_VISUAL_PROVIDER": ("visual_provider", str),
+    "SNOWFALL_VISUAL_ENDPOINT": ("visual_endpoint", str),
+    "SNOWFALL_VISUAL_CONTRAST": ("visual_contrast", int),
 }
 
 def _from_file(path: Path) -> dict:
@@ -292,6 +306,13 @@ def _from_file(path: Path) -> dict:
             out["vr_profiles"] = {str(k): dict(v) for k, v in raw["vr"]["profiles"].items() if isinstance(v, dict)}
     # SF-055: [ocr] section has its own key space (its "enabled" is the
     # text-awareness pack's, not the instant lane's).
+    # SF-056: [visual] section has its own key space (its "enabled" is the
+    # visual-awareness pack's, not the instant lane's).
+    if isinstance(raw.get("visual"), dict):
+        vismap = {"enabled": "visual_enabled", "min_confidence": "visual_min_confidence", "coverage_threshold": "visual_coverage_threshold", "timeout_s": "visual_timeout_s", "provider": "visual_provider", "vision_provider": "visual_provider", "endpoint": "visual_endpoint", "vision_endpoint": "visual_endpoint", "contrast": "visual_contrast"}
+        for k, v in raw["visual"].items():
+            if k in vismap:
+                out[vismap[k]] = v
     if isinstance(raw.get("ocr"), dict):
         ocrmap = {"enabled": "ocr_enabled", "tesseract_binary": "ocr_tesseract_binary", "languages": "ocr_languages", "min_confidence": "ocr_min_confidence", "coverage_threshold": "ocr_coverage_threshold", "timeout_s": "ocr_timeout_s", "vision_provider": "ocr_vision_provider", "vision_endpoint": "ocr_vision_endpoint"}
         for k, v in raw["ocr"].items():
@@ -354,6 +375,11 @@ def load_config(path: Path | None = None) -> Config:
     if not (0.0 <= float(cfg.ocr_min_confidence) <= 1.0): raise ValueError("ocr_min_confidence out of bounds")
     if not (0.0 <= float(cfg.ocr_coverage_threshold) <= 1.0): raise ValueError("ocr_coverage_threshold out of bounds")
     if not (0.1 <= float(cfg.ocr_timeout_s) <= 300.0): raise ValueError("ocr_timeout_s out of bounds")
+    # SF-056: visual knobs fail closed at load, even before any frame is read.
+    if not (0.0 <= float(cfg.visual_min_confidence) <= 1.0): raise ValueError("visual_min_confidence out of bounds")
+    if not (0.0 <= float(cfg.visual_coverage_threshold) <= 1.0): raise ValueError("visual_coverage_threshold out of bounds")
+    if not (0.1 <= float(cfg.visual_timeout_s) <= 300.0): raise ValueError("visual_timeout_s out of bounds")
+    if not (8 <= int(cfg.visual_contrast) <= 200): raise ValueError("visual_contrast out of bounds")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production
