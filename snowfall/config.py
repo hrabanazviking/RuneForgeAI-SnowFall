@@ -249,6 +249,10 @@ class Config:
     learning_require_evidence: bool = True
     learning_practice_rehearsals: int = 1
     learning_cross_program_policy: str = "explicit_only"
+    kista_enabled: bool = True
+    kista_address: str = ""
+    kista_timeout_s: float = 5.0
+    kista_require_gate: bool = True
     def __post_init__(self):
         if not self.log_location:
             state = os.environ.get("XDG_STATE_HOME")
@@ -483,6 +487,10 @@ _ENV_MAP = {
     "SNOWFALL_LEARNING_REQUIRE_EVIDENCE": ("learning_require_evidence", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
     "SNOWFALL_LEARNING_PRACTICE_REHEARSALS": ("learning_practice_rehearsals", int),
     "SNOWFALL_LEARNING_CROSS_PROGRAM_POLICY": ("learning_cross_program_policy", str),
+    "SNOWFALL_KISTA_ENABLED": ("kista_enabled", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
+    "SNOWFALL_KISTA_ADDRESS": ("kista_address", str),
+    "SNOWFALL_KISTA_TIMEOUT_S": ("kista_timeout_s", float),
+    "SNOWFALL_KISTA_REQUIRE_GATE": ("kista_require_gate", lambda v: str(v).strip().lower() not in ("0", "false", "no", "off")),
 }
 
 def _from_file(path: Path) -> dict:
@@ -606,6 +614,10 @@ def _from_file(path: Path) -> dict:
         lmap = {"enabled": "learning_enabled", "require_evidence": "learning_require_evidence", "practice_rehearsals": "learning_practice_rehearsals", "cross_program_policy": "learning_cross_program_policy"}
         for k, v in raw["learning"].items():
             if k in lmap: out[lmap[k]] = v
+    if isinstance(raw.get("kista"), dict):
+        kmap = {"enabled": "kista_enabled", "address": "kista_address", "timeout_s": "kista_timeout_s", "require_gate": "kista_require_gate"}
+        for k, v in raw["kista"].items():
+            if k in kmap: out[kmap[k]] = v
     if isinstance(raw.get("atlas"), dict):
         atmap = {"enabled": "atlas_enabled", "require_proof": "atlas_require_proof", "store_location": "atlas_store_location", "max_entries": "atlas_max_entries", "steam_seed_enabled": "atlas_steam_seed_enabled", "cross_program_policy": "atlas_cross_program_policy"}
         for k, v in raw["atlas"].items():
@@ -727,6 +739,9 @@ def load_config(path: Path | None = None) -> Config:
     if cfg.atlas_cross_program_policy not in ("never_assume",): raise ValueError(f"unknown atlas_cross_program_policy: {cfg.atlas_cross_program_policy!r}")
     if not (1 <= int(cfg.learning_practice_rehearsals) <= 10): raise ValueError("learning_practice_rehearsals out of bounds")
     if cfg.learning_cross_program_policy not in ("explicit_only",): raise ValueError(f"unknown learning_cross_program_policy: {cfg.learning_cross_program_policy!r}")
+    # SF-074: Kista knobs fail closed at load - the gate is mandatory.
+    if not (0.0 < float(cfg.kista_timeout_s) <= 30.0): raise ValueError("kista_timeout_s out of bounds")
+    if not bool(cfg.kista_require_gate): raise ValueError("kista_require_gate must be true - credential fills are gate-judged or not at all")
     if cfg.mode not in ("dry-run", "guide", "background", "drive", "game"):
         raise ValueError(f"unknown SnowFall mode: {cfg.mode!r}")
     # SF-007: fakes are test-only and are NEVER reachable from production

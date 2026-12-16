@@ -572,3 +572,18 @@ enabled = true
 require_evidence = true
 practice_rehearsals = 1
 cross_program_policy = "explicit_only"
+
+[kista]
+# SF-074 Kista integration (C-205): Kista is the single store for
+# passwords and needed data; SnowFall is only a client. Retrieval
+# is by target identity (app/browser, site, field, field-identity
+# predicate), judged by Hugr Gate under the credentials class
+# before any secret is fetched, and injected via the injection
+# lane. The secret never touches the journal, perception packets,
+# workflow traces, or the Atlas. The address lives ONLY here or
+# in SNOWFALL_KISTA_ADDRESS - never in code. Empty = unreachable,
+# and every fill fails closed. require_gate cannot be turned off.
+enabled = true
+address = ""
+timeout_s = 5.0
+require_gate = true
