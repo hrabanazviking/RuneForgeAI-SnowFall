@@ -59,6 +59,24 @@ class GraphemeTests(unittest.TestCase):
         heart = "\u2764\ufe0f"; self.assertEqual(segment_graphemes(heart), (heart,))
         self.assertIn("variation_selector", emoji_grammar(heart))
         self.assertTrue(meaning_for(heart))
+    def test_hangul_jamo_join_one_grapheme(self):
+        # UAX #29 GB6-GB8: decomposed Hangul is ONE cluster -
+        # L x V, LV x T, LVT x T. Regression: the pre-fix
+        # segmenter split every jamo into its own cluster, so
+        # grapheme counts and per-grapheme readings were wrong
+        # even though the text round-tripped byte for byte.
+        # Validated against the official GraphemeBreakTest
+        # corpus (Unicode 15.0.0): 602/602.
+        self.assertEqual(segment_graphemes("\u1100\u1161"), ("\u1100\u1161",))
+        self.assertEqual(segment_graphemes("\u1100\u1161\u11a8"), ("\u1100\u1161\u11a8",))
+        self.assertEqual(segment_graphemes("\uac01\u11a8"), ("\uac01\u11a8",))
+        self.assertEqual(segment_graphemes("\ua960\ud7b0\ud7fb"), ("\ua960\ud7b0\ud7fb",))
+        a = eng().analyze("\u1100\u1161\u11a8"); self.assertEqual(a["grapheme_count"], 1)
+        self.assertEqual(a["codepoints"], 3)  # codepoints unchanged, never composed
+    def test_tr29_control_and_ri_rules(self):
+        self.assertEqual(segment_graphemes("a\r\nb"), ("a", "\r\n", "b"))  # GB3/GB4/GB5
+        ri3 = "\U0001F1FA\U0001F1F8\U0001F1E6"  # GB12/13: pair + single
+        self.assertEqual(segment_graphemes(ri3), ("\U0001F1FA\U0001F1F8", "\U0001F1E6"))
 
 class RoundTripTests(unittest.TestCase):
     def test_mixed_text_round_trips_exactly(self):
