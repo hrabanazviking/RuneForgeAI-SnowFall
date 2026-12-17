@@ -24,6 +24,9 @@ from snowfall.client.drive_task import (CalibrationBattery, DriveTaskRunner,
                                         CHAT_RECIPIENT, CHAT_TEXT, NOTE_TEXT)
 
 
+def hg_result(v):
+    dist = {o: 0.1 / 3 for o in ("allow", "confirm", "deny", "escalate") if o != v}; dist[v] = 0.9
+    return {"value": v, "probability": 0.9, "distribution": dist, "accepted": True, "backend": "keyword", "model": "hg-t1-double", "latency_ms": 1.0, "metadata": {}}
 def make_gate_server():
     ledger = []
     class H(BaseHTTPRequestHandler):
@@ -39,19 +42,19 @@ def make_gate_server():
         def do_POST(self):
             n = int(self.headers.get("Content-Length") or 0)
             rec = json.loads(self.rfile.read(n) or b"{}")
+            state = rec.get("state") or {}
             if self.path == "/decide":
                 ledger.append({"kind": "decide", "verdict": "allow", "record": rec})
-                self._send({"verdict": "allow", "reason": "decide_ok", "final_class": ""}); return
+                self._send(hg_result("allow")); return
             if self.path != "/judge": self.send_response(404); self.end_headers(); return
-            cls = rec.get("final_class") or "observe"
+            cls = state.get("final_class") or "observe"
             if cls in ("send", "delete", "purchase", "credentials"):
                 v, reason = "confirm", "class_requires_confirmation"
             else:
                 v, reason = "allow", "rules_allow"
-            ledger.append({"kind": "judge", "command_id": rec.get("command_id"),
+            ledger.append({"kind": "judge", "command_id": state.get("command_id"),
                            "verdict": v, "reason": reason, "final_class": cls})
-            self._send({"verdict": v, "reason": reason, "final_class": cls,
-                        "summary": f"{rec.get('verb')} -> {cls}", "risk_reason": reason})
+            self._send(hg_result(v))
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, ledger, f"http://127.0.0.1:{srv.server_address[1]}"

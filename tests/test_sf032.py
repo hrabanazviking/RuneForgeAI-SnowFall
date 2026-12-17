@@ -15,6 +15,9 @@ from snowfall.brain.modes import INPUT_VERBS, issue_token
 from snowfall.client.mode_enforcement import EnforcedClientSession, OSEventStream, game_input_profile
 from snowfall.client.core import RealClient
 
+def hg_result(v):
+    dist = {o: 0.1 / 3 for o in ("allow", "confirm", "deny", "escalate") if o != v}; dist[v] = 0.9
+    return {"value": v, "probability": 0.9, "distribution": dist, "accepted": True, "backend": "keyword", "model": "hg-t1-double", "latency_ms": 1.0, "metadata": {}}
 def make_gate_server(decide_verdict="allow"):
     ledger=[]
     class H(BaseHTTPRequestHandler):
@@ -26,8 +29,8 @@ def make_gate_server(decide_verdict="allow"):
             else: self.send_response(404); self.end_headers()
         def do_POST(self):
             n=int(self.headers.get("Content-Length") or 0); rec=json.loads(self.rfile.read(n) or b"{}")
-            if self.path=="/decide": ledger.append(rec); self._send({"verdict":decide_verdict,"reason":"fixture","final_class":""}); return
-            self._send({"verdict":"allow","reason":"rules","final_class":"observe"})
+            if self.path=="/decide": ledger.append(rec); self._send(hg_result(decide_verdict)); return
+            self._send(hg_result("allow"))
     srv=ThreadingHTTPServer(("127.0.0.1",0),H); threading.Thread(target=srv.serve_forever,daemon=True).start()
     return srv,ledger,f"http://127.0.0.1:{srv.server_address[1]}"
 
