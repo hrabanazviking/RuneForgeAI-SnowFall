@@ -134,25 +134,126 @@ def _is_combining(ch):
 def _is_regional(ch): return 0x1F1E6 <= ord(ch) <= 0x1F1FF
 def _is_tag(ch): return 0xE0020 <= ord(ch) <= 0xE007F
 
+# -- UAX #29 extended grapheme clusters (Unicode 15.0 rule set) --
+# segment_graphemes implements the Grapheme Cluster Boundary
+# rules of Unicode TR29 (GB1-GB13, GB999) directly, stdlib only.
+# The Grapheme_Cluster_Break (GCB) property of each codepoint is
+# derived from unicodedata plus the explicit exception/range
+# tables below (skin tones and tag characters are Extend, ZWNJ
+# is Extend, ZWJ is its own class, the Thai/Lao/Myanmar spacing
+# marks listed in _GCB_EXTEND_MC are Extend not SpacingMark,
+# Extended_Pictographic ranges drive GB11). The original
+# codepoints are never altered - segmentation only groups them.
+_GCB_EXTEND_MC = frozenset(
+    list(range(0x0E31, 0x0E3B)) + list(range(0x0E47, 0x0E4F))
+    + list(range(0x0EB1, 0x0EBD)) + list(range(0x0EC8, 0x0ECE))
+    + [0x102B, 0x102C, 0x1038, 0x1062, 0x1064, 0x1067, 0x1069,
+       0x106A, 0x106B, 0x1072, 0x1073, 0x1074, 0x1085, 0x1086,
+       0x108D, 0x109D])
+_GCB_PREPEND = ((0x0600, 0x0605), (0x06DD, 0x06DD), (0x070F, 0x070F),
+    (0x0890, 0x0891), (0x08E2, 0x08E2), (0x0D4E, 0x0D4E),
+    (0x10A06, 0x10A0B), (0x10A15, 0x10A15), (0x10A38, 0x10A3A),
+    (0x10A3F, 0x10A3F), (0x110BD, 0x110BD), (0x110CD, 0x110CD),
+    (0x111C0, 0x111C5), (0x111C9, 0x111C9))
+_EXT_PICT = (
+    (0x00A9, 0x00A9), (0x00AE, 0x00AE), (0x203C, 0x203C),
+    (0x2049, 0x2049), (0x2122, 0x2122), (0x2139, 0x2139),
+    (0x2194, 0x2199), (0x21A9, 0x21AA), (0x231A, 0x231B),
+    (0x2328, 0x2328), (0x2388, 0x2388), (0x23CF, 0x23CF),
+    (0x23E9, 0x23F3), (0x23F8, 0x23FA), (0x24C2, 0x24C2),
+    (0x25AA, 0x25AB), (0x25B6, 0x25B6), (0x25C0, 0x25C0),
+    (0x25FB, 0x25FE), (0x2600, 0x2605), (0x2607, 0x2612),
+    (0x2614, 0x2685), (0x2690, 0x2705), (0x2708, 0x2712),
+    (0x2714, 0x2714), (0x2716, 0x2716), (0x271D, 0x271D),
+    (0x2721, 0x2721), (0x2728, 0x2728), (0x2733, 0x2734),
+    (0x2744, 0x2744), (0x2747, 0x2747), (0x274C, 0x274C),
+    (0x274E, 0x274E), (0x2753, 0x2755), (0x2757, 0x2757),
+    (0x2763, 0x2767), (0x2795, 0x2797), (0x27A1, 0x27A1),
+    (0x27B0, 0x27B0), (0x27BF, 0x27BF), (0x2934, 0x2935),
+    (0x2B05, 0x2B07), (0x2B1B, 0x2B1C), (0x2B50, 0x2B50),
+    (0x2B55, 0x2B55), (0x3030, 0x3030), (0x303D, 0x303D),
+    (0x3297, 0x3297), (0x3299, 0x3299), (0x1F000, 0x1F0FF),
+    (0x1F10D, 0x1F10F), (0x1F12F, 0x1F12F), (0x1F16C, 0x1F171),
+    (0x1F17E, 0x1F17F), (0x1F18E, 0x1F18E), (0x1F191, 0x1F19A),
+    (0x1F1AD, 0x1F1E5), (0x1F201, 0x1F20F), (0x1F21A, 0x1F21A),
+    (0x1F22F, 0x1F22F), (0x1F232, 0x1F23A), (0x1F23C, 0x1F23F),
+    (0x1F249, 0x1F3FA), (0x1F400, 0x1F53D), (0x1F546, 0x1F64F),
+    (0x1F680, 0x1F6FF), (0x1F774, 0x1F77F), (0x1F7D5, 0x1F7FF),
+    (0x1F80C, 0x1F80F), (0x1F848, 0x1F84F), (0x1F85A, 0x1F85F),
+    (0x1F888, 0x1F88F), (0x1F8AE, 0x1F8FF), (0x1F90C, 0x1F93A),
+    (0x1F93C, 0x1F945), (0x1F947, 0x1FAFF), (0x1FC00, 0x1FFFD),)
+
+def _in_ranges(cp, ranges):
+    for lo, hi in ranges:
+        if lo <= cp <= hi: return True
+    return False
+
+def _gcb(ch):
+    """Grapheme_Cluster_Break property of one codepoint."""
+    cp = ord(ch)
+    if cp == 0x0D: return "CR"
+    if cp == 0x0A: return "LF"
+    if 0x1100 <= cp <= 0x115F or 0xA960 <= cp <= 0xA97C: return "L"
+    if 0x1160 <= cp <= 0x11A7 or 0xD7B0 <= cp <= 0xD7C6: return "V"
+    if 0x11A8 <= cp <= 0x11FF or 0xD7FB <= cp <= 0xD7FF: return "T"
+    if 0xAC00 <= cp <= 0xD7A3:
+        return "LV" if (cp - 0xAC00) % 28 == 0 else "LVT"
+    if cp == 0x200D: return "ZWJ"
+    if cp == 0x200C or 0x1F3FB <= cp <= 0x1F3FF or _is_tag(ch) or cp == 0xE0001 or cp == 0x0640:
+        return "Extend"
+    if _in_ranges(cp, _GCB_PREPEND): return "Prepend"
+    if _is_regional(ch): return "RI"
+    cat = unicodedata.category(ch)
+    if cat in ("Mn", "Me"): return "Extend"
+    if cat == "Mc":
+        return "Extend" if cp in _GCB_EXTEND_MC else "SpacingMark"
+    if cat in ("Cc", "Cf", "Zl", "Zp"): return "Control"
+    if cp == 0xFF9E or cp == 0xFF9F: return "Extend"
+    return "Other"
+
+def _is_ext_pict(ch): return _in_ranges(ord(ch), _EXT_PICT)
+
 def segment_graphemes(text):
-    """Split text into grapheme clusters: base + combining marks,
-    variation selectors, skin tones, keycap; ZWJ chains and
-    regional-indicator flag pairs stay one cluster."""
-    clusters = []; cur = ""
+    """Split text into extended grapheme clusters per UAX #29
+    (TR29 rules GB1-GB13, GB999): Hangul jamo join (GB6-GB8),
+    combining marks / ZWJ / spacing marks do not break (GB9,
+    GB9a), Prepend glues forward (GB9b), breaks around controls
+    and CR/LF except CR x LF (GB3-GB5), emoji ZWJ sequences hold
+    (GB11), regional indicators pair up (GB12/GB13). The
+    codepoints returned are exactly the codepoints given."""
     chars = list(str(text or ""))
-    i = 0
-    while i < len(chars):
-        ch = chars[i]
-        if not cur: cur = ch; i += 1; continue
-        if _is_combining(ch) or ch in (VS16, KEYCAP) or ch in SKIN_TONES or _is_tag(ch) or 0xFE00 <= ord(ch) <= 0xFE0F:
-            cur += ch; i += 1; continue
-        if ch == ZWJ: cur += ch; i += 1; continue
-        if cur.endswith(ZWJ): cur += ch; i += 1; continue
-        if _is_regional(ch) and len(cur) == 1 and _is_regional(cur):
-            cur += ch; i += 1; continue
-        clusters.append(cur); cur = ch; i += 1
-    if cur: clusters.append(cur)
+    if not chars: return ()
+    gcb = [_gcb(c) for c in chars]
+    clusters = []; start = 0; ri_run = 1 if gcb[0] == "RI" else 0
+    for i in range(1, len(chars)):
+        prev, cur = gcb[i - 1], gcb[i]
+        brk = True
+        if prev == "CR" and cur == "LF": brk = False                    # GB3
+        elif prev in ("Control", "CR", "LF"): brk = True                # GB4
+        elif cur in ("Control", "CR", "LF"): brk = True                 # GB5
+        elif prev == "L" and cur in ("L", "V", "LV", "LVT"): brk = False  # GB6
+        elif prev in ("LV", "V") and cur in ("V", "T"): brk = False     # GB7
+        elif prev in ("LVT", "T") and cur == "T": brk = False           # GB8
+        elif cur in ("Extend", "ZWJ"): brk = False                      # GB9
+        elif cur == "SpacingMark": brk = False                          # GB9a
+        elif prev == "Prepend": brk = False                             # GB9b
+        elif cur == "RI" and prev == "RI" and ri_run % 2 == 1: brk = False  # GB12/13
+        elif prev == "ZWJ" and _is_ext_pict(chars[i]) and _pict_before(chars, gcb, i - 1):
+            brk = False                                                 # GB11
+        if brk:
+            clusters.append("".join(chars[start:i])); start = i
+            ri_run = 1 if cur == "RI" else 0
+        else:
+            ri_run = ri_run + 1 if cur == "RI" else 0
+    clusters.append("".join(chars[start:]))
     return tuple(clusters)
+
+def _pict_before(chars, gcb, zwj_idx):
+    """GB11: looking back from the ZWJ at zwj_idx, skipping
+    Extend, the previous codepoint is Extended_Pictographic."""
+    j = zwj_idx - 1
+    while j >= 0 and gcb[j] == "Extend": j -= 1
+    return j >= 0 and _is_ext_pict(chars[j])
 
 _MEANINGS = {
     "\u2764": "love / heart reaction", "\u2665": "heart / love",
