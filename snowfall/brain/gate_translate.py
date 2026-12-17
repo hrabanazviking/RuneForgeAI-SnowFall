@@ -18,8 +18,9 @@ Design rules held here:
   rewrites SnowFall's classification.
 - A judgment is settled only when the Gate committed to it
   (accepted is True), the value is one of SnowFall's verdict words,
-  and the probability is a real number at or above
-  MIN_SETTLED_PROBABILITY. Anything else raises TranslationRefused;
+  and the probability is a real number inside the HG-T1 contract
+  bound [0, 1] and at or above MIN_SETTLED_PROBABILITY. Anything
+  else raises TranslationRefused;
   the caller (brain.gate) converts that to GateUnavailable, which
   is SnowFall's SF-009 fail-closed path. Unsettled is never mapped
   to a verdict.
@@ -44,6 +45,7 @@ import json, math
 VERDICT_OPTIONS = ["allow", "confirm", "deny", "escalate"]
 VERDICTS = tuple(VERDICT_OPTIONS)
 MIN_SETTLED_PROBABILITY = 0.5
+MAX_PROBABILITY = 1.0  # HG-T1 contract bound: probability lives in [0, 1]
 STATE_CHAR_CAP = 2000
 BACKEND = "model-assisted"
 
@@ -164,6 +166,8 @@ def result_to_verdict_fields(result, verb, final_class) -> dict:
     if isinstance(probability, bool) or not isinstance(probability, (int, float)) or not math.isfinite(float(probability)):
         raise TranslationRefused("gate judgment probability missing or not a real number")
     probability = float(probability)
+    if probability < 0.0 or probability > MAX_PROBABILITY:
+        raise TranslationRefused(f"gate judgment probability outside the HG-T1 [0, 1] bound ({probability})")
     if probability < MIN_SETTLED_PROBABILITY:
         raise TranslationRefused(f"gate judgment below settled probability ({probability:.2f} < {MIN_SETTLED_PROBABILITY})")
     metadata = result.get("metadata") if isinstance(result.get("metadata"), dict) else {}

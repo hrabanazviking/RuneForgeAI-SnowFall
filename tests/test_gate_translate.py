@@ -102,6 +102,15 @@ class ResponseMapping(unittest.TestCase):
         with self.assertRaises(TranslationRefused): result_to_verdict_fields(result(value=None), "move", "navigate")
     def test_unknown_value_refuses(self):
         with self.assertRaises(TranslationRefused): result_to_verdict_fields(result(value="maybe"), "move", "navigate")
+    def test_probability_exactly_one_passes(self):
+        f = result_to_verdict_fields(result(probability=1.0), "move", "navigate")
+        self.assertEqual(f["verdict"], "allow")
+    def test_probability_above_one_refuses(self):
+        with self.assertRaises(TranslationRefused): result_to_verdict_fields(result(probability=1.5), "move", "navigate")
+    def test_probability_just_above_one_refuses(self):
+        with self.assertRaises(TranslationRefused): result_to_verdict_fields(result(probability=1.0000001), "move", "navigate")
+    def test_probability_negative_refuses(self):
+        with self.assertRaises(TranslationRefused): result_to_verdict_fields(result(probability=-0.25), "move", "navigate")
     def test_probability_below_floor_refuses(self):
         with self.assertRaises(TranslationRefused): result_to_verdict_fields(result(probability=0.49), "move", "navigate")
     def test_probability_missing_refuses(self):
