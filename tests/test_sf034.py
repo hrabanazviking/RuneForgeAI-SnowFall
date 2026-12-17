@@ -95,7 +95,7 @@ class PromotionGate(unittest.TestCase):
             def do_GET(self): self.send_response(200); self.end_headers(); self.wfile.write(b'{"ok":true}')
             def do_POST(self):
                 n = int(self.headers.get("Content-Length") or 0); self.rfile.read(n)
-                b = b'{"verdict":"allow","reason":"f","final_class":""}'
+                b = b'{"value":"allow","probability":0.9,"accepted":true,"backend":"keyword","model":"hg-t1-double","metadata":{}}'
                 self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
         srv = ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{srv.server_address[1]}"; srv.shutdown()

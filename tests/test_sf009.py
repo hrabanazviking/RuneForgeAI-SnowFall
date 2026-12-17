@@ -12,6 +12,9 @@ from snowfall.config import load_config
 from snowfall.protocol.core import Journal
 from snowfall.brain.gate import Gatekeeper, HugrGateClient, Proposal
 
+def hg_result(v):
+    dist = {o: 0.1 / 3 for o in ("allow", "confirm", "deny", "escalate") if o != v}; dist[v] = 0.9
+    return {"value": v, "probability": 0.9, "distribution": dist, "accepted": True, "backend": "keyword", "model": "hg-t1-double", "latency_ms": 1.0, "metadata": {}}
 def make_gate_server():
     ledger = []
     class H(BaseHTTPRequestHandler):
@@ -23,18 +26,20 @@ def make_gate_server():
             else: self.send_response(404); self.end_headers()
         def do_POST(self):
             n = int(self.headers.get("Content-Length") or 0); rec = json.loads(self.rfile.read(n) or b"{}")
+            state = rec.get("state") or {}
             if self.path == "/decide":
-                v = "allow"; ledger.append({"kind": "decide", "verdict": v, "reason": "decide_ok", "final_class": "", "record": rec}); self._send({"verdict": v, "reason": "decide_ok", "final_class": ""}); return
+                v = "allow"; ledger.append({"kind": "decide", "verdict": v, "reason": "decide_ok", "final_class": "", "record": rec}); self._send(hg_result(v)); return
             if self.path != "/judge": self.send_response(404); self.end_headers(); return
-            payload = rec.get("payload_preview") or {}
-            cls = rec.get("final_class") or "observe"
+            try: payload = json.loads(state.get("payload_preview") or "{}")
+            except Exception: payload = {}
+            cls = state.get("final_class") or "observe"
             if payload.get("hard_deny"): v, reason = "deny", "hard_refusal_fixture"
             elif payload.get("escalate"): v, reason = "escalate", "needs_higher_attention"
             elif cls in ("send", "delete", "purchase", "credentials"): v, reason = "confirm", "class_requires_confirmation"
             else: v, reason = "allow", "rules_allow"
-            entry = {"kind": "judge", "command_id": rec.get("command_id"), "verdict": v, "reason": reason, "final_class": cls}
+            entry = {"kind": "judge", "command_id": state.get("command_id"), "verdict": v, "reason": reason, "final_class": cls}
             ledger.append(entry)
-            self._send({"verdict": v, "reason": reason, "final_class": cls, "summary": f"{rec.get('verb')} -> {cls}", "risk_reason": reason})
+            self._send(hg_result(v))
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, ledger, f"http://127.0.0.1:{srv.server_address[1]}"

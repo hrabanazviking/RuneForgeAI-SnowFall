@@ -23,6 +23,9 @@ def editor_elements():
             "volume": {"role": "slider", "actions": ("set_value",), "editable": False},
             "canvas": {"role": "canvas", "actions": (), "editable": False}}
 
+def hg_result(v):
+    dist = {o: 0.1 / 3 for o in ("allow", "confirm", "deny", "escalate") if o != v}; dist[v] = 0.9
+    return {"value": v, "probability": 0.9, "distribution": dist, "accepted": True, "backend": "keyword", "model": "hg-t1-double", "latency_ms": 1.0, "metadata": {}}
 def make_gate(decide="allow", judge="allow"):
     ledger=[]
     class H(BaseHTTPRequestHandler):
@@ -32,8 +35,8 @@ def make_gate(decide="allow", judge="allow"):
         def do_GET(self): self._send({"ok": True}) if self.path=="/health" else (self.send_response(404), self.end_headers())
         def do_POST(self):
             n=int(self.headers.get("Content-Length") or 0); rec=json.loads(self.rfile.read(n) or b"{}"); ledger.append((self.path, rec))
-            if self.path=="/decide": self._send({"verdict": decide, "reason": "fixture", "final_class": ""}); return
-            self._send({"verdict": judge, "reason": "fixture", "final_class": rec.get("final_class") or "observe"})
+            if self.path=="/decide": self._send(hg_result(decide)); return
+            self._send(hg_result(judge))
     srv=ThreadingHTTPServer(("127.0.0.1",0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, ledger, f"http://127.0.0.1:{srv.server_address[1]}"
 
@@ -122,7 +125,7 @@ class SF023StopAndOffer(unittest.TestCase):
             step={"name":"click-field","actions":[{"verb":"click","x":50,"y":30}]}
             r=s.promote_one_step(step, d, user_confirmed=True, confirmation={"confirmed_mode":"drive","explicit":True})
             self.assertTrue(r["ok"], r); self.assertEqual(r["route"], "seat")
-            self.assertTrue(any(p=="/decide" and rec.get("kind")=="one_step_promotion" for p,rec in ledger), ledger)
+            self.assertTrue(any(p=="/decide" and (rec.get("state") or {}).get("kind")=="one_step_promotion" for p,rec in ledger), ledger)  # HG-T1: kind travels inside state
             entry=[e for e in s.log.entries if e["step"]=="click-field"][0]
             self.assertTrue(entry["route_changed"]); self.assertEqual(entry["planned_route"], "semantic"); self.assertEqual(entry["route"], "seat")
         finally: srv.shutdown()

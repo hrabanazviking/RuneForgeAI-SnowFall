@@ -16,6 +16,9 @@ from snowfall.brain.modes import (MODES, MODE_RANK, CapabilityToken, ClientSessi
     ModeSession, SessionIndicator, issue_token, screen_state_hash)
 import tempfile
 
+def hg_result(v):
+    dist = {o: 0.1 / 3 for o in ("allow", "confirm", "deny", "escalate") if o != v}; dist[v] = 0.9
+    return {"value": v, "probability": 0.9, "distribution": dist, "accepted": True, "backend": "keyword", "model": "hg-t1-double", "latency_ms": 1.0, "metadata": {}}
 def make_gate_server(decide_verdict="allow"):
     ledger = []
     class H(BaseHTTPRequestHandler):
@@ -28,9 +31,9 @@ def make_gate_server(decide_verdict="allow"):
         def do_POST(self):
             n = int(self.headers.get("Content-Length") or 0); rec = json.loads(self.rfile.read(n) or b"{}")
             if self.path == "/decide":
-                ledger.append({"kind": "decide", "verdict": decide_verdict, "record": rec}); self._send({"verdict": decide_verdict, "reason": "decide_fixture", "final_class": ""}); return
+                ledger.append({"kind": "decide", "verdict": decide_verdict, "record": rec}); self._send(hg_result(decide_verdict)); return
             if self.path != "/judge": self.send_response(404); self.end_headers(); return
-            ledger.append({"kind": "judge", "record": rec}); self._send({"verdict": "allow", "reason": "rules_allow", "final_class": rec.get("final_class") or "observe"})
+            ledger.append({"kind": "judge", "record": rec}); self._send(hg_result("allow"))
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, ledger, f"http://127.0.0.1:{srv.server_address[1]}"

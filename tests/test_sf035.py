@@ -15,6 +15,9 @@ from snowfall.client.drive_game import FixtureGameWindow, GameSession, VerifiedD
 
 MAIN = DisplayInfo("main", 0, 0, 800, 600, 1.0)
 
+def hg_result(v):
+    dist = {o: 0.1 / 3 for o in ("allow", "confirm", "deny", "escalate") if o != v}; dist[v] = 0.9
+    return {"value": v, "probability": 0.9, "distribution": dist, "accepted": True, "backend": "keyword", "model": "hg-t1-double", "latency_ms": 1.0, "metadata": {}}
 def make_gate(judge="allow"):
     ledger = []
     class H(BaseHTTPRequestHandler):
@@ -24,8 +27,8 @@ def make_gate(judge="allow"):
         def do_GET(self): self._send({"ok": True}) if self.path == "/health" else (self.send_response(404), self.end_headers())
         def do_POST(self):
             n = int(self.headers.get("Content-Length") or 0); rec = json.loads(self.rfile.read(n) or b"{}"); ledger.append((self.path, rec))
-            if self.path == "/decide": self._send({"verdict": "allow", "reason": "fixture", "final_class": ""}); return
-            self._send({"verdict": judge, "reason": "fixture", "final_class": rec.get("final_class") or "observe"})
+            if self.path == "/decide": self._send(hg_result("allow")); return
+            self._send(hg_result(judge))
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, ledger, f"http://127.0.0.1:{srv.server_address[1]}"
 

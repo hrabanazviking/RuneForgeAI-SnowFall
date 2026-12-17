@@ -19,6 +19,18 @@ reachability signal. The gate address and timeouts come ONLY from
 config / environment (Config.hugr_gate_url, gate_timeout_s,
 gate_confirm_expiry_s); no address literal exists in this code. If no
 gate address is configured the gate is unreachable by definition.
+The wire language is Hugr Gate's HG-T1 contract, not SnowFall's own
+record shape: brain.gate_translate renders each proposal (or session
+decision record) as an HG-T1 categorical judgment request - the
+proposal rendered into a shaped state object, SnowFall's verdict set
+as the spec options, a minimum_probability policy, and the backend
+pinned to model-assisted - and renders the Gate's DecisionResult
+back into Verdict fields. SnowFall's own classification always
+stands (the Gate never rewrites final_class), and a Gate answer that
+is not a settled judgment (unaccepted, no verdict value, or
+probability below the settled floor) is no verdict at all: it raises
+GateUnavailable here and takes the fail-closed path below. The full
+mapping is docs/GATE_TRANSLATION.md.
 
 Fail closed (ROADMAP SF-009, the slice definition; SPEC section 10):
 while the gate is unreachable the indicator states plainly that the
@@ -50,6 +62,7 @@ verdict (or a documented local-ceiling allowance) for that command_id.
 from __future__ import annotations
 import hashlib, json, time, urllib.error, urllib.request
 from dataclasses import dataclass, field
+from snowfall.brain.gate_translate import TranslationRefused, decision_record_to_judge_request, proposal_to_judge_request, result_to_verdict_fields
 from snowfall.brain.rulebook import CLASS_RANK as _RB_RANK, Rulebook, RulebookSettings, classify_action as _rb_classify
 from snowfall.protocol.requirements import decide as _req_decide, requirements_rev as _req_rev, validate_predicate_requirements as _req_validate
 
@@ -161,22 +174,26 @@ class HugrGateClient:
             return bool(out.get("ok", True)) if isinstance(out, dict) else False
         except GateUnavailable:
             return False
-    def _verdict(self, out, proposal):
-        if not isinstance(out, dict) or str(out.get("verdict", "")).lower() not in VERDICTS:
-            raise GateUnavailable("gate response carried no valid verdict")
-        return Verdict(verdict=str(out["verdict"]).lower(), final_class=str(out.get("final_class") or proposal.final_class),
-                       reason=str(out.get("reason", "")), command_id=proposal.command_id,
-                       payload_fingerprint=proposal.fingerprint, expires_in_s=float(out.get("expires_in_s") or 0),
-                       summary=str(out.get("summary", "")), risk_reason=str(out.get("risk_reason", "")),
+    def _verdict(self, out, proposal, verb=None, final_class=None):
+        # HG-T1 translation (brain.gate_translate): an unsettled or
+        # unmappable Gate answer is TranslationRefused there and
+        # GateUnavailable here - SnowFall's fail-closed path.
+        try:
+            fields = result_to_verdict_fields(out, proposal.verb if verb is None else verb,
+                                               proposal.final_class if final_class is None else final_class)
+        except TranslationRefused as exc:
+            raise GateUnavailable(str(exc)) from exc
+        return Verdict(verdict=fields["verdict"], final_class=fields["final_class"],
+                       reason=fields["reason"], command_id=proposal.command_id,
+                       payload_fingerprint=proposal.fingerprint, expires_in_s=0.0,
+                       summary=fields["summary"], risk_reason=fields["risk_reason"],
                        issued_mono=time.monotonic(), raw=dict(out))
     def judge(self, proposal) -> Verdict:
-        return self._verdict(self._request("POST", "/judge", proposal.to_record()), proposal)
+        return self._verdict(self._request("POST", "/judge", proposal_to_judge_request(proposal.to_record())), proposal)
     def decide(self, record) -> Verdict:
         probe = Proposal(command_id=str(record.get("command_id", "decide")), verb=str(record.get("verb", "")), task_id=str(record.get("task_id", "")), session_id=str(record.get("session_id", "")), payload=dict(record.get("payload") or {}))
-        out = self._request("POST", "/decide", record)
-        if not isinstance(out, dict) or str(out.get("verdict", "")).lower() not in VERDICTS:
-            raise GateUnavailable("gate /decide response carried no valid verdict")
-        v = self._verdict(out, probe); return v
+        out = self._request("POST", "/decide", decision_record_to_judge_request(record))
+        return self._verdict(out, probe, verb=str(record.get("kind", "")), final_class="")
 
 class Gatekeeper:
     """The single choke point. Every execution flows through here."""
