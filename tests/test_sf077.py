@@ -77,6 +77,22 @@ class GraphemeTests(unittest.TestCase):
         self.assertEqual(segment_graphemes("a\r\nb"), ("a", "\r\n", "b"))  # GB3/GB4/GB5
         ri3 = "\U0001F1FA\U0001F1F8\U0001F1E6"  # GB12/13: pair + single
         self.assertEqual(segment_graphemes(ri3), ("\U0001F1FA\U0001F1F8", "\U0001F1E6"))
+    def test_prepend_1193f_and_language_tag_control(self):
+        # C-246 (Saga scan, 2026-12-18): two GCB values in the
+        # hand tables contradicted GraphemeBreakProperty-
+        # 15.0.0.txt, the segmenter's own stated basis.
+        # U+1193F DIVES AKURU PREFIXED NASAL SIGN is Prepend:
+        # GB9b glues it FORWARD to the next codepoint, and a
+        # break still falls before it (GB999).
+        self.assertEqual(segment_graphemes("\U0001193Fa"), ("\U0001193Fa",))
+        self.assertEqual(segment_graphemes("a\U0001193Fb"), ("a", "\U0001193Fb"))
+        # U+E0001 LANGUAGE TAG is Control, not Extend: GB4/GB5
+        # break on both sides of it.
+        self.assertEqual(segment_graphemes("a\U000E0001b"), ("a", "\U000E0001", "b"))
+        # The tag characters proper (U+E0020..U+E007F) stay
+        # Extend (GB9): the fix must not sweep them up.
+        self.assertEqual(segment_graphemes("a\U000E0020"), ("a\U000E0020",))
+        self.assertEqual(segment_graphemes("a\U000E007F"), ("a\U000E007F",))
 
 class RoundTripTests(unittest.TestCase):
     def test_mixed_text_round_trips_exactly(self):

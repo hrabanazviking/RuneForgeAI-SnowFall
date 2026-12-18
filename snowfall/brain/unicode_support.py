@@ -144,6 +144,11 @@ def _is_tag(ch): return 0xE0020 <= ord(ch) <= 0xE007F
 # marks listed in _GCB_EXTEND_MC are Extend not SpacingMark,
 # Extended_Pictographic ranges drive GB11). The original
 # codepoints are never altered - segmentation only groups them.
+# Two values are easy to get wrong and are pinned by tests
+# (C-246): U+1193F DIVES AKURU PREFIXED NASAL SIGN is Prepend,
+# and U+E0001 LANGUAGE TAG is Control, not Extend - only the
+# tag characters proper, U+E0020..U+E007F, are Extend. Both
+# per GraphemeBreakProperty-15.0.0.txt.
 _GCB_EXTEND_MC = frozenset(
     list(range(0x0E31, 0x0E3B)) + list(range(0x0E47, 0x0E4F))
     + list(range(0x0EB1, 0x0EBD)) + list(range(0x0EC8, 0x0ECE))
@@ -154,7 +159,7 @@ _GCB_PREPEND = ((0x0600, 0x0605), (0x06DD, 0x06DD), (0x070F, 0x070F),
     (0x0890, 0x0891), (0x08E2, 0x08E2), (0x0D4E, 0x0D4E),
     (0x10A06, 0x10A0B), (0x10A15, 0x10A15), (0x10A38, 0x10A3A),
     (0x10A3F, 0x10A3F), (0x110BD, 0x110BD), (0x110CD, 0x110CD),
-    (0x111C0, 0x111C5), (0x111C9, 0x111C9))
+    (0x111C0, 0x111C5), (0x111C9, 0x111C9), (0x1193F, 0x1193F))
 _EXT_PICT = (
     (0x00A9, 0x00A9), (0x00AE, 0x00AE), (0x203C, 0x203C),
     (0x2049, 0x2049), (0x2122, 0x2122), (0x2139, 0x2139),
@@ -199,7 +204,7 @@ def _gcb(ch):
     if 0xAC00 <= cp <= 0xD7A3:
         return "LV" if (cp - 0xAC00) % 28 == 0 else "LVT"
     if cp == 0x200D: return "ZWJ"
-    if cp == 0x200C or 0x1F3FB <= cp <= 0x1F3FF or _is_tag(ch) or cp == 0xE0001 or cp == 0x0640:
+    if cp == 0x200C or 0x1F3FB <= cp <= 0x1F3FF or _is_tag(ch) or cp == 0x0640:
         return "Extend"
     if _in_ranges(cp, _GCB_PREPEND): return "Prepend"
     if _is_regional(ch): return "RI"
