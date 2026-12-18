@@ -329,6 +329,10 @@ Their doctrines run through the design: *freshness is contextual* · *uncertaint
 
 ---
 
+![MIT_license_Rune_Forge_AI.jpeg](MIT_license_Rune_Forge_AI.jpeg)
+
+---
+
 ## ⚖️ Licence
 
 Copyright (c) 2026 Volmarr Wyrd
