@@ -147,3 +147,18 @@ Default branch `main` at [`8349623fa849`](https://github.com/hrabanazviking/Rune
 6. snowfall/brain/art_library.py KnowledgeBook.put: retain copy-owned entries and expose independent copies so returned proof records cannot modify prior observed entries; mutate an ordinary returned fixture and examine saved metadata.
 7. snowfall/brain/art_library.py _norm_traits: use a consistently defined Unicode and whitespace normalization rule, improving agreement on equivalent trait labels; check composed/decomposed and multi-space fictional label pairs.
 8. snowfall/brain/aesthetic_faculty.py assess: distinguish missing, malformed and valid typed visual feature measurements before scoring, ensuring a textual boolean does not become a positive observation; use a small fabricated visual-feature dictionary.
+
+## 2026-12-28
+
+Default branch `main` at [`8ea59d686d1b`](https://github.com/hrabanazviking/RuneForgeAI-SnowFall/tree/8ea59d686d1b8e910f579d583d2fe8d65e344817); active.
+
+Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: Pinned source modules and cumulative ideas reviewed statically..
+
+1. snowfall/vr/pose.py Pose.__post_init__: normalize very large finite quaternion components with a stable norm computation rather than squaring first, maintaining unit length; test synthetic ordinary, near-zero and large components without a headset.
+2. snowfall/vr/pose.py PoseClient._request: enforce a finite maximum response frame and an overall read deadline (not only a per-recv socket timeout), then discard failed connection state; fake trickled and oversized frames, and regular success.
+3. snowfall/vr/pose.py PoseClient.get_pose: require a returned device to match the requested device and an actual boolean valid field before accepting proof; test mismatched and malformed synthetic replies.
+4. snowfall/client/clipboard.py write and paste: fingerprint a canonical length-prefixed MIME-name/payload sequence, not delimiter-joined bytes that omit names, so a different format mapping cannot share a verified-paste fingerprint; synthetic colliding joins and valid round trip.
+5. snowfall/client/clipboard.py perceive_history: validate malformed dictionary payload and timestamp fields into a typed diagnostic before surfacing a history entry, preserving independent valid rows; test fictional mixed history entries.
+6. snowfall/client/overlays.py OverlayService.open_overlay: validate finite rectangle coordinates and positive dimensions before generating a memory overlay, avoiding nonsensical occlusion proof; test zero-width, NaN and normal synthetic rectangles.
+
+Limitations: Proposal only; no tests executed or code changes. No padding; historical overlap checks applied.
