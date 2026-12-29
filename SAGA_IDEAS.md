@@ -162,3 +162,19 @@ Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: Pinned source
 6. snowfall/client/overlays.py OverlayService.open_overlay: validate finite rectangle coordinates and positive dimensions before generating a memory overlay, avoiding nonsensical occlusion proof; test zero-width, NaN and normal synthetic rectangles.
 
 Limitations: Proposal only; no tests executed or code changes. No padding; historical overlap checks applied.
+
+## 2026-12-29
+
+Default branch `main` at [`36c7ed0ac019`](https://github.com/hrabanazviking/RuneForgeAI-SnowFall/tree/36c7ed0ac019a282b9a9632072a350005bb91827); active.
+
+Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: snowfall/brain/paths.py, snowfall/protocol/core.py, snowfall/brain/gate_translate.py.
+
+1. snowfall/brain/paths.py PathEngine.create_path: specify whether duplicate successive waypoints are accepted as stationary segments, with an explicit refusal or zero-distance semantics; test synthetic route points and costs without input injection.
+2. snowfall/brain/paths.py PathEngine.follow: expose the computed local segment fraction alongside existing segment index and cumulative progress, allowing consumers to distinguish a location on a self-crossing diagram; test a synthetic crossing and deterministic tie behavior.
+3. snowfall/brain/paths.py PathEngine.mark_blocked and clear_blockage: expose whether a blocker state actually changed to avoid redundant journal transitions, test clearing a nonexistent harmless blockage and repeatedly marking the same fixture edge.
+4. snowfall/protocol/core.py SessionPeer.negotiate: add a conformance case for repeated negotiation on a peer already negotiated, pinning whether sequence resets are refused or preserved; test two peer instances without a network or input device.
+5. snowfall/protocol/core.py HeartbeatMonitor.beat: explicitly separate liveness observation from recovery permission when the lost flag is latched, testing the expected post-loss behavior with a fake monotonic clock.
+6. snowfall/brain/gate_translate.py proposal_to_judge_request and decision_record_to_judge_request: use cross-path contract fixtures to prove equivalent proposal evidence serializes equivalently; compare schema keys on synthetic records with no live actions.
+7. snowfall/brain/paths.py PathEngine.create_path: detect duplicate branch IDs produced by string conversion rather than silently overwriting branch geometry; synthetic numeric and string keys with matching text plus ordinary branch IDs.
+
+Limitations: Static proposal-only; no execution or changes. Limited to inspected source and compared cumulative ledger; no padding.
