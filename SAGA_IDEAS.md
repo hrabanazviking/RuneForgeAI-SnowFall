@@ -178,3 +178,42 @@ Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: snowfall/brai
 7. snowfall/brain/paths.py PathEngine.create_path: detect duplicate branch IDs produced by string conversion rather than silently overwriting branch geometry; synthetic numeric and string keys with matching text plus ordinary branch IDs.
 
 Limitations: Static proposal-only; no execution or changes. Limited to inspected source and compared cumulative ledger; no padding.
+
+
+## 2026-12-30
+
+Default branch `main` at [`5dfb787d9040`](https://github.com/hrabanazviking/RuneForgeAI-SnowFall/tree/5dfb787d90400422ddaa88b81a12cbc2789d9ef3); public, active.
+
+Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: Static source sampling at verified default commit: snowfall/brain/practice.py, snowfall/brain/negotiation.py, snowfall/client/terminal.py, snowfall/vr/profiles.py. Cumulative SAGA_IDEAS.md read and compared, including prior dated sections. No execution or exhaustive audit.
+
+1. **snowfall/brain/practice.py PracticeConfig.from_config** — Validate numeric thresholds and rehearsal counts as finite in-range values
+   - Payoff: Prevent impossible promotion thresholds
+   - Check: NaN, negative and greater than one threshold
+2. **snowfall/brain/practice.py PracticeRun.from_dict** — Validate actual boolean and numeric fields without coercing strings
+   - Payoff: Preserve meaningful rehearsal proof
+   - Check: Serialized false string and nonfinite duration
+3. **snowfall/brain/practice.py FixtureRig.__init__** — Reject negative or nonfinite step_ms
+   - Payoff: Keep performance evidence physically meaningful
+   - Check: Fake negative duration fixture
+4. **snowfall/brain/practice.py _identity_key** — Reject lossy default=str conversions for unsupported target fields
+   - Payoff: Avoid ambiguous target identity
+   - Check: Distinct dict/value targets with same string representation
+5. **snowfall/brain/negotiation.py Requirement.__post_init__** — Deduplicate required/preferred capability lists and remove overlap
+   - Payoff: Single clear negotiation decision per capability
+   - Check: Duplicate and shared capabilities
+6. **snowfall/brain/negotiation.py run_conformance_probe** — Reject bool/nonfinite/nonpositive session_limit_s before reporting limits
+   - Payoff: Truthful provider limits
+   - Check: Mock response with NaN, true, 0 and 30
+7. **snowfall/brain/negotiation.py NegotiatedSession.reconfigure** — Validate complete requested capability list before changing any state
+   - Payoff: Invalid reconfiguration cannot leave partial degradation
+   - Check: Valid then unknown cap in one request
+8. **snowfall/client/terminal.py verdict_for** — Validate exact integer exit status rather than coercing noninteger numeric/text status
+   - Payoff: Avoid false success verdict
+   - Check: 0, false, 0.4, '0'
+9. **snowfall/vr/profiles.py _coerce_profile** — Validate positive floating fields and supported rates as finite
+   - Payoff: Prevent infinity/NaN in headset config
+   - Check: NaN, inf and valid refresh rates
+10. **snowfall/vr/profiles.py driver_settings_json** — Validate rate and frame_max_edge before generation; require strict JSON
+   - Payoff: Ensure generated settings can be parsed and have usable dimensions
+   - Check: Zero, bool and nonfinite input
+
