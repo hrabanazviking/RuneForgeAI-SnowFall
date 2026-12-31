@@ -217,3 +217,31 @@ Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: Static source
    - Payoff: Ensure generated settings can be parsed and have usable dimensions
    - Check: Zero, bool and nonfinite input
 
+
+
+## 2026-12-31
+
+Default branch `main` at [`523b19c2d00a`](https://github.com/hrabanazviking/RuneForgeAI-SnowFall/tree/523b19c2d00afe81c763c41079e7e731685b3ad9); public, active.
+
+Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: bounded pinned-source sample and cumulative idea-ledger comparison. No execution.
+
+1. **snowfall/brain/paths.py PathEngine.follow** — Validate actual observation coordinates as finite before geometric projection, separate from waypoint creation validation.
+   - Payoff: Avoids uncertain sensor values yielding misleading progress.
+   - Check: Use a synthetic path with nonfinite observation and a finite control; verify no state mutation for unavailable observation.
+2. **snowfall/brain/paths.py PathEngine.describe** — Reuse one computed shape when deriving cost instead of recalculating each main and branch geometry.
+   - Payoff: Reduces repeated geometry scans for inspection.
+   - Check: Instrument shape calls and compare byte-equivalent synthetic route descriptions.
+3. **snowfall/brain/paths.py PathEngine.follow** — Precompute static segment lengths and cumulative offsets when creating a path.
+   - Payoff: Speeds repeated progress calculations without changing observed route behavior.
+   - Check: Compare exact sampled projections over a synthetic long polyline and count segment-length evaluations.
+4. **snowfall/brain/paths.py PathEngine.mark_blocked** — Require an exact integer edge index at input boundary instead of silently truncating fractional values.
+   - Payoff: Makes diagram editing predictable.
+   - Check: Compare 1.5, True, and valid index on a harmless fixture graph.
+5. **snowfall/brain/paths.py PathEngine._graph** — Keep unrounded edge costs internal for route choice; round only presentation.
+   - Payoff: Avoids route selection changes caused by accumulated display rounding.
+   - Check: Use two nearly equal synthetic alternatives and compare full-precision costs.
+6. **snowfall/brain/paths.py PathEngine.describe** — Expose branch and extra-edge topology separately in a versioned diagram inspection view.
+   - Payoff: Allows callers to reconstruct harmless planned diagram without inferring connectivity from waypoints.
+   - Check: Round-trip a synthetic branch graph through description and a topology checker.
+
+Coverage note: 6 qualifying public proposals; bounded sample, no code changes or tests executed.
