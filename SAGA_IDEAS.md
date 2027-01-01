@@ -245,3 +245,43 @@ Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: bounded pinne
    - Check: Round-trip a synthetic branch graph through description and a topology checker.
 
 Coverage note: 6 qualifying public proposals; bounded sample, no code changes or tests executed.
+
+
+## 2027-01-01
+
+Default branch `main` at [`2adb35d4eab0`](https://github.com/hrabanazviking/RuneForgeAI-SnowFall/tree/2adb35d4eab0985c2878e2071946b1f3910ed0c8); public, active.
+
+Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: bounded pinned-source sample and cumulative idea-ledger comparison. No execution.
+
+1. **snowfall/brain/practice.py PracticeRunner.rehearse** — Record constituent step timing: Provide duration per simulated step as well as aggregate duration.
+   - Payoff: Identify slow rehearsal stages without live desktop work.
+   - Check: Inert rig with fixed unequal delays..
+2. **snowfall/brain/practice.py PracticeRunner._resolve_arguments** — Report example substitution: Record whether each test parameter was supplied or sourced from a fixture example without storing its value.
+   - Payoff: Makes rehearsal coverage inspectable.
+   - Check: Two inert runs with identical resulting value and different origins..
+3. **snowfall/brain/practice.py PracticeRunner.rehearse** — Separate rig failure from exercise result: Capture fixture exceptions as an explicitly incomplete run with no automatic promotion.
+   - Payoff: Preserve diagnostic distinction between scenario failure and harness interruption.
+   - Check: Throwing local fake rig, ensure incomplete evidence..
+4. **snowfall/brain/practice.py evaluate_promotion** — Expose evidence policy version: Store rehearsal gate configuration identity alongside eligibility outcome.
+   - Payoff: Explain decisions after future policy revisions.
+   - Check: Evaluate same fixture under two configurations..
+5. **snowfall/brain/practice.py PracticeRunner.rehearse** — Stable unique run receipts: Allocate independent run IDs rather than rely solely on matching timestamp and identical records.
+   - Payoff: Distinguish repeated intentional rehearsal attempts.
+   - Check: Two mock runs same time and records produce independent IDs..
+6. **snowfall/client/terminal.py TerminalService.prove_task** — Distinguish skipped steps: Offer an opt-in stop-on-unproven mode for dependent fixture steps, retaining original collect-all mode.
+   - Payoff: Avoid treating dependent results as independent proof.
+   - Check: Fake first step fails then second marked skipped..
+7. **snowfall/client/terminal.py TextGrid.find_all** — Return ambiguity receipt: Expose number of matching labels to navigation callers rather than infer unique target from first match.
+   - Payoff: More inspectable fixture target selection.
+   - Check: Two identical fictional labels in separate rows..
+8. **snowfall/client/terminal.py TerminalService.prove_task** — Record per-step expected conditions: Attach compact expected exit/output criteria to proof receipt without replaying command payload.
+   - Payoff: Audit why fixture run is accepted.
+   - Check: Different expectation fixtures with equal output..
+9. **snowfall/vr/profiles.py load_profiles** — Document override replacement preview: Expose which default profile fields change or disappear before validating full override.
+   - Payoff: Useful offline configuration review.
+   - Check: Generic overridden profile, inspect changed-field list..
+10. **snowfall/vr/profiles.py input_profile_json** — Schema snapshot test: Add deterministic golden profile input-source shape fixture shared between emitted JSON and expected controller source names.
+   - Payoff: Detect contract drift without physical VR hardware.
+   - Check: Compare generated JSON keys against fixed schema..
+
+Coverage note: 10 qualifying public proposals; bounded sample, no code changes or tests executed.
